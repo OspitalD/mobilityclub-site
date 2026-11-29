@@ -108,9 +108,9 @@ export const livraisonsOuvertes = async (maintenant = new Date()) => {
 
 // ── Emails ────────────────────────────────────────────────────────────────────
 
-export const gabarit = (titre, corps) => `
+export const gabarit = (titre, corps, entete = 'Kit App Sexy · Damien Ospital') => `
 <div style="font-family:'Helvetica Neue',Arial,sans-serif;max-width:520px;margin:0 auto;padding:36px 28px;background:#0D0F0E;color:#F5F5F3;border-radius:20px">
-  <div style="font-size:13px;font-weight:700;font-style:italic;color:#3ECFA0;margin-bottom:18px">Kit App Sexy · Damien Ospital</div>
+  <div style="font-size:13px;font-weight:700;font-style:italic;color:#3ECFA0;margin-bottom:18px">${entete}</div>
   <h1 style="font-size:26px;line-height:1.15;font-style:italic;font-weight:800;letter-spacing:-.02em;margin:0 0 18px">${titre}</h1>
   ${corps}
 </div>`;

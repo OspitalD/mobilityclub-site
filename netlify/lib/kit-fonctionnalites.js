@@ -4,7 +4,8 @@
 // appels, et les deux se vendent par lien hébergé (pas de custom_id). Le montant seul ne dit pas
 // quelle vente c'est : une vente skill à 97 € ouvrait l'accès IKEA et consommait un ticket d'appel.
 // On lit donc la commande PayPal (purchase_units[].items[].name) et on route sur son nom.
-// À 97 €, une commande illisible lève une erreur (500, PayPal réessaie) : jamais IKEA par défaut.
+// Une commande illisible à un montant de la grille lève une erreur (500, PayPal réessaie) : jamais
+// IKEA, kit seul ou accès à vie par défaut.
 //
 // CE QUE FAIT UNE VENTE : enregistrement dans le store `kit_fonctionnalites` (cohérence par défaut :
 // `strong` casse les handlers Lambda en prod ; l'idempotence repose sur onlyIfNew), rang de
@@ -29,20 +30,21 @@ export const CGV_URL = 'https://www.mobilityclub.co/cgv-kit-fonctionnalites.html
 
 // Liens « plein prix » (après les 10 places) : null tant que Damien ne les a pas créés, le front
 // garde alors les liens de lancement.
+const PAYPAL_NCP = 'https://www.paypal.com/ncp/payment/';
 export const LIENS_PLEIN_PRIX = {
-  '1skill-kit': null, // 200 €
-  '1skill': null, // 300 €
-  '3skills-kit': null, // 400 €
-  '3skills': null, // 500 €
-  pack: null, // 599 €
+  '1skill-kit': `${PAYPAL_NCP}BFZGRWU9W2U64`, // 200 €
+  '1skill': `${PAYPAL_NCP}2JN93UZX5NW4U`, // 300 €
+  '3skills-kit': `${PAYPAL_NCP}73UF5HFTBNCD2`, // 400 €
+  '3skills': `${PAYPAL_NCP}SXXEXCHW7R5Q4`, // 500 €
+  pack: `${PAYPAL_NCP}9WN8JDLALRJQA`, // 599 €
 };
+export const ENTETE_EMAIL = 'Kit Fonctionnalités · Damien Ospital';
 
 export const store = () => getStore({ name: STORE });
 
 // Montants qui obligent à lire la commande : ceux des offres Kit Fonctionnalités (lancement et
 // plein prix). Les autres ventes du site ne déclenchent aucun appel supplémentaire à PayPal.
 const MONTANTS_A_LIRE = ['97.00', '150.00', '200.00', '250.00', '299.00', '300.00', '400.00', '500.00', '599.00'];
-const MONTANTS_PACK = ['299.00', '599.00'];
 const fmt = (v) => {
   const x = Number(String(v ?? '').replace(',', '.'));
   return Number.isFinite(x) ? x.toFixed(2) : null;
@@ -94,11 +96,10 @@ export const classerVente = async (evenement, lireCommande) => {
   const lisible = Array.isArray(commande?.purchase_units);
 
   if (!lisible) {
-    // 97 € = aussi IKEA : on ne devine pas, PayPal réessaiera.
-    if (montant === '97.00') throw new Error('commande_illisible');
-    // 299 / 599 ne sont que le pack : le kit le traite déjà par le montant, les skills suivent.
-    if (MONTANTS_PACK.includes(montant)) return { offre: 'pack', skills: [...SKILLS], skill: null, kit_acheteur: true, article: null };
-    return null;
+    // On ne devine jamais : plusieurs montants de la grille sont aussi ceux d'une autre offre
+    // (97 IKEA, 299 / 599 kit seul, 500 accès à vie) et une vente payée ne doit pas se perdre en
+    // silence. 500 : PayPal réessaiera jusqu'à ce que la commande soit lisible.
+    throw new Error('commande_illisible');
   }
   const items = commande.purchase_units.flatMap((u) => (Array.isArray(u?.items) ? u.items : []));
   return identifierOffre(items);
@@ -176,7 +177,7 @@ export const emailAcheteur = (to, vente, rang) => envoyerEmail({
     ${boutonEspace()}
     ${p(`Connecte-toi avec l'email de ton paiement (${to}) : tu reçois un code à 6 chiffres, sans mot de passe. ${espaceUrl()}`, '#8C908D')}
     ${p(`Si ce n'est pas livré, tu es remboursé. Les conditions sont dans les <a href="${CGV_URL}" style="color:#3ECFA0">CGV</a>.`, '#8C908D')}
-    ${p('Damien', '#F5F5F3')}`),
+    ${p('Damien', '#F5F5F3')}`, ENTETE_EMAIL),
   devLog: { kit_fonctionnalites: true, offre: vente.offre, rang },
 });
 
@@ -187,7 +188,7 @@ const emailAlerte = (email, vente, achat, rang) => envoyerEmail({
     ${p(`<b style="color:#F5F5F3">${email}</b> · ${achat.montant} € · ${LIBELLE_OFFRE[vente.offre]}`)}
     ${p(`Skill : ${vente.offre === 'pack' || vente.offre.startsWith('3skills') ? 'les 3' : (vente.skill ? LIBELLE_SKILL[vente.skill] : 'skill non lu')}`)}
     ${p(`Place n° ${rang} sur ${TOTAL_PLACES}${rang > TOTAL_PLACES ? ' (au-delà des places de lancement)' : ''}`)}
-    ${p(`Capture PayPal : ${achat.capture_id}`, '#8C908D')}`),
+    ${p(`Capture PayPal : ${achat.capture_id}`, '#8C908D')}`, ENTETE_EMAIL),
 });
 
 // ── Webhook ──────────────────────────────────────────────────────────────────

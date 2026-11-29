@@ -651,18 +651,45 @@ test('Kit Fonctionnalités : pack 299 € = vente du kit ET 3 skills, un rejeu n
   assert.equal(emailsResend.filter((m) => m.subject === 'Ton Kit Fonctionnalités est réservé').length, 1);
 });
 
-test('Kit Fonctionnalités : pack 599 € plein prix traité comme 299 ; pack illisible à 299 reste un pack', async () => {
+test('Kit Fonctionnalités : pack 599 € plein prix lu par le nom d\'article, traité comme 299', async () => {
   vider();
-  brancherFetch({ email: 'p599@example.com', articles: ['Kit App Sexy + 3 skills'] });
+  brancherFetch({ email: 'p599@example.com', articles: ['Kit App Sexy + 3 skills (plein prix)'] });
   assert.equal((await appeler(capture('599.00', 'EUR', 'CAP-599'))).statusCode, 200);
-  brancherFetch({ articles: null });
-  // Commande illisible mais email du payeur porté par la capture : le pack à 299 € reste un pack.
-  const ev = capture('299.00', 'EUR', 'CAP-299X');
-  ev.resource.payer = { email_address: 'p299@example.com' };
-  assert.equal((await appeler(ev)).statusCode, 200);
-  assert.equal([...kitBlobs.keys()].filter((k) => k.startsWith('buyers/')).length, 2);
-  assert.equal(acheteursFonc().length, 2);
-  assert.ok(acheteursFonc().every((f) => f.skills.length === 3 && f.kit));
+  assert.equal([...kitBlobs.keys()].filter((k) => k.startsWith('buyers/')).length, 1);
+  assert.deepEqual(acheteursFonc()[0].skills, ['dicter', 'materiel', 'montres']);
+  assert.equal(acheteursFonc()[0].kit, true);
+});
+
+// Reste du lot A : un montant de la grille qui est AUSSI celui d'une autre offre (97 IKEA, 299 / 599 kit
+// seul, 500 accès à vie) ne doit jamais ouvrir un autre accès par défaut quand la commande est illisible.
+// Avant : 299 / 599 illisibles = pack (le kit seul à 299 € donnait les 3 skills) et 500 illisible filait au stock Lifetime.
+for (const montant of ['97.00', '299.00', '599.00', '500.00', '150.00', '200.00', '250.00', '300.00', '400.00']) {
+  test(`Kit Fonctionnalités : commande illisible à ${montant} € → 500, aucun accès ouvert par défaut ; le rejeu lisible passe`, async () => {
+    vider();
+    brancherFetch({ articles: null });
+    const ev = capture(montant, 'EUR', `CAP-ILL-${montant}`);
+    ev.resource.payer = { email_address: 'devine@example.com' };
+    assert.equal((await appeler(ev)).statusCode, 500);
+    assert.equal(ikeaBlobs.size + kitBlobs.size + lifetimeBlobs.size + foncBlobs.size, 0, 'ni IKEA, ni kit, ni Lifetime, ni skill');
+    assert.equal(appelsSkool.length, 0, 'aucune invitation Club');
+    brancherFetch({ articles: [{ name: 'Kit Fonctionnalités · 3 skills' }] });
+    assert.equal((await appeler(capture(montant, 'EUR', `CAP-ILL-${montant}`))).statusCode, 200);
+    assert.equal(acheteursFonc().length, 1);
+  });
+}
+
+test('Kit Fonctionnalités : les emails (acheteur + alerte) portent l\'en-tête Kit Fonctionnalités ; ceux du kit gardent Kit App Sexy', async () => {
+  vider();
+  brancherFetch({ email: 'ent@example.com', articles: ['Kit App Sexy + 3 skills'] });
+  await appeler(capture('299.00', 'EUR', 'CAP-ENT'));
+  const fonc = emailsResend.filter((m) => /Kit Fonctionnalités/.test(m.subject));
+  assert.equal(fonc.length, 2);
+  for (const m of fonc) {
+    assert.match(m.html, />Kit Fonctionnalités · Damien Ospital</);
+    assert.doesNotMatch(m.html, /Kit App Sexy · Damien Ospital/);
+  }
+  const kit = emailsResend.find((m) => m.subject === 'Ton Kit App Sexy est réservé');
+  assert.match(kit.html, />Kit App Sexy · Damien Ospital</);
 });
 
 test('Kit Fonctionnalités : même capture deux fois = un enregistrement, un email, une place', async () => {
