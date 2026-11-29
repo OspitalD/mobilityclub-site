@@ -36,9 +36,10 @@ import {
   accesOuvert, ajouterAlias, ajouterCapture, ajouterManuel, annoncer, construireMoi, cookieEfface, cookieSession,
   CHEMIN_PAGE, NOM_PERSO, couper, creerJeton, deposerContenu, deposerElementPage, deposerFichier, deposerPerso, detailAdmin, ecrireDossier, emailCodeKit, etatLivraison,
   lireContenu, lireDossier, lireElementPage, lireFichier, lireImage, lirePerso, persoDe, retirerPerso, listerAdmin, listerCaptures, noterCapture, noterConnexion,
-  nouveauCode, purger, renvoyerBienvenue, resoudreFiche, retirerAlias, rouvrir, sessionKit, supprimerCapture,
-  toucherActivite, verifierCode,
+  espaceOuvert, nouveauCode, purger, renvoyerBienvenue, resoudreEspace, resoudreFiche, retirerAlias, rouvrir, sessionEspace, sessionKit,
+  supprimerCapture, toucherActivite, verifierCode,
 } from '../lib/kit-espace.js';
+import { SKILLS as SKILLS_CONNUS, etatSkill, lireSkill } from '../lib/kit-fonctionnalites.js';
 import { dateLisible, livraison } from '../lib/kit-livraisons.js';
 
 const json = (status, body, extra = {}) => new Response(JSON.stringify(body), {
@@ -124,10 +125,11 @@ const demanderCode = async (req) => {
   const email = normaliserEmail((await lireJson(req)).email);
   if (!email) return json(400, { error: 'invalid_email' });
   // Inconnu ou coupé : même réponse, aucun envoi (anti-énumération).
-  const r = await resoudreFiche(email);
-  if (r && accesOuvert(r.fiche)) {
+  // Acheteur du kit OU acheteur de skills seul (même code, même connexion).
+  const r = await resoudreEspace(email);
+  if (espaceOuvert(r)) {
     const code = await nouveauCode(email);
-    if (code) await emailCodeKit(email, code).catch((err) => console.error('[kit-espace] email code:', err?.message));
+    if (code) await emailCodeKit(email, code, { skillsSeuls: !r.fiche }).catch((err) => console.error('[kit-espace] email code:', err?.message));
   }
   return json(200, { sent: true });
 };
@@ -140,20 +142,23 @@ const validerCode = async (req) => {
   const verdict = await verifierCode(email, code);
   if (verdict !== 'ok') return json(verdict === 'too_many_attempts' ? 429 : 401, { error: verdict === 'invalid' ? 'invalid_code' : verdict });
   // La fiche a pu disparaître ou être coupée entre l'envoi et la saisie.
-  const r = await resoudreFiche(email);
-  if (!r || !accesOuvert(r.fiche)) return json(403, { error: 'no_access' });
-  await noterConnexion(r.id);
+  const r = await resoudreEspace(email);
+  if (!espaceOuvert(r)) return json(403, { error: 'no_access' });
+  // L'activité vit côté kit : un acheteur de skills seul n'y laisse rien.
+  if (r.fiche) await noterConnexion(r.id);
   return json(200, { ok: true }, { 'Set-Cookie': cookieSession(req, creerJeton({ k: r.id, e: email })) });
 };
 
 // ── Membre ────────────────────────────────────────────────────────────────────
 
-const refus = (session) => (session.erreur === 'acces_coupe'
-  ? json(403, { error: 'acces_coupe', contact: CONTACT })
-  : json(401, { error: 'unauthorized' }));
+const refus = (session) => {
+  if (session.erreur === 'acces_coupe') return json(403, { error: 'acces_coupe', contact: CONTACT });
+  if (session.erreur === 'no_kit') return json(403, { error: 'no_kit' });
+  return json(401, { error: 'unauthorized' });
+};
 
 const moi = async (_req, s) => {
-  await toucherActivite(s.id);
+  if (s.fiche) await toucherActivite(s.id);
   return json(200, await construireMoi(s));
 };
 
@@ -235,6 +240,25 @@ const fichier = async (_req, s, slug, nom) => {
   });
 };
 
+// Skills du Kit Fonctionnalités : le skill vient de l'URL, mais le droit vient de la FICHE de la session
+// (acheteur.skills). Date côté serveur : avant le 15/12 aucun octet ne sort, même si le zip est déjà déposé.
+const skill = async (_req, s, slug) => {
+  if (!SKILLS_CONNUS.includes(slug)) return json(404, { error: 'not_found' });
+  if (!(s.acheteur?.skills || []).includes(slug)) return json(403, { error: 'pas_achete' });
+  const etat = await etatSkill(slug);
+  if (etat === 'a_venir') return json(403, { error: 'pas_encore' });
+  const octets = etat === 'disponible' ? await lireSkill(slug) : null;
+  if (!octets) return json(404, { error: 'not_found' });
+  return new Response(octets, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/zip', 'Content-Length': String(octets.length),
+      'Content-Disposition': `attachment; filename="skill-${slug}.zip"`,
+      'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff',
+    },
+  });
+};
+
 // Rendu personnel : l'id vient de la SESSION (s.id). Le nom ou le chemin demandé ne fait que choisir un
 // fichier dans le préfixe de cet acheteur ; celui d'un autre n'y est jamais : 404, comme pour les captures.
 const persoFichier = async (_req, s, nom) => {
@@ -272,7 +296,7 @@ const decoder = (v) => { try { return decodeURIComponent(v); } catch { return nu
 
 // → { handler, htmlErreurs } si la route membre existe
 const routeMembre = (action, finSlash = false) => {
-  if (action === 'moi') return { run: moi };
+  if (action === 'moi') return { run: moi, espace: true };
   if (action === 'dossier') return { run: dossier };
   if (action === 'captures') return { run: capturesListe };
   let m = /^captures\/([^/]+)$/.exec(action);
@@ -289,6 +313,8 @@ const routeMembre = (action, finSlash = false) => {
     const chemin = m[1] === undefined ? '' : decoder(m[1]);
     return { run: chemin === null ? async () => json(404, { error: 'not_found' }) : (req, s) => persoPage(req, s, chemin, finSlash), page: true };
   }
+  m = /^skill\/([^/]+)$/.exec(action);
+  if (m) return { run: (req, s) => skill(req, s, m[1]), espace: true };
   m = /^fichier\/([^/]+)\/([^/]+)$/.exec(action);
   if (m) {
     const nom = decoder(m[2]);
@@ -299,9 +325,10 @@ const routeMembre = (action, finSlash = false) => {
 
 const membre = async (req, route) => {
   if (MODIFIE.has(req.method) && !origineOk(req)) return json(403, { error: 'bad_origin' });
-  const s = await sessionKit(req);
+  const s = await (route.espace ? sessionEspace(req) : sessionKit(req));
   if (s.erreur) {
     if (!route.page) return refus(s);
+    if (s.erreur === 'no_kit') return pageMessage(403, 'Réservé aux acheteurs du kit', 'Cette page est réservée aux acheteurs du Kit App Sexy.');
     return s.erreur === 'acces_coupe'
       ? pageMessage(403, 'Accès fermé', `Écris-moi : ${CONTACT}.`)
       : pageMessage(401, 'Connexion nécessaire', 'Ouvre ton espace et connecte-toi avec l\'email de ton achat.');

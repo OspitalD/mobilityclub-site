@@ -21,6 +21,7 @@ import {
   boutonEspace, emailBienvenueKit, gabarit, listerAcheteurs, livraisonsOuvertes, p, store,
 } from './kit-app-sexy.js';
 import { LIVRAISONS, calculerEtat, livraison } from './kit-livraisons.js';
+import { ENTETE_EMAIL, acheteurSkills, skillsVus } from './kit-fonctionnalites.js';
 
 export { LIVRAISONS };
 export const CONTACT = 'founder@mobilityclub.co';
@@ -108,17 +109,41 @@ export const resoudreFiche = async (email) => {
   return fiche ? { id: alias.id, fiche, via: 'alias' } : null;
 };
 
-// → { id, email, fiche } | { erreur: 'unauthorized' | 'acces_coupe' }
-export const sessionKit = async (req) => {
+// L'espace a DEUX publics sur la même connexion : les acheteurs du kit (fiche `buyers/<id>`) et les
+// acheteurs de skills du Kit Fonctionnalités (fiche `acheteurs/<id>` d'un autre store). Un acheteur de
+// skills sans kit n'a PAS de fiche du kit : il se connecte, voit ses skills, et toute route du kit lui
+// répond 403 no_kit. L'id d'un skill-seul est le hash de son email PayPal (clé de sa fiche skills).
+export const resoudreEspace = async (email) => {
+  const r = await resoudreFiche(email);
+  if (r) return { id: r.id, fiche: r.fiche, acheteur: await acheteurSkills(r.id) };
+  const id = hashEmail(email);
+  const acheteur = await acheteurSkills(id);
+  return acheteur ? { id, fiche: null, acheteur } : null;
+};
+// Fermé = fiche du kit coupée (remboursement), même si des skills ont été achetés avec.
+export const espaceOuvert = (r) => Boolean(r) && (r.fiche ? accesOuvert(r.fiche) : true);
+
+// → { id, email, fiche|null, acheteur|null } | { erreur: 'unauthorized' | 'acces_coupe' }
+export const sessionEspace = async (req) => {
   const jeton = lireJeton(lireCookie(req, COOKIE));
   if (!jeton) return { erreur: 'unauthorized' };
   const fiche = await lire(cleFiche(jeton.k));
-  if (!fiche) return { erreur: 'unauthorized' };
+  const acheteur = await acheteurSkills(jeton.k);
+  if (!fiche && !acheteur) return { erreur: 'unauthorized' };
   // L'email du cookie doit rester relié à CETTE fiche : retirer un alias coupe ses sessions.
-  const lie = normaliserEmail(fiche.email) === jeton.e || (await lire(`alias/${hashEmail(jeton.e)}`))?.id === jeton.k;
+  const source = fiche || acheteur;
+  const lie = normaliserEmail(source.email) === jeton.e || (fiche && (await lire(`alias/${hashEmail(jeton.e)}`))?.id === jeton.k);
   if (!lie) return { erreur: 'unauthorized' };
-  if (!accesOuvert(fiche)) return { erreur: 'acces_coupe' };
-  return { id: jeton.k, email: jeton.e, fiche };
+  if (fiche && !accesOuvert(fiche)) return { erreur: 'acces_coupe' };
+  return { id: jeton.k, email: jeton.e, fiche: fiche || null, acheteur: acheteur || null };
+};
+
+// Routes du kit : exigent la fiche du kit. → { id, email, fiche } | { erreur: 'unauthorized' | 'acces_coupe' | 'no_kit' }
+export const sessionKit = async (req) => {
+  const s = await sessionEspace(req);
+  if (s.erreur) return s;
+  if (!s.fiche) return { erreur: 'no_kit' };
+  return { id: s.id, email: s.email, fiche: s.fiche };
 };
 
 // ── Codes à 6 chiffres (mêmes règles que la Méthode IKEA) ────────────────────
@@ -526,7 +551,12 @@ export const bonusEcheance = (fiche, activite) => (fiche.bonus && activite?.prem
   ? iso(new Date(Date.parse(activite.premiere_capture_at) + BONUS_JOURS * 864e5))
   : null);
 
-export const construireMoi = async ({ id, email, fiche }, maintenant = new Date()) => {
+export const construireMoi = async ({ id, email, fiche, acheteur }, maintenant = new Date()) => {
+  const skills = await skillsVus(acheteur === undefined ? await acheteurSkills(id) : acheteur, maintenant);
+  // Acheteur de skills SANS kit : rien du kit dans la réponse (ni clés, ni dates, ni livraisons).
+  if (!fiche) {
+    return { email, kit: false, contact: CONTACT, achete_le: acheteur?.achats?.[0]?.paid_at || null, skills };
+  }
   const [metas, dossier, nombre, activite, perso] = await Promise.all([
     Promise.all(LIVRAISONS.map((l) => lire(cleMeta(l.slug)))),
     lireDossier(id),
@@ -544,6 +574,8 @@ export const construireMoi = async ({ id, email, fiche }, maintenant = new Date(
   }));
   return {
     email,
+    kit: true,
+    ...(skills.length ? { skills } : {}),
     rang: fiche.rang ?? null,
     audit: Boolean(fiche.audit),
     bonus: Boolean(fiche.bonus),
@@ -710,15 +742,15 @@ export const purger = async (email) => {
 
 // ── Emails ───────────────────────────────────────────────────────────────────
 
-export const emailCodeKit = (to, code) => envoyerEmail({
+export const emailCodeKit = (to, code, { skillsSeuls = false } = {}) => envoyerEmail({
   to,
   // Sans espace : le code doit se copier-coller d'un bloc (retour Damien sur l'IKEA).
-  subject: `Ton code Kit App Sexy : ${code}`,
+  subject: `Ton code ${skillsSeuls ? 'Kit Fonctionnalités' : 'Kit App Sexy'} : ${code}`,
   devLog: { code },
   html: gabarit("Ton code d'accès", `
     ${p('Saisis ce code dans ton espace. Il expire dans 10 minutes.', '#8C908D')}
     <div style="font-family:'JetBrains Mono',Menlo,monospace;font-size:34px;letter-spacing:.2em;color:#3ECFA0;background:#111412;border-radius:12px;padding:18px 0;text-align:center;margin:0 0 18px">${code}</div>
-    ${p("Tu n'es pas à l'origine de cette demande ? Ignore cet email.", '#8C908D')}`),
+    ${p("Tu n'es pas à l'origine de cette demande ? Ignore cet email.", '#8C908D')}`, skillsSeuls ? ENTETE_EMAIL : undefined),
 });
 
 export const emailAnnonceKit = (to, liv) => envoyerEmail({

@@ -42,6 +42,51 @@ export const ENTETE_EMAIL = 'Kit Fonctionnalités · Damien Ospital';
 
 export const store = () => getStore({ name: STORE });
 
+// ── Livraison des skills (espace acheteur) ───────────────────────────────────
+// La date est figée dans le code (promesse publique des CGV) : aucune variable d'environnement ne
+// peut l'avancer. Avant elle, aucun lien. Après elle, le lien n'apparaît qu'une fois le zip déposé.
+//   skills/<slug>        octets du zip (déposés par scripts/deposer-skills.mjs)
+//   skills-meta/<slug>   { octets, depose_le }
+export const LIVRAISON_SKILLS = '2026-12-15T00:00:00+01:00';
+export const SKILL_MAX_OCTETS = 5_000_000; // une Function ne rend pas plus de ~6 Mo
+
+const ID_ACHETEUR = /^[0-9a-f]{32}$/;
+// L'id vient de la SESSION (hash de l'email ou id de la fiche du kit), jamais d'une requête.
+export const acheteurSkills = async (id, S = store()) => (ID_ACHETEUR.test(String(id)) ? S.get(`acheteurs/${id}`, { type: 'json' }) : null);
+
+// a_venir : date pas atteinte · disponible : date passée ET zip déposé · en_preparation : date passée, rien déposé.
+export const etatSkill = async (slug, maintenant = new Date(), S = store()) => {
+  if (!SKILLS.includes(slug)) return null;
+  if (maintenant.getTime() < Date.parse(LIVRAISON_SKILLS)) return 'a_venir';
+  return (await S.get(`skills-meta/${slug}`, { type: 'json' })) ? 'disponible' : 'en_preparation';
+};
+
+// Ce que voit l'acheteur : SES skills seulement. Le lien n'existe que dans l'état « disponible ».
+export const skillsVus = async (acheteur, maintenant = new Date()) => {
+  const slugs = SKILLS.filter((s) => (acheteur?.skills || []).includes(s));
+  return Promise.all(slugs.map(async (slug) => {
+    const etat = await etatSkill(slug, maintenant);
+    return { slug, titre: LIBELLE_SKILL[slug], date: LIVRAISON_SKILLS, etat, ...(etat === 'disponible' ? { url: `/api/kit-app-sexy/skill/${slug}` } : {}) };
+  }));
+};
+
+// → { octets } | { erreur: 'invalid_slug' | 'invalid_zip' | 'too_large' }
+export const deposerSkill = async (slug, octets, S = store()) => {
+  if (!SKILLS.includes(slug)) return { erreur: 'invalid_slug' };
+  // « PK » : un zip commence par ses octets magiques.
+  if (!octets?.length || octets[0] !== 0x50 || octets[1] !== 0x4b) return { erreur: 'invalid_zip' };
+  if (octets.length > SKILL_MAX_OCTETS) return { erreur: 'too_large' };
+  await S.set(`skills/${slug}`, octets.buffer.slice(octets.byteOffset, octets.byteOffset + octets.byteLength));
+  await S.setJSON(`skills-meta/${slug}`, { octets: octets.length, depose_le: new Date().toISOString() });
+  return { octets: octets.length };
+};
+
+export const lireSkill = async (slug, S = store()) => {
+  if (!SKILLS.includes(slug)) return null;
+  const d = await S.get(`skills/${slug}`, { type: 'arrayBuffer' });
+  return d ? Buffer.from(d) : null;
+};
+
 // Montants qui obligent à lire la commande : ceux des offres Kit Fonctionnalités (lancement et
 // plein prix). Les autres ventes du site ne déclenchent aucun appel supplémentaire à PayPal.
 const MONTANTS_A_LIRE = ['97.00', '150.00', '200.00', '250.00', '299.00', '300.00', '400.00', '500.00', '599.00'];
