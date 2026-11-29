@@ -35,7 +35,7 @@ test('aucun contenu payant ni clé de stockage dans le build ni dans la coquille
   for (const f of compiles()) {
     const t = readFileSync(join(ESPACE, 'app', f), 'utf8');
     assert.doesNotMatch(t, /contenus\//, `${f} : chemin de stockage des contenus`);
-    assert.doesNotMatch(t, /contenus-meta|fichiers-meta|kit_app_sexy|METHODE_IKEA|ADMIN_TOKEN/, `${f} : clé de stockage ou secret`);
+    assert.doesNotMatch(t, /contenus-meta|fichiers-meta|kit_app_sexy|kit_fonctionnalites|METHODE_IKEA|ADMIN_TOKEN/, `${f} : clé de stockage ou secret`);
     assert.doesNotMatch(t, /api\.resend\.com|Bearer /, `${f} : appel admin ou email`);
   }
   const html = lire('kit-app-sexy/espace/index.html');

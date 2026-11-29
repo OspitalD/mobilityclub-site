@@ -8,15 +8,20 @@ const blobs = new Map();
 const lifetimeBlobs = new Map();
 const ikeaBlobs = new Map();
 const kitBlobs = new Map();
+const foncBlobs = new Map();
 mock.module('@netlify/blobs', {
   namedExports: {
     connectLambda: () => {},
     getStore: (opt) => {
       const name = typeof opt === 'string' ? opt : opt?.name;
-      const target = name === 'lifetime_pass_2026' ? lifetimeBlobs : name === 'methode_ikea' ? ikeaBlobs : name === 'kit_app_sexy' ? kitBlobs : blobs;
+      const target = name === 'lifetime_pass_2026' ? lifetimeBlobs : name === 'methode_ikea' ? ikeaBlobs : name === 'kit_app_sexy' ? kitBlobs : name === 'kit_fonctionnalites' ? foncBlobs : blobs;
       return {
         get: async (k) => (target.has(k) ? target.get(k) : null),
-        setJSON: async (k, v) => void target.set(k, v),
+        setJSON: async (k, v, o = {}) => {
+          if (o.onlyIfNew && target.has(k)) return { modified: false };
+          target.set(k, v);
+          return { modified: true };
+        },
         list: async ({ prefix = '' } = {}) => ({ blobs: [...target.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }),
       };
     },
@@ -32,6 +37,7 @@ const vider = () => {
   lifetimeBlobs.clear();
   ikeaBlobs.clear();
   kitBlobs.clear();
+  foncBlobs.clear();
 };
 
 const SKOOL = 'https://api2.skool.com/groups/mobility-club/webhooks/SECRET-DE-TEST';
@@ -65,7 +71,11 @@ let appelsSkool = [];
 let emailsResend = [];
 let appelsProvision = [];
 process.env.DASHBOARD_ADMIN_TOKEN = 'tok-dashboard';
-const brancherFetch = ({ signature = 'SUCCESS', email = 'membre@example.com', skoolOk = true } = {}) => {
+// `articles` : noms d'articles de la commande (PayPal les renvoie dans purchase_units[].items[]).
+// Par défaut un article IKEA, comme un vrai lien hébergé ; `articles: null` = commande illisible (HTTP 500).
+let lecturesCommande = 0;
+const brancherFetch = ({ signature = 'SUCCESS', email = 'membre@example.com', skoolOk = true, articles = ['Méthode IKEA'] } = {}) => {
+  lecturesCommande = 0;
   appelsSkool = [];
   emailsResend = [];
   appelsProvision = [];
@@ -82,8 +92,14 @@ const brancherFetch = ({ signature = 'SUCCESS', email = 'membre@example.com', sk
     if (u.includes('/v1/oauth2/token')) return new Response(JSON.stringify({ access_token: 'tok' }));
     if (u.includes('verify-webhook-signature'))
       return new Response(JSON.stringify({ verification_status: signature }));
-    if (u.includes('/v2/checkout/orders/'))
-      return new Response(JSON.stringify({ payer: { email_address: email } }));
+    if (u.includes('/v2/checkout/orders/')) {
+      lecturesCommande++;
+      if (articles === null) return new Response('ko', { status: 500 });
+      return new Response(JSON.stringify({
+        payer: { email_address: email },
+        purchase_units: [{ items: articles.map((a) => (typeof a === 'string' ? { name: a } : a)) }],
+      }));
+    }
     if (u.startsWith(SKOOL)) {
       appelsSkool.push(u);
       return skoolOk ? new Response('ok') : new Response('nope', { status: 500 });
@@ -543,4 +559,151 @@ test('kit : 299 € (pack Kit App Sexy + 3 skills) est une vente du kit', async 
   const { estVenteKit } = await import('../netlify/lib/kit-app-sexy.js');
   assert.equal(estVenteKit('299.00', {}), true);
   assert.equal(estVenteKit('150.00', {}), false);
+});
+
+// ── Kit Fonctionnalités (vente auto, lot A) ──────────────────────────────────
+// BLOQUANT d'origine : 97 € est aussi la Méthode IKEA avec appels. Sans routage par le nom
+// d'article, une vente « 1 skill (acheteur Kit App Sexy) » ouvrait l'accès IKEA et brûlait un ticket d'appel.
+const NOM_1SKILL_KIT = 'Kit Fonctionnalités · 1 skill (acheteur Kit App Sexy)';
+const acheteursFonc = () => [...foncBlobs.entries()].filter(([k]) => k.startsWith('acheteurs/')).map(([, v]) => v);
+const placesPrises = () => [...foncBlobs.keys()].filter((k) => k.startsWith('places/')).length;
+
+test('Kit Fonctionnalités : 97 € « 1 skill acheteur kit » n\'est PAS la Méthode IKEA (ni accès, ni ticket d\'appel)', async () => {
+  vider();
+  brancherFetch({ articles: [{ name: NOM_1SKILL_KIT, description: 'Skill : Dicter sa séance' }] });
+  const rep = await appeler(venteIkea('97.00', 'CAP-SK97', 'ORD-SK97'));
+  assert.equal(rep.statusCode, 200);
+  assert.equal(ikeaBlobs.size, 0, 'rien côté Méthode IKEA : ni acheteur ni ticket');
+  assert.equal(acheteursFonc().length, 1, 'enregistré comme acheteur de skill');
+  assert.ok(!emailsResend.some((m) => /IKEA/.test(m.subject)), 'aucun email IKEA');
+});
+
+test('Méthode IKEA 97 € reste IKEA quand la commande porte un nom d\'article IKEA (aucune fiche skill)', async () => {
+  vider();
+  brancherFetch({ articles: ['Méthode IKEA avec appels'] });
+  const rep = await appeler(venteIkea('97.00', 'CAP-IK97', 'ORD-IK97'));
+  assert.equal(rep.statusCode, 200);
+  assert.equal(acheteurs().length, 1, 'accès IKEA ouvert');
+  assert.deepEqual(ikeaBlobs.get('quota/2026-10'), { orders: ['ORD-IK97'] }, 'ticket d\'appel consommé');
+  assert.equal(foncBlobs.size, 0, 'rien côté Kit Fonctionnalités');
+  assert.equal(lecturesCommande, 1, 'la commande n\'est lue qu\'une fois');
+});
+
+test('Kit Fonctionnalités : commande illisible à 97 € → 500, jamais IKEA par défaut ; le rejeu passe', async () => {
+  vider();
+  brancherFetch({ articles: null });
+  const rep = await appeler(venteIkea('97.00', 'CAP-ILL', 'ORD-ILL'));
+  assert.equal(rep.statusCode, 500);
+  assert.equal(ikeaBlobs.size, 0, 'ni ticket ni accès IKEA');
+  assert.equal(foncBlobs.size, 0);
+  brancherFetch({ articles: [{ name: NOM_1SKILL_KIT }] });
+  assert.equal((await appeler(venteIkea('97.00', 'CAP-ILL', 'ORD-ILL'))).statusCode, 200);
+  assert.equal(ikeaBlobs.size, 0);
+  assert.equal(acheteursFonc().length, 1);
+});
+
+test('Kit Fonctionnalités : 150 / 200 / 250 € enregistrés avec l\'offre et le skill lu', async () => {
+  vider();
+  const cas = [
+    ['150.00', 'Kit Fonctionnalités · 1 skill', '1skill', 'dicter', { description: 'Skill : Dicter sa séance' }],
+    ['200.00', 'Kit Fonctionnalités · 3 skills (acheteur Kit App Sexy)', '3skills-kit', null, {}],
+    ['250.00', 'Kit Fonctionnalités · 3 skills', '3skills', null, {}],
+  ];
+  for (const [montant, nom, , , plus] of cas) {
+    brancherFetch({ email: `a${montant}@example.com`, articles: [{ name: nom, ...plus }] });
+    assert.equal((await appeler(capture(montant, 'EUR', `CAP-${montant}`))).statusCode, 200, montant);
+  }
+  const fiches = acheteursFonc().sort((a, b) => a.achats[0].montant.localeCompare(b.achats[0].montant));
+  assert.deepEqual(fiches.map((f) => f.achats[0].offre), ['1skill', '3skills-kit', '3skills']);
+  assert.deepEqual(fiches[0].skills, ['dicter']);
+  assert.deepEqual(fiches[1].skills, ['dicter', 'materiel', 'montres']);
+  assert.equal(placesPrises(), 3);
+  assert.equal(lifetimeBlobs.size + kitBlobs.size, 0, 'ni stock Lifetime ni fiche du kit');
+  assert.equal(appelsSkool.length, 0);
+});
+
+test('Kit Fonctionnalités : variante illisible → skill null, et l\'alerte à Damien le dit', async () => {
+  vider();
+  brancherFetch({ articles: [{ name: 'Kit Fonctionnalités · 1 skill' }] });
+  await appeler(capture('150.00', 'EUR', 'CAP-NS'));
+  assert.equal(acheteursFonc()[0].achats[0].skill, null);
+  assert.match(emailsResend.find((m) => /Kit Fonctionnalités · vente n° 1\/10/.test(m.subject)).html, /skill non lu/);
+  const m = emailsResend.find((x) => x.subject === 'Ton Kit Fonctionnalités est réservé');
+  assert.match(m.html, /15 décembre/);
+  assert.match(m.html, /cgv-kit-fonctionnalites\.html/);
+  assert.match(m.html, /kit-app-sexy\/espace/);
+});
+
+test('Kit Fonctionnalités : pack 299 € = vente du kit ET 3 skills, un rejeu ne double rien', async () => {
+  vider();
+  brancherFetch({ email: 'pack@example.com', articles: ['Kit App Sexy + 3 skills (pack lancement)'] });
+  const ev = capture('299.00', 'EUR', 'CAP-PACK');
+  assert.equal((await appeler(ev)).statusCode, 200);
+  assert.equal((await appeler(ev)).statusCode, 200);
+  const kit = [...kitBlobs.entries()].filter(([k]) => k.startsWith('buyers/'));
+  assert.equal(kit.length, 1, 'accès kit ouvert');
+  const [f] = acheteursFonc();
+  assert.deepEqual(f.skills, ['dicter', 'materiel', 'montres']);
+  assert.equal(f.kit, true);
+  assert.equal(f.achats.length, 1);
+  assert.equal(placesPrises(), 1);
+  assert.equal(emailsResend.filter((m) => m.subject === 'Ton Kit App Sexy est réservé').length, 1);
+  assert.equal(emailsResend.filter((m) => m.subject === 'Ton Kit Fonctionnalités est réservé').length, 1);
+});
+
+test('Kit Fonctionnalités : pack 599 € plein prix traité comme 299 ; pack illisible à 299 reste un pack', async () => {
+  vider();
+  brancherFetch({ email: 'p599@example.com', articles: ['Kit App Sexy + 3 skills'] });
+  assert.equal((await appeler(capture('599.00', 'EUR', 'CAP-599'))).statusCode, 200);
+  brancherFetch({ articles: null });
+  // Commande illisible mais email du payeur porté par la capture : le pack à 299 € reste un pack.
+  const ev = capture('299.00', 'EUR', 'CAP-299X');
+  ev.resource.payer = { email_address: 'p299@example.com' };
+  assert.equal((await appeler(ev)).statusCode, 200);
+  assert.equal([...kitBlobs.keys()].filter((k) => k.startsWith('buyers/')).length, 2);
+  assert.equal(acheteursFonc().length, 2);
+  assert.ok(acheteursFonc().every((f) => f.skills.length === 3 && f.kit));
+});
+
+test('Kit Fonctionnalités : même capture deux fois = un enregistrement, un email, une place', async () => {
+  vider();
+  brancherFetch({ articles: [{ name: NOM_1SKILL_KIT }] });
+  const ev = capture('97.00', 'EUR', 'CAP-DUP');
+  await appeler(ev);
+  const rejoue = await appeler(ev);
+  assert.equal(rejoue.statusCode, 200);
+  assert.equal(placesPrises(), 1);
+  assert.equal(acheteursFonc()[0].achats.length, 1);
+  assert.equal(emailsResend.filter((m) => m.subject === 'Ton Kit Fonctionnalités est réservé').length, 1, 'le rejeu n\'envoie rien de plus');
+});
+
+test('Kit Fonctionnalités : email acheteur en panne → 500, rien marqué fait, la place n\'est pas redoublée au rejeu', async () => {
+  vider();
+  brancherFetch({ articles: [{ name: NOM_1SKILL_KIT }] });
+  const fetchOk = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => (String(url).startsWith('https://api.resend.com/') ? new Response('ko', { status: 500 }) : fetchOk(url, opts));
+  assert.equal((await appeler(capture('97.00', 'EUR', 'CAP-FKO'))).statusCode, 500);
+  assert.equal([...foncBlobs.keys()].filter((k) => k.startsWith('ventes/')).length, 0);
+  globalThis.fetch = fetchOk;
+  assert.equal((await appeler(capture('97.00', 'EUR', 'CAP-FKO'))).statusCode, 200);
+  assert.equal(placesPrises(), 1);
+});
+
+test('Kit Fonctionnalités : la 11e vente est acceptée, restantes = 0, endpoint public sans donnée perso', async () => {
+  vider();
+  const { default: places } = await import('../netlify/functions/kit-fonctionnalites-api.js');
+  const lire = async () => places(new Request('https://x/api/kit-fonctionnalites/places'));
+  assert.deepEqual(await (await lire()).json(), { restantes: 10, total: 10 });
+  for (let i = 1; i <= 11; i++) {
+    brancherFetch({ email: `n${i}@example.com`, articles: [{ name: 'Kit Fonctionnalités · 3 skills' }] });
+    assert.equal((await appeler(capture('250.00', 'EUR', `CAP-N${i}`))).statusCode, 200, `vente ${i}`);
+  }
+  assert.equal(placesPrises(), 11);
+  assert.equal(acheteursFonc().length, 11, 'la 11e est payée donc enregistrée');
+  const rep = await lire();
+  assert.equal(rep.headers.get('cache-control'), 'public, max-age=30');
+  const corps = await rep.json();
+  assert.deepEqual(corps, { restantes: 0, total: 10 });
+  assert.ok(!/@/.test(JSON.stringify(corps)));
+  assert.equal((await places(new Request('https://x/api/kit-fonctionnalites/places', { method: 'POST' }))).status, 405);
 });

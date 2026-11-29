@@ -37,6 +37,7 @@ import { ajouterAcheteur, emailBienvenue, normaliserEmail, offre as offreIkea, s
 import { TIER_PRICES } from '../lib/lifetime-ticketing.js';
 import { VIE_APRES_HAUSSE } from '../lib/offre-v2.js';
 import { traiterVenteKit } from '../lib/kit-app-sexy.js';
+import { classerVente, traiterVenteKitFonctionnalites } from '../lib/kit-fonctionnalites.js';
 import { accesConfigure, ouvrirAccesApp } from '../lib/acces-app.js';
 import {
   MONTANTS_SAISON,
@@ -182,17 +183,22 @@ const signatureValide = async (token, headers, evenement) => {
 
 // L'événement de capture ne porte pas toujours l'email du payeur : on remonte
 // alors à la commande, qui elle l'a toujours.
-const emailDuPayeur = async (token, evenement, orderId) => {
+// Une seule lecture de la commande par événement : le routage (nom d'article) et l'email du payeur
+// s'en servent tous les deux. `lire` est mémoïsé par le handler ; le défaut interroge PayPal.
+const lireCommande = async (token, orderId) => {
+  const rep = await fetch(`${api()}/v2/checkout/orders/${encodeURIComponent(orderId)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return rep.ok ? rep.json() : null;
+};
+
+const emailDuPayeur = async (token, evenement, orderId, lire = (id) => lireCommande(token, id)) => {
   const direct = evenement.resource?.payer?.email_address;
   if (emailValide(direct)) return direct;
   if (!orderId) return null;
 
-  const rep = await fetch(`${api()}/v2/checkout/orders/${encodeURIComponent(orderId)}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!rep.ok) return null;
-  const commande = await rep.json();
-  const email = commande.payer?.email_address || commande.payment_source?.paypal?.email_address;
+  const commande = await lire(orderId);
+  const email = commande?.payer?.email_address || commande?.payment_source?.paypal?.email_address;
   return emailValide(email) ? email : null;
 };
 
@@ -211,7 +217,7 @@ export const offreIkeaDuMontant = (montant) =>
 
 const origineSite = () => process.env.METHODE_IKEA_ORIGIN || 'https://www.mobilityclub.co';
 
-export const traiterVenteIkea = async (evenement, token) => {
+export const traiterVenteIkea = async (evenement, token, lire) => {
   const r = evenement?.resource || {};
   if (evenement?.event_type !== 'PAYMENT.CAPTURE.COMPLETED') return null;
   if (r.amount?.currency_code !== (process.env.PAYPAL_DEVISE || 'EUR') || !r.id) return null;
@@ -228,7 +234,7 @@ export const traiterVenteIkea = async (evenement, token) => {
   const date = Number.isNaN(quand.getTime()) ? new Date() : quand;
   if (o.appels) await consommerTicket(orderId || r.id, date);
 
-  const email = normaliserEmail(await emailDuPayeur(token, evenement, orderId));
+  const email = normaliserEmail(await emailDuPayeur(token, evenement, orderId, lire));
   if (!email) throw new Error('email_introuvable');
   await ajouterAcheteur(email, {
     source: 'paypal_lien',
@@ -305,21 +311,55 @@ export const handler = async (req) => {
     }
   }
 
-  // Kit App Sexy d'abord : 199 € est aussi l'ancien prix Lifetime. Une vente du kit
-  // s'arrête ici, elle n'atteint jamais le stock Lifetime ni l'invitation Club.
-  try {
-    const kit = await traiterVenteKit(evenement, (orderId) => emailDuPayeur(token, evenement, orderId));
-    if (kit) {
-      console.log('[paypal-to-skool] Kit App Sexy', kit.deja || `vente n° ${kit.rang}`);
-      return json(200, { ok: true, kit: true });
+  // Lecture de la commande mémoïsée : une seule requête PayPal par événement.
+  const commandes = new Map();
+  const lire = (orderId) => {
+    if (!commandes.has(orderId)) commandes.set(orderId, lireCommande(token, orderId));
+    return commandes.get(orderId);
+  };
+  const payeur = (orderId) => emailDuPayeur(token, evenement, orderId, lire);
+
+  // Kit Fonctionnalités AVANT le kit et IKEA, routé par le NOM D'ARTICLE de la commande : 97 € est
+  // aussi la Méthode IKEA (même montant, lien hébergé aussi) et 299 / 599 sont aussi des ventes du kit.
+  // Une vente saison porte un custom_id et ne passe jamais ici.
+  let fonc = null;
+  if (!saison) {
+    try {
+      fonc = await classerVente(evenement, lire);
+    } catch (err) {
+      // 500 : on ne devine jamais entre IKEA et skill, PayPal réessaie.
+      console.error('[paypal-to-skool] commande illisible à 97 €:', err?.message);
+      return json(500, { error: 'commande_illisible' });
     }
+  }
+
+  // Kit App Sexy ensuite : 199 € est aussi l'ancien prix Lifetime. Une vente du kit
+  // s'arrête ici, elle n'atteint jamais le stock Lifetime ni l'invitation Club.
+  // Pour le pack (299 / 599), le kit passe EN PREMIER puis les skills : chaque voie a sa trace
+  // idempotente, et un rejeu rattrape celle qui a échoué sans rien doubler.
+  // Une vente skill seule n'est pas une vente du kit (montants différents) : traiterVenteKit rend null.
+  try {
+    const kit = await traiterVenteKit(evenement, payeur);
+    if (kit) console.log('[paypal-to-skool] Kit App Sexy', kit.deja || `vente n° ${kit.rang}`);
+    if (kit && !fonc) return json(200, { ok: true, kit: true });
   } catch (err) {
     console.error('[paypal-to-skool] Kit App Sexy non traité:', err?.message);
     return json(500, { error: 'kit_failed' });
   }
 
+  if (fonc) {
+    try {
+      const r = await traiterVenteKitFonctionnalites(evenement, fonc, payeur);
+      console.log('[paypal-to-skool] Kit Fonctionnalités', fonc.offre, r.deja || `vente n° ${r.rang}`);
+      return json(200, { ok: true, kit_fonctionnalites: fonc.offre });
+    } catch (err) {
+      console.error('[paypal-to-skool] Kit Fonctionnalités non traité:', err?.message);
+      return json(500, { error: 'kit_fonctionnalites_failed' });
+    }
+  }
+
   try {
-    const ikea = saison ? null : await traiterVenteIkea(evenement, token);
+    const ikea = saison ? null : await traiterVenteIkea(evenement, token, lire);
     if (ikea) console.log('[paypal-to-skool] Méthode IKEA', ikea.offre, ikea.deja || 'accès ouvert');
   } catch (err) {
     // 500 : PayPal réessaie ; ticket et acheteur sont idempotents, l'email n'est marqué envoyé qu'une fois parti.
@@ -379,7 +419,7 @@ export const handler = async (req) => {
       console.error('[paypal-to-skool] variables manquantes: DASHBOARD_ADMIN_TOKEN');
       return json(500, { error: 'not_configured' });
     }
-    const email = normaliserEmail(await emailDuPayeur(token, evenement, verdict.orderId));
+    const email = normaliserEmail(await emailDuPayeur(token, evenement, verdict.orderId, lire));
     if (!email) {
       console.error('[paypal-to-skool] email introuvable, capture:', verdict.captureId);
       return json(500, { error: 'email_introuvable' });
@@ -410,7 +450,7 @@ export const handler = async (req) => {
     return json(200, { ok: true, deja_traite: true });
   }
 
-  const email = await emailDuPayeur(token, evenement, verdict.orderId);
+  const email = await emailDuPayeur(token, evenement, verdict.orderId, lire);
   if (!email) {
     // 500 ⇒ PayPal réessaie. Mieux vaut retenter que marquer « fait » sans avoir
     // invité personne : c'est exactement le cas qui produit un membre fantôme.
