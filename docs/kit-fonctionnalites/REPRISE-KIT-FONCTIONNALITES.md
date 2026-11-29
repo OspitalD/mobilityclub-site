@@ -47,12 +47,17 @@ Squelette de page commité en local, rien poussé ; décision en cours : quel mo
 - Écarté du lancement : check-in du matin (remplacé par Montres), retour vidéo (Mux payant), nutrition et clone vocal (pas faits chez Damien).
 - ~~Temps humain à borner~~ : sans objet, l'accompagnement est un skill (29/11).
 
-## Prix — modèle de Damien (29/11)
-- Un skill fonctionnalité **sous 100 €** (chiffre exact à fixer ; exemple de calcul ci-dessous à 97 €). La proposition de Claude (149 → 199 → 299 €) est ÉCARTÉE.
-- **2 skills achetés, le 3e offert.**
-- **−50 % sur un skill** pour les acheteurs du Kit App Sexy.
-- Calculs à 97 € : 1 skill = 97 € ; acheteur du kit = 48,50 € ; 3 skills = 194 € (≈ 65 € pièce).
-- À trancher : (1) le « 3e offert » suppose 3 modules en vente — aujourd'hui 2 prouvés (dictée, matériel) : l'activer à l'arrivée du 3e ? (2) les deux remises se cumulent-elles ? (−50 % porte sur 1 seul skill ou sur chaque ?)
+## Prix — grille de Damien (29/11, remplace le modèle « < 100 € / −50 % »)
+| | Early bird | Ensuite |
+|---|---|---|
+| 1 skill — acheteur du Kit App Sexy | 97 € | 200 € |
+| 1 skill — sans kit | 150 € | 300 € |
+| 3 skills (2 + 1 offert) — avec kit | 200 € | 400 € |
+| 3 skills (2 + 1 offert) — sans kit | 250 € | 500 € |
+- Lecture retenue de « 200 € ou 250 € puis 400 € ou 500 € » : 1er chiffre = avec kit, 2e = sans kit. À confirmer.
+- Cohérent : pack = prix de 2 skills (avec kit), un peu moins que 2 (sans kit : 250 < 300, 500 < 600).
+- La remise « acheteurs du kit » fait ≈ −35 % (97 vs 150) puis −33 % (200 vs 300), plus −50 %.
+- À trancher : date ou nombre de places de fin de l'early bird.
 
 ## Les 5 axes (résumé)
 1. Un seul module vendu comme résultat chronométré (Antoine : « tu vends l'atteinte d'un résultat » ; Aurélien : « raisonner en value », pas 50 skills).
