@@ -1,4 +1,4 @@
-import type { Capture, Dossier, Moi, ReponseDossier, ResultatEcriture } from './types.ts';
+import type { Capture, Dossier, Moi, MoiSkills, ReponseDossier, ResultatEcriture } from './types.ts';
 
 const BASE = '/api/kit-app-sexy';
 
@@ -58,7 +58,7 @@ const json = async <T>(methode: string, chemin: string, o: Options = {}): Promis
 export const demanderCode = (email: string) => json<{ sent: true }>('POST', 'request-code', { corps: { email } });
 export const verifierCode = (email: string, code: string) => json<{ ok: true }>('POST', 'verify-code', { corps: { email, code } });
 export const deconnecter = () => json<{ ok: true }>('POST', 'logout');
-export const moi = () => json<Moi>('GET', 'moi');
+export const moi = () => json<Moi | MoiSkills>('GET', 'moi');
 export const lireDossier = () => json<ReponseDossier>('GET', 'dossier');
 
 // Un 409 n'est pas une panne : c'est la réponse normale d'une écriture partie d'une révision dépassée, et

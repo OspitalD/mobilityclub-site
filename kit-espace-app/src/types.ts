@@ -29,8 +29,29 @@ export interface Livraison {
   fichiers?: FichierJoint[];
 }
 
-export interface Moi {
+// Un skill du Kit Fonctionnalités : l'URL n'existe qu'une fois la date passée ET le zip déposé.
+export interface SkillVu {
+  slug: string;
+  titre: string;
+  date: string;
+  etat: EtatLivraison;
+  url?: string;
+}
+
+// Acheteur de skills SANS le kit : la réponse ne porte rien du kit.
+export interface MoiSkills {
+  kit: false;
   email: string;
+  contact: string;
+  achete_le: string | null;
+  skills: SkillVu[];
+}
+
+export interface Moi {
+  kit: true;
+  email: string;
+  // Présent seulement si cet acheteur du kit a aussi acheté des skills.
+  skills?: SkillVu[];
   rang: number | null;
   audit: boolean;
   bonus: boolean;
@@ -71,3 +92,5 @@ export interface Capture {
   created_at: string;
   url: string;
 }
+
+export const estSkillsSeuls = (m: Moi | MoiSkills): m is MoiSkills => m.kit === false;

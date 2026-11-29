@@ -5,13 +5,14 @@ import { AccesFerme } from './ecrans/AccesFerme.tsx';
 import { Captures } from './ecrans/Captures.tsx';
 import { Connexion } from './ecrans/Connexion.tsx';
 import { Dossier } from './ecrans/Dossier.tsx';
+import { EspaceSkills } from './ecrans/EspaceSkills.tsx';
 import { Livraison } from './ecrans/Livraison.tsx';
 import { Rendu } from './ecrans/Rendu.tsx';
 import { Reseau } from './ecrans/Reseau.tsx';
 import { SessionCtx, type Session } from './session.ts';
 import { CLE_EMAIL, lireLocal } from './stockage.ts';
 import { T } from './textes.ts';
-import type { Moi } from './types.ts';
+import { estSkillsSeuls, type Moi, type MoiSkills } from './types.ts';
 import { useRetourPremierPlan } from './useReseau.ts';
 import { Bandeau } from './ui/Bandeau.tsx';
 import { Signature } from './ui/Signature.tsx';
@@ -21,7 +22,8 @@ type Etat =
   | { t: 'connexion'; email: string; expiree: boolean }
   | { t: 'ferme' }
   | { t: 'reseau'; message?: string }
-  | { t: 'ok'; moi: Moi };
+  | { t: 'ok'; moi: Moi }
+  | { t: 'skills'; moi: MoiSkills };
 
 const lireRoute = () => {
   const h = window.location.hash.replace(/^#\/?/, '');
@@ -70,7 +72,7 @@ export function App() {
       const m = await chargerMoi();
       dernierChargement.current = Date.now();
       emailRef.current = m.email;
-      setEtat({ t: 'ok', moi: m });
+      setEtat(estSkillsSeuls(m) ? { t: 'skills', moi: m } : { t: 'ok', moi: m });
     } catch (e) {
       if (e instanceof ErreurApi && e.statut === 401) { memoriserRoute(); setEtat({ t: 'connexion', email: lireLocal(CLE_EMAIL) || '', expiree: false }); }
       else if (gerer(e)) return;
@@ -86,13 +88,13 @@ export function App() {
     try {
       const m = await chargerMoi();
       dernierChargement.current = Date.now();
-      setEtat((x) => (x.t === 'ok' ? { t: 'ok', moi: m } : x));
+      setEtat((x) => (x.t === 'ok' || x.t === 'skills' ? (estSkillsSeuls(m) ? { t: 'skills', moi: m } : { t: 'ok', moi: m }) : x));
     } catch (e) { gerer(e); }
   }, [gerer]);
 
   const etatRef = useRef(etat);
   etatRef.current = etat;
-  useRetourPremierPlan(useCallback(() => { if (etatRef.current.t === 'ok') void majMoi(); }, [majMoi]));
+  useRetourPremierPlan(useCallback(() => { if (etatRef.current.t === 'ok' || etatRef.current.t === 'skills') void majMoi(); }, [majMoi]));
 
   const session = useMemo<Session | null>(() => (etat.t === 'ok' ? { moi: etat.moi, majMoi, gerer } : null), [etat, majMoi, gerer]);
 
@@ -110,6 +112,7 @@ export function App() {
     return <Connexion emailInitial={etat.email} expiree={etat.expiree} onFerme={() => setEtat({ t: 'ferme' })} onConnecte={() => { window.location.hash = routeAvant.current; dernierChargement.current = 0; setEtat({ t: 'chargement' }); void charger(); }} />;
   }
   if (etat.t === 'ferme') return <AccesFerme />;
+  if (etat.t === 'skills') return <EspaceSkills moi={etat.moi} majMoi={majMoi} />;
   if (etat.t === 'reseau') return <Reseau message={etat.message} onReessayer={() => { setEtat({ t: 'chargement' }); void charger(); }} />;
 
   return (

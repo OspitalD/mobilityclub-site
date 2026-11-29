@@ -6,6 +6,7 @@ export const CONTACT = 'founder@mobilityclub.co';
 
 export const T = {
   marque: 'Kit App Sexy',
+  marqueSkills: 'Kit Fonctionnalités',
   retour: '← Ton espace',
   fermer: 'Fermer',
   chargement: 'Chargement',
@@ -72,11 +73,26 @@ export const T = {
     // Catalogue réservé aux acheteurs du Kit App Sexy : seul endroit où vivent les prix 97 € / 200 € (décision 29/11).
     reserve: 'Réservé aux acheteurs du kit',
     reserveChapo: 'Kit Fonctionnalités, en prévente. Livraison le 15 décembre, remboursé si je ne livre pas.',
+    reserveChapoPlein: 'Kit Fonctionnalités, en prévente. Tarif de lancement terminé. Livraison le 15 décembre, remboursé si je ne livre pas.',
+    // Tarif de lancement tant qu'il reste des places (GET /api/kit-fonctionnalites/places), prix pleins ensuite.
     reserveOffres: [
       { t: 'Un skill au choix', v: '97 €', barre: '150 €', href: 'https://www.paypal.com/ncp/payment/2WBK5MX3G24MC' },
       { t: 'Les trois skills', v: '200 €', barre: '250 €', href: 'https://www.paypal.com/ncp/payment/KPZCMNT7PHYMU' },
     ],
+    reserveOffresPlein: [
+      { t: 'Un skill au choix', v: '200 €', barre: null, href: 'https://www.paypal.com/ncp/payment/BFZGRWU9W2U64' },
+      { t: 'Les trois skills', v: '400 €', barre: null, href: 'https://www.paypal.com/ncp/payment/73UF5HFTBNCD2' },
+    ],
     reserveDetail: 'Voir le Kit Fonctionnalités',
+  },
+
+  skills: {
+    titre: 'Tes skills',
+    chapo: 'Les skills du Kit Fonctionnalités que tu as pris.',
+    aVenir: (jour: string) => `Arrive le ${jour}`,
+    enPreparation: 'C\'est le jour. Je finis la mise en ligne, reviens dans quelques heures.',
+    telecharger: 'Télécharger',
+    garantie: `Si ce n\'est pas livré à la date prévue, tu es remboursé. Écris-moi : ${CONTACT}.`,
   },
 
   dossier: {

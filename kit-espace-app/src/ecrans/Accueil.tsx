@@ -12,6 +12,8 @@ import { Page } from '../ui/Page.tsx';
 import { Progression3px } from '../ui/Progression3px.tsx';
 import { Rang } from '../ui/Rang.tsx';
 import { Verre } from '../ui/Verre.tsx';
+import { usePleinPrix } from '../places.ts';
+import { ListeSkills } from './ListeSkills.tsx';
 
 // Les livraisons qui tombent le même jour se lisent ensemble : « 18 novembre » porte la vidéo et la grille.
 const grouper = (livraisons: Livraison[]) => {
@@ -28,6 +30,10 @@ export function Accueil() {
   const action = useMemo(() => actionPrincipale(moi, lireOuvertes(moi.email)), [moi]);
   const groupes = useMemo(() => grouper(moi.livraisons), [moi.livraisons]);
   const A = T.accueil;
+  const plein = usePleinPrix();
+  const offres = plein ? A.reserveOffresPlein : A.reserveOffres;
+  // Qui a déjà les trois skills n'a plus rien à acheter ici.
+  const toutPris = (moi.skills?.length ?? 0) >= 3;
 
   const deco = async () => {
     try { await deconnecter(); } catch { /* le cookie sera refusé de toute façon à la prochaine requête */ }
@@ -134,16 +140,18 @@ export function Accueil() {
             </section>
           </Apparait>
 
-          <Apparait delai={0.14}>
+          {moi.skills && moi.skills.length > 0 && <ListeSkills skills={moi.skills} />}
+
+          {!toutPris && <Apparait delai={0.14}>
             <section className="frise reserve" aria-labelledby="titre-reserve">
               <h2 id="titre-reserve">{A.reserve}</h2>
-              <p className="chapo">{A.reserveChapo}</p>
+              <p className="chapo">{plein ? A.reserveChapoPlein : A.reserveChapo}</p>
               <div className="lignes">
-                {A.reserveOffres.map((o) => (
+                {offres.map((o) => (
                   <a key={o.t} className="ligne" href={o.href} target="_blank" rel="noopener">
                     <span className="t">{o.t}</span>
                     <span className="info">
-                      <span className="v vert">{o.v}</span> <s>{o.barre}</s> <span className="fleche"><Fleche /></span>
+                      <span className="v vert">{o.v}</span> {o.barre && <s>{o.barre}</s>} <span className="fleche"><Fleche /></span>
                     </span>
                   </a>
                 ))}
@@ -153,7 +161,7 @@ export function Accueil() {
                 </a>
               </div>
             </section>
-          </Apparait>
+          </Apparait>}
         </div>
       </div>
 
