@@ -131,3 +131,9 @@ Docs : `docs/ops/coach-vocal-variables.md` (main), `docs/coach-vocal/cadrage-ela
 - 299 € ajouté aux montants « vente du kit » (`KIT_PRIX` par défaut) : l'acheteur du pack reçoit l'accès au Kit App Sexy. ⚠️ Si `KIT_PRIX` est défini dans Netlify, y ajouter 299.00 à la main.
 - Ventes de skills (97/150/200/250) : aucun traitement automatique, livraison manuelle le 15/12 (email PayPal de chaque vente).
 - noindex retiré de /kit-fonctionnalites/ (reste sur /espace-pro/). Pousser = mise en ligne : OK de Damien requis.
+
+## EN LIGNE 29/11 16:3x (deploy 6b0c440c, commit 6670996, poussé sur main)
+- GitHub Actions bloqué (facturation) → publication manuelle : worktree propre détaché, `docs/ tests/ kit-espace-app/ README.md .github` RETIRÉS de la copie, `npm ci --omit=dev`, `netlify-cli@26.0.1 deploy --prod --site fc8d69e0-2b8f-44b6-aef8-f9524e80104d --dir=. --functions=netlify/functions --skip-functions-cache`.
+- ⚠️ Avant ce deploy, `docs/` du site était servi en public (ex. /docs/methode-ikea-admin-api.md = 200). Maintenant 404. Toute publication future avec `--dir=.` (deploy.yml compris) le republie : retirer docs/ ou ajouter une règle 404 dans netlify.toml.
+- Vérifié en ligne : /kit-fonctionnalites/, /espace-pro/, /kit-app-sexy/espace/ = 200 avec le nouveau contenu ; /api/kit-app-sexy/moi = 401 ; webhook GET = 405.
+- En cours : skill dicter-sa-seance restructuré (cadrage demandes/réponses + clés API fournisseurs + branchement technique).
