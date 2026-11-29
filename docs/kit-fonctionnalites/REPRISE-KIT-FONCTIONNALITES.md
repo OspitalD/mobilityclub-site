@@ -57,7 +57,7 @@ Squelette de page commité en local, rien poussé ; décision en cours : quel mo
 - ✅ Tableau VALIDÉ par Damien le 29/11 (1er chiffre = avec kit, 2e = sans kit).
 - Cohérent : pack = prix de 2 skills (avec kit), un peu moins que 2 (sans kit : 250 < 300, 500 < 600).
 - La remise « acheteurs du kit » fait ≈ −35 % (97 vs 150) puis −33 % (200 vs 300), plus −50 %.
-- À trancher : date ou nombre de places de fin de l'early bird.
+- Fin de l'early bird : au NOMBRE DE PLACES (décidé 29/11). Combien : à trancher. Le compteur affiché doit être réel (ventes vraies).
 
 ## Les 5 axes (résumé)
 1. Un seul module vendu comme résultat chronométré (Antoine : « tu vends l'atteinte d'un résultat » ; Aurélien : « raisonner en value », pas 50 skills).
