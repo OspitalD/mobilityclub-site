@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kit Fonctionnalités</title>
-<!-- SQUELETTE 29/11 — tiré de la conversation Instagram avec Sébastien Billard.
-     Tous les blocs [À ÉCRIRE] sont pour Damien (il écrit, Claude range).
-     Nom, prix et promesse : NON décidés. Page en noindex tant que ce n'est pas tranché. -->
+<meta name="description" content="Tes membres parlent à ton app, leur séance s'adapte. Trois fonctionnalités éprouvées sur l'app du Mobility Club, à brancher sur la tienne. Prévente, 10 places.">
+<!-- PRÉVENTE 29/11. Textes = brouillon de Claude à partir des mots validés par Damien (promesses, grille de prix, 10 places).
+     Restent à brancher : les 4 liens PayPal, la date de livraison. Repérer « A-BRANCHER ». noindex jusqu'au lancement. -->
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0D0F0E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
 <style>
-/* Mêmes jetons que /kit-app-sexy/ (le kit design) : les deux kits se combinent, ils doivent se ressembler. */
+/* Jetons du Kit App Sexy : les deux kits se combinent, ils doivent se reconnaître. */
 :root{
-  --fond:#0D0F0E; --carte:#111412; --carte-2:#17191A;
+  --fond:#0D0F0E; --carte:#111412;
   --texte:#F5F5F3; --texte-2:#A9ACA9; --texte-3:#8E918E; --filet:rgba(255,255,255,.08);
   --vert:#3ECFA0; --or:#E8A020; --violet:#B990E0; --rouge:#E05A4A;
   --verre-fond:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05));
   --verre-bord:1px solid rgba(255,255,255,.14);
-  --verre-ombre:inset 0 1px 0 rgba(255,255,255,.28),0 20px 50px rgba(0,0,0,.45);
+  --verre-ombre:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06),0 20px 50px rgba(0,0,0,.45);
   --courbe:cubic-bezier(.2,.8,.2,1);
   --g:20px;
 }
@@ -28,146 +28,275 @@
 html,body{background:var(--fond);color:var(--texte);overflow-x:clip}
 body{font:500 17px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
+b,strong{font-weight:800}
 .w{max-width:1120px;margin:0 auto;padding:0 var(--g)}
+.lire{max-width:680px}
 h1,h2,h3{font-style:italic;font-weight:800;letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
-h1{font-size:clamp(48px,11vw,112px);letter-spacing:-.05em}
-h2{font-size:clamp(32px,6vw,56px)}
-h3{font-size:clamp(22px,3vw,28px)}
-section{padding:clamp(72px,11vw,140px) 0;border-top:1px solid var(--filet)}
+h1{font-size:clamp(50px,11vw,116px);letter-spacing:-.05em}
+h2{font-size:clamp(32px,6vw,58px)}
+h3{font-size:clamp(24px,3.2vw,32px)}
+section{position:relative;padding:clamp(76px,11vw,140px) 0;border-top:1px solid var(--filet)}
 .sur{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--texte-3);margin-bottom:18px}
 .gris{color:var(--texte-2)}
+p+p{margin-top:16px}
 
-/* Bloc à écrire : visible tant que Damien n'a pas rempli. */
-.ecrire{border:1.5px dashed rgba(232,160,32,.55);border-radius:14px;padding:16px 18px;color:var(--or);font-size:15px;line-height:1.5;margin-top:18px}
-.ecrire::before{content:"À ÉCRIRE · ";font-weight:800}
-.source{display:block;color:var(--texte-3);font-size:13px;margin-top:6px}
+.halo{position:absolute;pointer-events:none;z-index:0;width:420px;height:420px}
+.halo i{position:absolute;border-radius:50%}
+.halo .hv{left:-70px;top:-70px;width:400px;height:400px;background:radial-gradient(closest-side,rgba(62,207,160,.38),rgba(62,207,160,.14) 55%,rgba(62,207,160,0))}
+.halo .hp{right:-70px;top:60px;width:370px;height:370px;background:radial-gradient(closest-side,rgba(185,144,224,.34),rgba(185,144,224,.12) 55%,rgba(185,144,224,0))}
+.halo .ho{left:90px;top:180px;width:280px;height:280px;background:radial-gradient(closest-side,rgba(232,160,32,.22),rgba(232,160,32,.08) 55%,rgba(232,160,32,0))}
 
-.verre{position:relative;border-radius:24px;background:var(--verre-fond);border:var(--verre-bord);box-shadow:var(--verre-ombre);padding:24px}
-.bouton{display:inline-flex;align-items:center;justify-content:center;height:58px;padding:0 28px;border-radius:18px;background:var(--vert);color:var(--fond);font-weight:800;text-decoration:none;margin-top:28px}
+.verre{position:relative;z-index:1;border-radius:28px;background:var(--verre-fond);border:var(--verre-bord);box-shadow:var(--verre-ombre)}
+.bouton{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:10px;height:58px;padding:0 26px;border-radius:18px;background:var(--vert);color:var(--fond);font-weight:800;font-size:17px;text-decoration:none;transition:transform .18s var(--courbe)}
+.bouton .rempli{position:absolute;inset:0;z-index:-1;border-radius:inherit;transform-origin:left center;transform:scaleX(0);background:linear-gradient(90deg,#9AF0D2,#E9FBF4);transition:transform .7s var(--courbe)}
+.bouton:hover .rempli,.bouton:focus-visible .rempli{transform:scaleX(1)}
+.bouton:active{transform:scale(.97)}
 .bouton:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.bouton.second{background:transparent;color:var(--texte);border:1px solid rgba(255,255,255,.22)}
+.bouton.second .rempli{background:rgba(255,255,255,.08)}
 
-/* En-tête */
-.entete{padding:calc(28px + env(safe-area-inset-top)) 0 clamp(64px,10vw,120px)}
-.signature{font-size:15px;font-weight:700;color:var(--texte-2)}
-.entete h1{margin-top:clamp(40px,8vw,88px)}
+/* ═════════ EN-TÊTE ═════════ */
+.entete{padding:calc(18px + env(safe-area-inset-top)) 0 clamp(64px,10vw,120px)}
+.barre{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.signature{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700;color:var(--texte-2)}
+.medaillon{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:30% 18%;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.retour{font-size:14px;font-weight:700;color:var(--texte-2);text-decoration:none}
+/* minmax(0,1fr) : sinon la largeur du mot « Fonctionnalités. » élargit la colonne au-delà de l'écran. */
+.entete-grille{display:grid;grid-template-columns:minmax(0,1fr);gap:48px;margin-top:clamp(44px,8vw,90px);align-items:center}
+.entete h1{font-size:clamp(34px,9.6vw,116px)}
+.retour{white-space:nowrap}
+.entete h1 span{display:block}
+.entete h1 .violet{color:var(--violet)}
+.chapo{font-size:clamp(20px,2.6vw,25px);line-height:1.4;color:var(--texte-2);margin-top:24px;max-width:540px}
+.chapo b{color:var(--texte)}
+.offre-zone{position:relative;max-width:470px}
+.offre-zone .halo{left:-60px;top:-110px}
+.offre{padding:28px}
+.places{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800;color:var(--or)}
+.places i{width:8px;height:8px;border-radius:50%;background:var(--or);box-shadow:0 0 0 4px rgba(232,160,32,.18)}
+.prix-hero{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:14px}
+.prix-hero .chiffre{font-size:64px;font-weight:800;font-style:italic;letter-spacing:-.05em;line-height:1}
+.prix-hero .apres{font-size:15px;color:var(--texte-2);font-weight:600;line-height:1.35}
+.offre .bouton{margin-top:22px}
+.mention{font-size:14px;line-height:1.5;color:var(--texte-2);margin-top:14px}
 
-/* Étapes */
+/* ═════════ LES 3 SKILLS ═════════ */
+.skills{display:grid;gap:20px;margin-top:clamp(36px,6vw,64px)}
+.skill{padding:26px}
+.skill .num{font-style:italic;font-weight:800;font-size:15px;color:var(--violet)}
+.skill h3{margin-top:4px}
+.duo{display:grid;gap:12px;margin-top:20px}
+.duo p{margin:0;font-size:16px;line-height:1.55;color:var(--texte-2);padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--filet)}
+.duo p strong{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--texte-3);margin-bottom:4px}
+.duo p.apres{color:var(--texte);border-color:rgba(62,207,160,.28);background:rgba(62,207,160,.06)}
+.duo p.apres strong{color:var(--vert)}
+.promesse{margin-top:18px;font-weight:800;font-style:italic;font-size:19px;line-height:1.35}
+
+/* ═════════ COMMENT ÇA MARCHE ═════════ */
 .etapes{display:grid;gap:16px;margin-top:40px;counter-reset:e}
-.etapes .verre{counter-increment:e}
-.etapes .verre::before{content:counter(e);display:block;font-style:italic;font-weight:800;font-size:40px;color:var(--vert);line-height:1}
+.etape{padding:24px;counter-increment:e}
+.etape::before{content:counter(e);display:block;font-style:italic;font-weight:800;font-size:40px;line-height:1;color:var(--vert)}
+.etape h3{font-size:24px;margin-top:10px}
+.etape p{color:var(--texte-2);font-size:16px;margin-top:8px}
 
-/* Catalogue */
-.catalogue{display:grid;gap:16px;margin-top:40px}
-.module h3{margin-top:10px}
-.etat{display:inline-block;font-size:12px;font-weight:800;padding:5px 11px;border-radius:100px;background:rgba(255,255,255,.06);color:var(--texte-2)}
-.etat.premier{background:rgba(62,207,160,.14);color:var(--vert)}
+/* ═════════ PREUVE ═════════ */
+.preuve{display:grid;gap:40px;align-items:center}
+.tel{position:relative;width:min(280px,76vw);aspect-ratio:390/844;border-radius:36px;overflow:hidden;background:#000;margin:0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 40px 80px rgba(0,0,0,.55)}
+.tel img,.tel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.liste-preuve{list-style:none;margin-top:24px;display:grid;gap:12px}
+.liste-preuve li{padding-left:28px;position:relative;color:var(--texte-2)}
+.liste-preuve li::before{content:"";position:absolute;left:0;top:.55em;width:12px;height:12px;border-radius:50%;background:var(--vert);box-shadow:0 0 0 4px rgba(62,207,160,.16)}
+.liste-preuve b{color:var(--texte)}
 
-/* FAQ */
-details{border-top:1px solid var(--filet);padding:20px 0}
-summary{cursor:pointer;font-weight:800;font-size:19px;list-style:none}
+/* ═════════ PRIX ═════════ */
+.grille-prix{display:grid;gap:20px;margin-top:40px}
+.formule{padding:26px;display:flex;flex-direction:column}
+.formule.mise{border-color:rgba(62,207,160,.45)}
+.formule .tag{align-self:flex-start;font-size:12px;font-weight:800;padding:5px 11px;border-radius:100px;background:rgba(62,207,160,.14);color:var(--vert)}
+.formule h3{font-size:26px;margin-top:12px}
+.ligne{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-top:1px solid var(--filet)}
+.ligne:first-of-type{margin-top:16px}
+.ligne span{font-size:15px;color:var(--texte-2);font-weight:600}
+.ligne b{font-size:30px;font-style:italic;letter-spacing:-.04em}
+.ligne s{font-size:15px;color:var(--texte-3);margin-left:8px;font-weight:600}
+.formule .bouton{margin-top:auto}
+.formule .espace{flex:1;min-height:18px}
+.note-prix{font-size:14px;color:var(--texte-3);margin-top:22px;max-width:720px}
+
+/* ═════════ QUESTIONS ═════════ */
+details{border-top:1px solid var(--filet);padding:22px 0}
+details:last-of-type{border-bottom:1px solid var(--filet)}
+summary{cursor:pointer;font-weight:800;font-size:19px;list-style:none;display:flex;justify-content:space-between;gap:16px}
 summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--texte-3);font-weight:600}
+details[open] summary::after{content:"–"}
+details p{color:var(--texte-2);margin-top:12px;max-width:680px}
 
-@media (min-width:760px){
+/* À brancher avant la mise en ligne : visible exprès, pour ne pas l'oublier. */
+.a-brancher{display:inline-block;font-size:13px;font-weight:800;color:var(--or);border:1.5px dashed rgba(232,160,32,.6);border-radius:10px;padding:4px 10px}
+
+.fin{text-align:center}
+.fin .bouton{display:inline-flex;margin-top:30px}
+
+@media (min-width:900px){
+  /* « Fonctionnalités. » est un mot très long : sans plafond, il impose sa largeur et écrase la carte de prix. */
+  .entete-grille{grid-template-columns:minmax(0,1fr) minmax(360px,420px);gap:56px}
+  .entete h1{font-size:clamp(56px,6.2vw,80px)}
+  .skills{grid-template-columns:repeat(3,1fr)}
   .etapes{grid-template-columns:repeat(3,1fr)}
-  .catalogue{grid-template-columns:repeat(2,1fr)}
+  .preuve{grid-template-columns:1fr 1.2fr}
+  .grille-prix{grid-template-columns:repeat(2,1fr)}
 }
-@media (min-width:1040px){.catalogue{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 
-<!-- 1. EN-TÊTE — la promesse en une phrase + le bouton -->
+<!-- ═════════ EN-TÊTE ═════════ -->
 <header class="entete">
   <div class="w">
-    <p class="signature">Damien Ospital · Mobility Club</p>
-    <h1>Kit Fonctionnalités</h1>
-    <p class="ecrire">Nom définitif + promesse en une phrase. Idée de départ (tes mots à Seb) : une boîte où tu pioches une fonctionnalité « plug and play » qui marche direct.</p>
-    <p class="ecrire">Prix / mode d'accès (achat, liste d'attente, pack). Rien n'est décidé.</p>
-    <a class="bouton" href="#rejoindre">[Libellé du bouton]</a>
+    <div class="barre">
+      <p class="signature"><img class="medaillon" src="/kit-app-sexy/media/damien.jpg" alt="" width="40" height="40">Damien Ospital · Mobility Club</p>
+      <a class="retour" href="/espace-pro/">Espace pro</a>
+    </div>
+    <div class="entete-grille">
+      <div>
+        <h1><span>Kit</span><span class="violet">Fonctionnalités.</span></h1>
+        <p class="chapo">Tes membres parlent à ton app, <b>leur séance s'adapte.</b> Trois fonctionnalités que j'utilise chaque jour dans l'app du Mobility Club, prêtes à brancher sur la tienne.</p>
+      </div>
+      <div class="offre-zone">
+        <div class="halo" aria-hidden="true"><i class="hv"></i><i class="hp"></i><i class="ho"></i></div>
+        <div class="offre verre">
+          <p class="places"><i aria-hidden="true"></i>Prévente · 10 places au prix de lancement</p>
+          <div class="prix-hero"><span class="chiffre">97 €</span><span class="apres">le skill pour les acheteurs<br>du Kit App Sexy, puis 200 €</span></div>
+          <a class="bouton" href="#prix"><span class="rempli"></span>Voir les formules</a>
+          <p class="mention">Sans le Kit App Sexy : 150 € le skill, puis 300 €. Livraison le <span class="a-brancher">DATE À FIXER</span>, remboursé si je ne livre pas.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
-<!-- 2. LE PROBLÈME — le coach a son app, il lui manque des fonctionnalités -->
-<section id="probleme">
+<!-- ═════════ LES 3 SKILLS ═════════ -->
+<section id="skills">
   <div class="w">
-    <p class="sur">Le problème</p>
-    <h2>[Titre du problème]</h2>
-    <p class="ecrire">Le coach a déjà son app (ou l'a commencée), mais chaque fonctionnalité en plus est un chantier : nutrition, montres, dictée, bilans…
-      <span class="source">Source : Seb, 29/11 — « la banque de données des aliments c'est un autre délire ».</span></p>
+    <p class="sur">Dans le kit</p>
+    <h2>Trois fonctionnalités, déjà en service chez moi.</h2>
+    <div class="skills">
+      <article class="skill verre">
+        <p class="num">Skill 1</p>
+        <h3>Dicter sa séance</h3>
+        <div class="duo">
+          <p><strong>Avant</strong>Ton membre t'écrit « j'ai que 20 min » ou « j'ai mal à l'épaule ». Tu ajustes à la main, ou il fait la séance prévue quand même.</p>
+          <p class="apres"><strong>Après</strong>Il le dit à l'app. Elle comprend, lui demande de confirmer, et sa séance du jour change toute seule.</p>
+        </div>
+        <p class="promesse">Tu n'as plus rien à ajuster à la main.</p>
+      </article>
+      <article class="skill verre">
+        <p class="num">Skill 2</p>
+        <h3>Adapter la séance au matériel</h3>
+        <div class="duo">
+          <p><strong>Avant</strong>Vacances, hôtel, pas de barre à la maison : la séance prévue est infaisable. Il la saute, ou il te demande une version.</p>
+          <p class="apres"><strong>Après</strong>Il choisit où il s'entraîne. L'app remplace les exercices par ce que permet le matériel du lieu.</p>
+        </div>
+        <p class="promesse">Où qu'ils soient, tes membres ont une séance faisable.</p>
+      </article>
+      <article class="skill verre">
+        <p class="num">Skill 3</p>
+        <h3>Brancher les montres</h3>
+        <div class="duo">
+          <p><strong>Avant</strong>Les données de la montre de ton membre restent dans la montre. Les demandes d'accès aux marques, personne ne sait par où commencer.</p>
+          <p class="apres"><strong>Après</strong>Un skill branche la montre dans ton app. Un second prépare tes infos avec toi et remplit les demandes aux marques. Tu relis, tu envoies.</p>
+        </div>
+        <p class="promesse">Le chemin que j'ai fait pour mon app, fait pour toi.</p>
+      </article>
+    </div>
   </div>
 </section>
 
-<!-- 3. COMMENT ÇA MARCHE — les 3 gestes -->
+<!-- ═════════ COMMENT ÇA MARCHE ═════════ -->
 <section id="comment">
   <div class="w">
     <p class="sur">Comment ça marche</p>
-    <h2>[Titre : 3 gestes]</h2>
+    <h2>Tu pioches, tu branches, tu combines.</h2>
     <div class="etapes">
-      <div class="verre"><h3>Tu pioches</h3><p class="ecrire">Une fonctionnalité dans la boîte (au lancement : « Dicter sa séance »).</p></div>
-      <div class="verre"><h3>Tu branches</h3><p class="ecrire">Ce que fait l'acheteur concrètement (dans Claude Code, Lovable…?).</p></div>
-      <div class="verre"><h3>Tu combines</h3><p class="ecrire">Avec le Kit App Sexy → la fonctionnalité sort adaptée à son app et à son style.</p></div>
+      <div class="etape verre"><h3>Tu pioches</h3><p>Tu choisis la fonctionnalité dont ton app a besoin.</p></div>
+      <div class="etape verre"><h3>Tu branches</h3><p>Tu donnes le skill à ton IA (Claude). Elle lit ton app, te montre ce qu'elle va changer, puis l'installe.</p></div>
+      <div class="etape verre"><h3>Tu combines</h3><p>Avec le Kit App Sexy, la fonctionnalité sort au style de ton app.</p></div>
     </div>
   </div>
 </section>
 
-<!-- 4. LE CATALOGUE — la liste de Seb = premières demandes réelles -->
-<section id="catalogue">
-  <div class="w">
-    <p class="sur">Le premier module</p>
-    <h2>Dicter sa séance</h2>
-    <p class="ecrire">La promesse du module en une phrase, côté résultat chez le coach (décidé 29/11 : on lance avec CE module seul).</p>
-    <p class="ecrire">La preuve : ce que tes membres disent au coach vocal dans TON app aujourd'hui (captures / vidéo réelle, chiffres d'usage si tu veux).</p>
-    <p class="ecrire">Ce que le coach obtient chez lui après installation (ce qu'un membre peut dire, ce que l'app change).</p>
-    <p class="sur" style="margin-top:56px">Ensuite, si le premier se vend</p>
-    <div class="catalogue">
-      <article class="verre module"><span class="etat premier">Lancement</span><h3>Adapter la séance au matériel</h3><p class="ecrire">Avant / après / promesse (brouillon dans la reprise).</p></article>
-      <article class="verre module"><span class="etat premier">Lancement</span><h3>Montres</h3><p class="ecrire">Un skill fait le branchement. Un skill assistant prépare tes infos avec toi, puis remplit lui-même les demandes auprès des marques — comme je l'ai fait pour mon app. Toi, tu relis et tu envoies.</p></article>
-      <article class="verre module"><span class="etat">Plus tard</span><h3>Nutrition</h3></article>
-      <article class="verre module"><span class="etat">Plus tard</span><h3>Clone vocal pour les bilans</h3></article>
+<!-- ═════════ PREUVE ═════════ -->
+<section id="preuve">
+  <div class="w preuve">
+    <div class="tel"><video src="/kit-app-sexy/media/v2-seance.mp4" poster="/kit-app-sexy/media/v2-seance-poster.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Une séance dans l'app Mobility Club V2"></video></div>
+    <div class="lire">
+      <p class="sur">Pourquoi moi</p>
+      <h2>Je ne te vends pas une idée. Je te vends ce qui tourne déjà.</h2>
+      <p class="gris" style="margin-top:22px">Chaque skill vient d'une fonctionnalité de l'app du Mobility Club, utilisée par mes membres. Les pièges, je les ai déjà payés : tu récupères le chemin qui marche.</p>
+      <ul class="liste-preuve">
+        <li><b>Dicter sa séance</b> : le coach vocal de l'app, en service.</li>
+        <li><b>Adapter au matériel</b> : les lieux et le matériel de chaque membre, en service.</li>
+        <li><b>Montres</b> : WHOOP en service, Polar en cours, Garmin en demande.</li>
+      </ul>
     </div>
-    <p class="ecrire">Grille (early bird → ensuite) : 1 skill avec Kit App Sexy 97 € → 200 € · sans kit 150 € → 300 € · 3 skills (2 + 1 offert) avec kit 200 € → 400 €, sans kit 250 € → 500 €. Fin de l'early bird à fixer.</p>
-    <p class="ecrire">Montrer ou cacher cette liste « à venir » sur la page ? (option : la garder pour le groupe des acheteurs seulement)</p>
   </div>
 </section>
 
-<!-- 5. LE PACK — kits combinables -->
-<section id="pack">
+<!-- ═════════ PRIX ═════════ -->
+<section id="prix">
   <div class="w">
-    <p class="sur">Le pack</p>
-    <h2>[Titre du pack]</h2>
-    <p class="ecrire">À terme : un pack de 2 à 3 kits (Kit App Sexy + Kit Fonctionnalités + …). Ce qu'on peut acheter seul, ce qui est en pack.
-      <span class="source">Source : ton message à Seb, 29/11.</span></p>
+    <p class="sur">Prix de prévente · 10 places</p>
+    <h2>Un skill, ou les trois.</h2>
+    <div class="grille-prix">
+      <div class="formule verre">
+        <span class="tag" style="background:rgba(255,255,255,.06);color:var(--texte-2)">1 skill au choix</span>
+        <h3>Un skill</h3>
+        <div class="ligne"><span>Avec le Kit App Sexy</span><b>97 €<s>200 €</s></b></div>
+        <div class="ligne"><span>Sans le kit</span><b>150 €<s>300 €</s></b></div>
+        <div class="espace"></div>
+        <!-- A-BRANCHER : 2 liens PayPal (97 € / 150 €). -->
+        <a class="bouton second" href="#prix" data-a-brancher="paypal-1-skill"><span class="rempli"></span>Je prends un skill</a>
+      </div>
+      <div class="formule verre mise">
+        <span class="tag">2 achetés, le 3e offert</span>
+        <h3>Les trois skills</h3>
+        <div class="ligne"><span>Avec le Kit App Sexy</span><b>200 €<s>400 €</s></b></div>
+        <div class="ligne"><span>Sans le kit</span><b>250 €<s>500 €</s></b></div>
+        <div class="espace"></div>
+        <!-- A-BRANCHER : 2 liens PayPal (200 € / 250 €). -->
+        <a class="bouton" href="#prix" data-a-brancher="paypal-3-skills"><span class="rempli"></span>Je prends les trois</a>
+      </div>
+    </div>
+    <p class="note-prix">Paiement unique. Les prix barrés s'appliquent après les 10 premières places. Livraison le <span class="a-brancher">DATE À FIXER</span>, remboursé si je ne livre pas. Tu paies directement tes propres outils d'IA : pour le coach vocal, moins d'un centime par message.</p>
   </div>
 </section>
 
-<!-- 6. POUR QUI / PAS POUR QUI -->
-<section id="pour-qui">
-  <div class="w">
-    <p class="sur">Pour qui</p>
-    <h2>[Titre]</h2>
-    <p class="ecrire">Pour qui (coachs qui ont déjà une app ou le Kit App Sexy ?) et pour qui ce n'est pas.</p>
-  </div>
-</section>
-
-<!-- 7. QUESTIONS — l'objection de Seb en tête -->
+<!-- ═════════ QUESTIONS ═════════ -->
 <section id="questions">
-  <div class="w">
+  <div class="w lire">
     <p class="sur">Questions</p>
-    <h2>[Titre FAQ]</h2>
-    <details><summary>« J'ai déjà commencé seul, c'est à ma portée. »</summary>
-      <p class="ecrire">Ta réponse. Objection réelle de Seb, 29/11 : « ça dépend si je galère ».</p></details>
-    <details><summary>« Mon téléphone sait déjà dicter. »</summary>
-      <p class="ecrire">Ta réponse. Seb veut « plus efficace que le tel ».</p></details>
-    <details><summary>[Autre question]</summary><p class="ecrire">Ta réponse.</p></details>
+    <h2>Avant de prendre ta place.</h2>
+    <details><summary>J'ai déjà commencé seul, c'est à ma portée.</summary>
+      <p>Tant mieux, tu iras plus vite. Le skill t'évite les impasses : ce qui marche, ce qui casse, ce qu'il ne faut jamais laisser faire à l'IA. C'est ce qui m'a coûté le plus de temps.</p></details>
+    <details><summary>Mon téléphone sait déjà dicter.</summary>
+      <p>Il transcrit, il ne comprend pas. Ici, l'app reconnaît ce que veut ton membre, lui demande de confirmer, puis modifie sa séance. Une douleur aiguë, elle ne l'ajuste pas : elle l'oriente vers un pro.</p></details>
+    <details><summary>Faut-il savoir coder ?</summary>
+      <p>Non. Ton IA fait le travail technique. Toi, tu valides ce qu'elle te montre avant chaque changement.</p></details>
+    <details><summary>Ça marche avec n'importe quelle app ?</summary>
+      <p>Le skill commence par faire lire ton app à ton IA pour trouver où vit la séance du jour. Il faut une app dont tu as le code (faite avec Claude, Lovable, Cursor…). Sur une plateforme fermée, ce n'est pas possible.</p></details>
+    <details><summary>C'est quoi le prix avec le Kit App Sexy ?</summary>
+      <p>Si tu as acheté le Kit App Sexy, chaque skill est à 97 € pendant la prévente au lieu de 150 €, et les trois sont à 200 € au lieu de 250 €.</p></details>
   </div>
 </section>
 
-<!-- 8. APPEL FINAL -->
-<section id="rejoindre">
+<!-- ═════════ FIN ═════════ -->
+<section class="fin">
   <div class="w">
-    <h2>[Phrase de fin]</h2>
-    <p class="ecrire">Ce qui se passe après le clic (paiement, liste d'attente, accès espace acheteur).</p>
-    <a class="bouton" href="#">[Libellé du bouton]</a>
+    <h2>Tes membres parlent.<br>Ton app répond.</h2>
+    <a class="bouton" href="#prix"><span class="rempli"></span>Prendre ma place</a>
+    <p class="mention" style="margin-top:18px">10 places au prix de lancement.</p>
   </div>
 </section>
 

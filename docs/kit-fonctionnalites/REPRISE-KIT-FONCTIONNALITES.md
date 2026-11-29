@@ -101,3 +101,10 @@ Docs : `docs/ops/coach-vocal-variables.md` (main), `docs/coach-vocal/cadrage-ela
 - Damien va créer un catalogue d'inspiration vendu par abonnement (produit séparé des skills). Contenu, prix, format : non définis.
 - Lien probable : les fiches du skill `copie-conforme` (mécaniques d'UI mesurées, rangées en catalogue).
 - ⚠️ Licences : Process interdit l'usage de ses composants dans un kit/bibliothèque revendue (mémoire `reference_process_licence.md`) ; vérifier aussi 10K Design. Les fiches copie-conforme ne doivent pas reprendre les éléments d'une marque (mascotte, son, logo, illustration).
+
+## Pages de prévente (29/11, local, rien poussé)
+- `/espace-pro/` : catalogue des offres pro, structure de antoinebm.com/produit (en-tête, signature, grille), DA Kit App Sexy. 2 cartes : Kit Fonctionnalités (prévente, 10 places, dès 97 €) et Kit App Sexy (399 €). Lien « Mon espace acheteur » → `/kit-app-sexy/espace/` (l'espace acheteur existant n'est PAS déplacé : des acheteurs ont déjà le lien).
+- `/kit-fonctionnalites/` : vraie page de prévente (le squelette est remplacé). Textes = brouillon de Claude à partir des mots validés ; Damien relit.
+- Vérifié Playwright 375 et 1366 : aucun débordement, aucune erreur, aucun fichier manquant.
+- A-BRANCHER avant mise en ligne : 4 liens PayPal (97 / 150 / 200 / 250 €), la date de livraison, comment vérifier qu'un acheteur a bien le Kit App Sexy (prix 97/200 €), noindex à retirer.
+- ⚠️ La page `/kit-app-sexy/` en prod affiche encore « 199 € jusqu'au 22/11, puis 399 € » (date passée) : à corriger, et vérifier le montant réel du lien PayPal.
