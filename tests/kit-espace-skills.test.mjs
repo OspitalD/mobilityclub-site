@@ -245,3 +245,24 @@ test('deposerSkill : slug, zip et taille contrôlés', async () => {
   assert.deepEqual(await deposerSkill('dicter', Buffer.from('pas un zip')), { erreur: 'invalid_zip' });
   assert.deepEqual(await deposerSkill('dicter', Buffer.concat([ZIP(), Buffer.alloc(5_000_000)])), { erreur: 'too_large' });
 });
+
+test('scripts/deposer-skills : dry-run par défaut (rien écrit), --go écrit, refus d\'un slug ou d\'un faux zip, env exigée', async () => {
+  const { executer } = await import('../scripts/deposer-skills.mjs');
+  const { writeFileSync, mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(`${tmpdir()}/dep-`);
+  writeFileSync(`${dir}/ok.zip`, ZIP(50));
+  writeFileSync(`${dir}/ko.zip`, 'pas un zip');
+  const sortie = [];
+  const out = (t) => sortie.push(t);
+  const env = { BLOBS_SITE_ID: 'site', BLOBS_TOKEN: 'tok' };
+  assert.equal(await executer(['dicter', `${dir}/ok.zip`], env, out), 0);
+  assert.equal([...foncStore().keys()].filter((k) => k.startsWith('skills')).length, 0, 'dry-run : rien écrit');
+  assert.match(sortie.join('\n'), /dry-run, rien écrit/);
+  assert.equal(await executer(['dicter', `${dir}/ok.zip`, '--go'], {}, out), 2, 'sans BLOBS_* : refus');
+  assert.equal(await executer(['bidule', `${dir}/ok.zip`, '--go'], env, out), 2);
+  assert.equal(await executer(['dicter', `${dir}/ko.zip`, '--go'], env, out), 1);
+  assert.equal([...foncStore().keys()].filter((k) => k.startsWith('skills')).length, 0);
+  assert.equal(await executer(['dicter', `${dir}/ok.zip`, '--go'], env, out), 0);
+  assert.ok(foncStore().has('skills/dicter') && foncStore().has('skills-meta/dicter'));
+});
