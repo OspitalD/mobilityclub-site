@@ -35,6 +35,13 @@ Squelette de page commité en local, rien poussé ; décision en cours : quel mo
 2. Nom définitif, promesse, prix, mode d'accès (achat / liste d'attente / prévente).
 3. Ajouter ou non les 5 axes en notes dans le squelette (question posée, pas répondue).
 
+## Les 3 skills de lancement (validés par Damien 29/11 — textes = brouillons de Claude, à réécrire par Damien)
+1. **Dicter sa séance** — Avant : le membre écrit sur WhatsApp « j'ai que 20 min / mal à l'épaule », le coach ajuste à la main. Après : il le dit à l'app, elle confirme et adapte la séance du jour. Promesse : « Tes membres parlent à ton app, leur séance s'adapte. Tu n'as plus rien à ajuster à la main. »
+2. **Adapter la séance au matériel** — Avant : vacances / hôtel / pas de barre → séance infaisable, sautée ou redemandée. Après : il choisit son lieu, l'app remplace les exos selon le matériel. Promesse : « Où qu'ils soient, tes membres ont une séance faisable. »
+3. **Montres** — format en 2 parties décidé par Damien : (a) le skill fait le branchement technique dans l'app du coach ; (b) un accompagnement « main dans la main » pour les démarches auprès des marques (comptes développeur, demandes d'accès). Preuve : WHOOP LIVE chez Damien, Polar en cours, Garmin candidature envoyée 24/10, Strava parqué (≈ 60 €/an, 10 membres max). Avant/après/promesse : à écrire.
+- Écarté du lancement : check-in du matin (remplacé par Montres), retour vidéo (Mux payant), nutrition et clone vocal (pas faits chez Damien).
+- ⚠️ La partie « main dans la main » = du temps humain de Damien par acheteur : à borner (durée, nombre de marques) et à faire entrer dans le prix < 100 €.
+
 ## Prix — modèle de Damien (29/11)
 - Un skill fonctionnalité **sous 100 €** (chiffre exact à fixer ; exemple de calcul ci-dessous à 97 €). La proposition de Claude (149 → 199 → 299 €) est ÉCARTÉE.
 - **2 skills achetés, le 3e offert.**
