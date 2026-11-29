@@ -101,14 +101,14 @@ h1,h2{font-style:italic;font-weight:800;letter-spacing:-.04em;line-height:1.02}
   <main class="grille">
     <a class="produit" href="/kit-fonctionnalites/">
       <div class="vitrine violet">
-        <span class="badge or">Prévente · 10 places</span>
+        <span class="badge or" data-places-court data-pre="Prévente · " data-plein="Prévente">Prévente · 10 places</span>
         <div class="micro" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#B990E0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
       </div>
       <div class="corps">
         <h2>Kit Fonctionnalités</h2>
         <p>Tes membres parlent à ton app, leur séance s'adapte. Trois fonctionnalités que j'utilise chaque jour, à brancher sur ton app.</p>
-        <ul class="lancement"><li>Tarif de lancement, 10 places</li><li><b>1 skill</b> 150 € <s>300 €</s></li><li><b>Les 3 skills</b> 250 € <s>500 €</s></li><li><b>Kit App Sexy + 3 skills</b> 299 € <s>599 €</s></li></ul>
-        <div class="pied"><span class="prix">dès 150 €<small><s>300 €</s></small></span><span class="etat or-txt">Lancement</span></div>
+        <ul class="lancement"><li data-places data-plein="Tarif de lancement terminé">Tarif de lancement, 10 places</li><li data-plein="<b>1 skill</b> 300 €"><b>1 skill</b> 150 € <s>300 €</s></li><li data-plein="<b>Les 3 skills</b> 500 €"><b>Les 3 skills</b> 250 € <s>500 €</s></li><li data-plein="<b>Kit App Sexy + 3 skills</b> 599 €"><b>Kit App Sexy + 3 skills</b> 299 € <s>599 €</s></li></ul>
+        <div class="pied"><span class="prix" data-plein="dès 300 €">dès 150 €<small><s>300 €</s></small></span><span class="etat or-txt" data-plein="Prévente">Lancement</span></div>
       </div>
     </a>
 
@@ -125,5 +125,6 @@ h1,h2{font-style:italic;font-weight:800;letter-spacing:-.04em;line-height:1.02}
   </main>
 </div>
 
+<script src="/kit-fonctionnalites/places.js" defer></script>
 </body>
 </html>
