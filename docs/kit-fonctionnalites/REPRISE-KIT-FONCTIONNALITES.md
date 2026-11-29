@@ -57,7 +57,7 @@ Squelette de page commité en local, rien poussé ; décision en cours : quel mo
 - ✅ Tableau VALIDÉ par Damien le 29/11 (1er chiffre = avec kit, 2e = sans kit).
 - Cohérent : pack = prix de 2 skills (avec kit), un peu moins que 2 (sans kit : 250 < 300, 500 < 600).
 - La remise « acheteurs du kit » fait ≈ −35 % (97 vs 150) puis −33 % (200 vs 300), plus −50 %.
-- Fin de l'early bird : au NOMBRE DE PLACES (décidé 29/11). Combien : à trancher. Le compteur affiché doit être réel (ventes vraies).
+- Fin de l'early bird : **10 places** (décidé 29/11), un seul compteur toutes lignes confondues (reco Claude, non confirmée). Le compteur affiché doit être réel (ventes vraies).
 
 ## Les 5 axes (résumé)
 1. Un seul module vendu comme résultat chronométré (Antoine : « tu vends l'atteinte d'un résultat » ; Aurélien : « raisonner en value », pas 50 skills).
@@ -96,3 +96,8 @@ Cartographier le coach vocal V2 (pipeline, fournisseurs, ce qu'un membre peut di
 Docs : `docs/ops/coach-vocal-variables.md` (main), `docs/coach-vocal/cadrage-elargissement.md`, `docs/coach-vocal/validation-14-reponses.md`.
 
 **Prochaine décision** : format du skill vendu (skill Claude Code seul ? + mini-vidéo d'installation comme Antoine ?) et test d'installation sur l'app de Seb.
+
+## Idée annoncée 29/11 : catalogue d'inspiration par abonnement
+- Damien va créer un catalogue d'inspiration vendu par abonnement (produit séparé des skills). Contenu, prix, format : non définis.
+- Lien probable : les fiches du skill `copie-conforme` (mécaniques d'UI mesurées, rangées en catalogue).
+- ⚠️ Licences : Process interdit l'usage de ses composants dans un kit/bibliothèque revendue (mémoire `reference_process_licence.md`) ; vérifier aussi 10K Design. Les fiches copie-conforme ne doivent pas reprendre les éléments d'une marque (mascotte, son, logo, illustration).
