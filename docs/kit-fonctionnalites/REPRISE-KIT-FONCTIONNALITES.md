@@ -35,6 +35,13 @@ Squelette de page commité en local, rien poussé ; décision en cours : quel mo
 2. Nom définitif, promesse, prix, mode d'accès (achat / liste d'attente / prévente).
 3. Ajouter ou non les 5 axes en notes dans le squelette (question posée, pas répondue).
 
+## Prix — modèle de Damien (29/11)
+- Un skill fonctionnalité **sous 100 €** (chiffre exact à fixer ; exemple de calcul ci-dessous à 97 €). La proposition de Claude (149 → 199 → 299 €) est ÉCARTÉE.
+- **2 skills achetés, le 3e offert.**
+- **−50 % sur un skill** pour les acheteurs du Kit App Sexy.
+- Calculs à 97 € : 1 skill = 97 € ; acheteur du kit = 48,50 € ; 3 skills = 194 € (≈ 65 € pièce).
+- À trancher : (1) le « 3e offert » suppose 3 modules en vente — aujourd'hui 2 prouvés (dictée, matériel) : l'activer à l'arrivée du 3e ? (2) les deux remises se cumulent-elles ? (−50 % porte sur 1 seul skill ou sur chaque ?)
+
 ## Les 5 axes (résumé)
 1. Un seul module vendu comme résultat chronométré (Antoine : « tu vends l'atteinte d'un résultat » ; Aurélien : « raisonner en value », pas 50 skills).
 2. Mécanisme nouveau : la fonctionnalité sort habillée au style de l'app du coach (combinée au Kit App Sexy).
