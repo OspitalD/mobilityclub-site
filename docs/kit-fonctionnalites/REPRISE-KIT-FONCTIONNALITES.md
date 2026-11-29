@@ -31,7 +31,7 @@ Squelette de page commité en local, rien poussé ; décision en cours : quel mo
 4. Le conseil initial « nutrition en premier » est **annulé** (pas de preuve chez Damien).
 
 ## Décisions en attente (Damien)
-1. Premier module : « adapter la séance au matériel » OU « dicter sa séance ». ← question posée, pas répondue.
+1. ~~Premier module~~ → **TRANCHÉ 29/11 : « Dicter sa séance »** (coach vocal V2 prouvé chez Damien ; Seb le veut « plus efficace que le tel » et ne l'a pas fait lui-même, alors qu'il a déjà bricolé « adapter au matériel »). Squelette recentré sur ce module (bloc 4 + FAQ).
 2. Nom définitif, promesse, prix, mode d'accès (achat / liste d'attente / prévente).
 3. Ajouter ou non les 5 axes en notes dans le squelette (question posée, pas répondue).
 
@@ -49,4 +49,26 @@ Squelette de page commité en local, rien poussé ; décision en cours : quel mo
 - Pousser la branche = deploy du site : annoncer à Damien et attendre son OK.
 
 ## Prochain pas
-Demander à Damien : premier module « matériel » ou « dicter sa séance » ? (2 min)
+Cartographier le coach vocal V2 (pipeline, fournisseurs, ce qu'un membre peut dire, dépendances à reproduire chez un autre coach) → section « Module 1 » ci-dessous, puis décider le format du skill exportable.
+
+## Module 1 — Dicter sa séance (carte du coach vocal, lue sur origin/main du dashboard le 29/11)
+> Le checkout local du dashboard est sur une branche périmée (`feat/voice-location-override`) : lire avec `git show origin/main:<chemin>`.
+
+**Circuit, en 4 temps**
+1. Micro : `src/v2/coach/ecoute.js` (MediaRecorder via `src/native/voix.js`), audio jamais conservé, repli sur saisie écrite ; UI `src/v2/coach/Coach.jsx`.
+2. Transcription : `netlify/functions/onboarding-transcribe.js`, réglée par `lib/voice/stt.js` → **Groq whisper-large-v3** par défaut (repli OpenAI whisper-1). ✅ vérifié.
+3. Compréhension : `netlify/functions/voice-command.js`, réglée par `lib/voice/llm.js` → **claude-haiku-4-5** par défaut (✅ vérifié), registre FERMÉ d'intentions `lib/voice/intents.js`. La function n'applique rien. `voice-turn.js` = transcription + routage en un appel.
+4. Effet : le front confirme puis applique ; `voiceBuildOverride` (`src/native/voice-dispatch.js`) écrit `user.session_override` (zones de douleur, fatigue, durée max) lu par `session-today.js` ; sinon calendrier, matériel, fréquence, programme.
+
+**Ce qu'un membre peut dire (exemples réels)** : « j'ai que 10 minutes », « j'ai mal aux épaules, genre 3 sur 10 », « lance ma séance », « j'ai acheté des haltères », « je passe à 4 fois par semaine », « ajoute du padel jeudi », « remets ma séance d'hier à aujourd'hui », « change cet exo », « travaille plutôt mes épaules ». Phrases à risque testées dans `tests/native/voice-dispatch.test.js`.
+
+**Ce qu'un autre coach devra brancher** : clés `GROQ_API_KEY` + `ANTHROPIC_API_KEY` (+ variables `STT_VENDOR`, `VOICE_VENDOR`, `VOICE_MODEL`, arrêt d'urgence `FEATURE_VOICE_ONBOARDING`), stockage (store `onboarding_voice`, `events`), auth + limite de débit + quota IA. Coût estimé par la carte : ≈ 0,0027 $ par vocal (≈ 9 $/mois pour 320 membres) — non revérifié.
+
+**Ce que ça veut dire pour le skill**
+- Le cœur exportable = registre fermé d'intentions + confirmation avant d'appliquer + phrases à risque testées. C'est la méthode, ce qui ne se recopie pas d'un prompt.
+- Le branchement final (« ce que l'app change ») dépend du modèle de données du coach : le skill doit demander à l'IA de l'acheteur de cartographier SON app pour relier chaque intention.
+- Limites connues : genou pas reconnu comme zone de douleur (épaules, hanches, chevilles, colonne seulement) ; pas de « je suis à la salle » sur main.
+
+Docs : `docs/ops/coach-vocal-variables.md` (main), `docs/coach-vocal/cadrage-elargissement.md`, `docs/coach-vocal/validation-14-reponses.md`.
+
+**Prochaine décision** : format du skill vendu (skill Claude Code seul ? + mini-vidéo d'installation comme Antoine ?) et test d'installation sur l'app de Seb.
