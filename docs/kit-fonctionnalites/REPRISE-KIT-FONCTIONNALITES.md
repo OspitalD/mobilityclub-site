@@ -119,3 +119,9 @@ Docs : `docs/ops/coach-vocal-variables.md` (main), `docs/coach-vocal/cadrage-ela
 - Vérifié : `npm test` 237/237 ; Playwright 375 et 1366, page + espace (API simulée) : aucun débordement, aucune erreur.
 - Skills en cours d'écriture dans `~/Projects/kit-fonctionnalites-skills` (dépôt local privé, hors site public).
 - Reste avant mise en ligne : liens PayPal, retirer noindex, OK de Damien pour pousser (= deploy).
+
+## Pack Kit App Sexy + 3 skills (VALIDÉ 29/11)
+- **299 € au lancement (10 places), 599 € ensuite.** Lien PayPal 299 € : formulaire ouvert, à valider par Damien, à brancher sur `data-a-brancher="paypal-299"`.
+- Page refaite sur la trame de la page produit d'Antoine (Kit de Montage IA) : structure reprise, pas le texte.
+- ⚠️ « Adapter au matériel » : le choix du lieu n'est PAS sur main (branche `feat/materiel-par-lieu` non fusionnée) ; la page dit « choix du lieu en cours ». Fusionner avant le 15/12 ou changer la promesse.
+- Skills v1 : `~/Projects/kit-fonctionnalites-skills` (4 dossiers, tests hors ligne verts, jamais essayés sur une vraie app).
