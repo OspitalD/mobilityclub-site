@@ -8,6 +8,16 @@
 <!-- Structure inspirée de antoinebm.com/produit (en-tête, signature, grille de produits), DA = Kit App Sexy.
      Aucun chiffre inventé : pas de compteur d'élèves ni de note tant qu'ils ne sont pas réels. -->
 <meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Espace pro · Mobility Club">
+<meta property="og:description" content="Les outils de l'app du Mobility Club, à brancher sur la tienne. Kit Fonctionnalités au tarif de lancement.">
+<meta property="og:url" content="https://www.mobilityclub.co/espace-pro/">
+<meta property="og:image" content="https://www.mobilityclub.co/espace-pro/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.mobilityclub.co/espace-pro/og.png">
 <meta name="theme-color" content="#0D0F0E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,10 +71,15 @@ h1,h2{font-style:italic;font-weight:800;letter-spacing:-.04em;line-height:1.02}
 .corps{padding:24px 24px 26px;display:flex;flex-direction:column;flex:1}
 .corps h2{font-size:30px}
 .corps p{color:var(--texte-2);font-size:16px;line-height:1.5;margin-top:10px}
-.pied{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:auto;padding-top:22px}
+.pied{display:flex;align-items:baseline;justify-content:space-between;gap:12px;white-space:nowrap;margin-top:auto;padding-top:22px}
 .prix{font-size:26px;font-weight:800;font-style:italic;letter-spacing:-.03em}
 .prix small{font-size:14px;font-style:normal;font-weight:600;color:var(--texte-3);margin-left:6px}
 .etat{font-size:13px;font-weight:700;color:var(--texte-3)}
+.etat.or-txt{color:var(--or)}
+.lancement{list-style:none;font-size:14px;line-height:1.6;color:var(--texte-2);margin-top:12px}
+.lancement li:first-child{color:var(--or);font-weight:700}
+.lancement b{color:var(--texte)}
+.lancement s{color:var(--texte-3)}
 
 @media (min-width:820px){.grille{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){.produit{transition:none}.produit:hover{transform:none}}
@@ -92,7 +107,8 @@ h1,h2{font-style:italic;font-weight:800;letter-spacing:-.04em;line-height:1.02}
       <div class="corps">
         <h2>Kit Fonctionnalités</h2>
         <p>Tes membres parlent à ton app, leur séance s'adapte. Trois fonctionnalités que j'utilise chaque jour, à brancher sur ton app.</p>
-        <div class="pied"><span class="prix">dès 97 €<small>avec le Kit App Sexy</small></span><span class="etat">Nouveau</span></div>
+        <ul class="lancement"><li>Tarif de lancement, 10 places</li><li><b>1 skill</b> 150 € <s>300 €</s></li><li><b>Les 3 skills</b> 250 € <s>500 €</s></li><li><b>Kit App Sexy + 3 skills</b> 299 € <s>599 €</s></li></ul>
+        <div class="pied"><span class="prix">dès 150 €<small><s>300 €</s></small></span><span class="etat or-txt">Lancement</span></div>
       </div>
     </a>
 
