@@ -73,8 +73,8 @@ export const T = {
     reserve: 'Réservé aux acheteurs du kit',
     reserveChapo: 'Kit Fonctionnalités, en prévente. Livraison le 15 décembre, remboursé si je ne livre pas.',
     reserveOffres: [
-      { t: 'Un skill au choix', v: '97 €', barre: '150 €', href: 'A-BRANCHER-PAYPAL-97' },
-      { t: 'Les trois skills', v: '200 €', barre: '250 €', href: 'A-BRANCHER-PAYPAL-200' },
+      { t: 'Un skill au choix', v: '97 €', barre: '150 €', href: 'https://www.paypal.com/ncp/payment/2WBK5MX3G24MC' },
+      { t: 'Les trois skills', v: '200 €', barre: '250 €', href: 'https://www.paypal.com/ncp/payment/KPZCMNT7PHYMU' },
     ],
     reserveDetail: 'Voir le Kit Fonctionnalités',
   },

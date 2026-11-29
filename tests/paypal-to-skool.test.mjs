@@ -537,3 +537,10 @@ test('clé dashboard absente → 500 (PayPal réessaie), aucun accès marqué ou
   assert.equal(appelsProvision.length, 0);
   assert.equal([...blobs.keys()].some((k) => k === 'CAP-S5'), false);
 });
+
+// Pack Kit App Sexy + 3 skills (299 €, 29/11) : doit ouvrir l'espace acheteur du kit.
+test('kit : 299 € (pack Kit App Sexy + 3 skills) est une vente du kit', async () => {
+  const { estVenteKit } = await import('../netlify/lib/kit-app-sexy.js');
+  assert.equal(estVenteKit('299.00', {}), true);
+  assert.equal(estVenteKit('150.00', {}), false);
+});

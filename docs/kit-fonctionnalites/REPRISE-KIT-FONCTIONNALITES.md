@@ -125,3 +125,9 @@ Docs : `docs/ops/coach-vocal-variables.md` (main), `docs/coach-vocal/cadrage-ela
 - Page refaite sur la trame de la page produit d'Antoine (Kit de Montage IA) : structure reprise, pas le texte.
 - ⚠️ « Adapter au matériel » : le choix du lieu n'est PAS sur main (branche `feat/materiel-par-lieu` non fusionnée) ; la page dit « choix du lieu en cours ». Fusionner avant le 15/12 ou changer la promesse.
 - Skills v1 : `~/Projects/kit-fonctionnalites-skills` (4 dossiers, tests hors ligne verts, jamais essayés sur une vraie app).
+
+## Liens PayPal branchés (29/11)
+- 97 € 1 skill kit `2WBK5MX3G24MC` (variante Skill) · 150 € 1 skill `7MLME32EW6DZN` (variante Skill) · 200 € 3 skills kit `KPZCMNT7PHYMU` · 250 € 3 skills `XVM6NZK6GLFX4` · 299 € pack `XV64J8NB2F4BC`. Tous répondent 200.
+- 299 € ajouté aux montants « vente du kit » (`KIT_PRIX` par défaut) : l'acheteur du pack reçoit l'accès au Kit App Sexy. ⚠️ Si `KIT_PRIX` est défini dans Netlify, y ajouter 299.00 à la main.
+- Ventes de skills (97/150/200/250) : aucun traitement automatique, livraison manuelle le 15/12 (email PayPal de chaque vente).
+- noindex retiré de /kit-fonctionnalites/ (reste sur /espace-pro/). Pousser = mise en ligne : OK de Damien requis.

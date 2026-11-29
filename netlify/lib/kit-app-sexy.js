@@ -15,7 +15,7 @@
 // « Fait » n'est marqué qu'après l'email de bienvenue envoyé : sinon 500, PayPal réessaie.
 //
 // VARIABLES D'ENVIRONNEMENT :
-//   KIT_PRIX        optionnel, montants qui sont des ventes du kit (défaut « 199.00,399.00,499.00 »)
+//   KIT_PRIX        optionnel, montants qui sont des ventes du kit (défaut « 199.00,299.00,399.00,499.00 » ; 299 = pack Kit App Sexy + 3 skills, 29/11)
 //                   NE JAMAIS les ajouter à PAYPAL_MONTANTS_ACCEPTES (accès Club).
 //   KIT_ALERTE      optionnel, qui reçoit l'alerte de vente (défaut founder@mobilityclub.co)
 //   RESEND_API_KEY / RESEND_FROM  déjà utilisés par le site
@@ -37,7 +37,7 @@ const memeMontant = (a, b) => {
 };
 
 export const montantsKit = (env = process.env) =>
-  String(env.KIT_PRIX || '199.00,399.00,499.00').split(',').map((s) => s.trim()).filter(Boolean);
+  String(env.KIT_PRIX || '199.00,299.00,399.00,499.00').split(',').map((s) => s.trim()).filter(Boolean);
 
 export const estVenteKit = (montant, env = process.env) => montantsKit(env).some((m) => memeMontant(montant, m));
 
