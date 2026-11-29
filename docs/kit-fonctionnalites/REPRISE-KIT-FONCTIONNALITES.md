@@ -38,9 +38,14 @@ Squelette de page commité en local, rien poussé ; décision en cours : quel mo
 ## Les 3 skills de lancement (validés par Damien 29/11 — textes = brouillons de Claude, à réécrire par Damien)
 1. **Dicter sa séance** — Avant : le membre écrit sur WhatsApp « j'ai que 20 min / mal à l'épaule », le coach ajuste à la main. Après : il le dit à l'app, elle confirme et adapte la séance du jour. Promesse : « Tes membres parlent à ton app, leur séance s'adapte. Tu n'as plus rien à ajuster à la main. »
 2. **Adapter la séance au matériel** — Avant : vacances / hôtel / pas de barre → séance infaisable, sautée ou redemandée. Après : il choisit son lieu, l'app remplace les exos selon le matériel. Promesse : « Où qu'ils soient, tes membres ont une séance faisable. »
-3. **Montres** — format en 2 parties décidé par Damien : (a) le skill fait le branchement technique dans l'app du coach ; (b) un accompagnement « main dans la main » pour les démarches auprès des marques (comptes développeur, demandes d'accès). Preuve : WHOOP LIVE chez Damien, Polar en cours, Garmin candidature envoyée 24/10, Strava parqué (≈ 60 €/an, 10 membres max). Avant/après/promesse : à écrire.
+3. **Montres** — 2 skills, AUCUN temps humain de Damien (précisé 29/11) :
+   - (a) **skill branchement** : fait le branchement technique dans l'app du coach ;
+   - (b) **skill assistant « main dans la main »** pour les démarches auprès des marques, en 2 étapes : ① il prépare avec le coach toutes les infos demandées (société, app, usage des données, URL de retour…) ; ② l'IA remplit elle-même les formulaires des marques à partir de ces infos. C'est exactement comme ça que Damien a fait ses propres demandes.
+   - Matière source pour (b) : les dossiers réels de Damien — `docs/polar/` et `docs/whoop/` du dashboard, candidature Garmin (mémoire `project_garmin.md`).
+   - Preuve : WHOOP LIVE chez Damien, Polar en cours, Garmin candidature envoyée 24/10, Strava parqué (≈ 60 €/an, 10 membres max). Avant/après/promesse : à écrire.
+   - ⚠️ L'étape ② doit s'arrêter avant l'envoi : accepter les conditions d'une marque et soumettre la demande = au coach, pas à l'IA.
 - Écarté du lancement : check-in du matin (remplacé par Montres), retour vidéo (Mux payant), nutrition et clone vocal (pas faits chez Damien).
-- ⚠️ La partie « main dans la main » = du temps humain de Damien par acheteur : à borner (durée, nombre de marques) et à faire entrer dans le prix < 100 €.
+- ~~Temps humain à borner~~ : sans objet, l'accompagnement est un skill (29/11).
 
 ## Prix — modèle de Damien (29/11)
 - Un skill fonctionnalité **sous 100 €** (chiffre exact à fixer ; exemple de calcul ci-dessous à 97 €). La proposition de Claude (149 → 199 → 299 €) est ÉCARTÉE.
