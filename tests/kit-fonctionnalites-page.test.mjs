@@ -19,3 +19,15 @@ test('page Kit Fonctionnalités : texte statique = lancement (liens de lancement
   assert.match(page, /En payant, tu acceptes les <a href="\/cgv-kit-fonctionnalites\.html">CGV<\/a>/);
   assert.match(page, /<script src="\/kit-fonctionnalites\/places\.js" defer>/);
 });
+
+test('CGV Kit Fonctionnalités : brouillon marqué, mentions du vendeur du kit, 15/12, grille TTC complète', () => {
+  const cgv = readFileSync(new URL('../cgv-kit-fonctionnalites.html', import.meta.url), 'utf8');
+  const kit = readFileSync(new URL('../cgv-kit-app-sexy.html', import.meta.url), 'utf8');
+  assert.match(cgv, /^<!-- BROUILLON — à relire par Damien/);
+  const vendeur = /Damien Ospital, entrepreneur individuel[^<]*/.exec(kit)[0];
+  assert.ok(cgv.includes(vendeur), 'mêmes mentions légales du vendeur que la CGV du kit');
+  assert.match(cgv, /15 décembre 2026/);
+  assert.match(cgv, /remboursé intégralement/);
+  assert.match(cgv, /14 jours/);
+  for (const prix of ['150 €', '97 €', '250 €', '200 €', '299 €', '300 €', '400 €', '500 €', '599 €']) assert.ok(cgv.includes(prix), prix);
+});
