@@ -95,7 +95,9 @@ Cartographier le coach vocal V2 (pipeline, fournisseurs, ce qu'un membre peut di
 
 Docs : `docs/ops/coach-vocal-variables.md` (main), `docs/coach-vocal/cadrage-elargissement.md`, `docs/coach-vocal/validation-14-reponses.md`.
 
-**Prochaine décision** : format du skill vendu (skill Claude Code seul ? + mini-vidéo d'installation comme Antoine ?) et test d'installation sur l'app de Seb.
+**Format TRANCHÉ 29/11 : skill Claude Code + mini-vidéo d'installation (≈ 5 min, comme Antoine).** La vidéo répond à l'objection de Seb (« ça dépend si je galère »).
+
+**Prochaine étape** : écrire le skill (cartographie de l'app de l'acheteur → registre fermé d'intentions → confirmation avant d'appliquer → phrases à risque testées), puis test d'installation sur l'app de Seb, puis tournage de la vidéo (Damien).
 
 ## Idée annoncée 29/11 : catalogue d'inspiration par abonnement
 - Damien va créer un catalogue d'inspiration vendu par abonnement (produit séparé des skills). Contenu, prix, format : non définis.
