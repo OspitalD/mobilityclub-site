@@ -54,7 +54,7 @@ Squelette de page commité en local, rien poussé ; décision en cours : quel mo
 | 1 skill — sans kit | 150 € | 300 € |
 | 3 skills (2 + 1 offert) — avec kit | 200 € | 400 € |
 | 3 skills (2 + 1 offert) — sans kit | 250 € | 500 € |
-- Lecture retenue de « 200 € ou 250 € puis 400 € ou 500 € » : 1er chiffre = avec kit, 2e = sans kit. À confirmer.
+- ✅ Tableau VALIDÉ par Damien le 29/11 (1er chiffre = avec kit, 2e = sans kit).
 - Cohérent : pack = prix de 2 skills (avec kit), un peu moins que 2 (sans kit : 250 < 300, 500 < 600).
 - La remise « acheteurs du kit » fait ≈ −35 % (97 vs 150) puis −33 % (200 vs 300), plus −50 %.
 - À trancher : date ou nombre de places de fin de l'early bird.
