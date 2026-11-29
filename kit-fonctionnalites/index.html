@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kit Fonctionnalités</title>
+<!-- SQUELETTE 29/11 — tiré de la conversation Instagram avec Sébastien Billard.
+     Tous les blocs [À ÉCRIRE] sont pour Damien (il écrit, Claude range).
+     Nom, prix et promesse : NON décidés. Page en noindex tant que ce n'est pas tranché. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D0F0E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<style>
+/* Mêmes jetons que /kit-app-sexy/ (le kit design) : les deux kits se combinent, ils doivent se ressembler. */
+:root{
+  --fond:#0D0F0E; --carte:#111412; --carte-2:#17191A;
+  --texte:#F5F5F3; --texte-2:#A9ACA9; --texte-3:#8E918E; --filet:rgba(255,255,255,.08);
+  --vert:#3ECFA0; --or:#E8A020; --violet:#B990E0; --rouge:#E05A4A;
+  --verre-fond:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05));
+  --verre-bord:1px solid rgba(255,255,255,.14);
+  --verre-ombre:inset 0 1px 0 rgba(255,255,255,.28),0 20px 50px rgba(0,0,0,.45);
+  --courbe:cubic-bezier(.2,.8,.2,1);
+  --g:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--fond);color:var(--texte);overflow-x:clip}
+body{font:500 17px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.w{max-width:1120px;margin:0 auto;padding:0 var(--g)}
+h1,h2,h3{font-style:italic;font-weight:800;letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(48px,11vw,112px);letter-spacing:-.05em}
+h2{font-size:clamp(32px,6vw,56px)}
+h3{font-size:clamp(22px,3vw,28px)}
+section{padding:clamp(72px,11vw,140px) 0;border-top:1px solid var(--filet)}
+.sur{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--texte-3);margin-bottom:18px}
+.gris{color:var(--texte-2)}
+
+/* Bloc à écrire : visible tant que Damien n'a pas rempli. */
+.ecrire{border:1.5px dashed rgba(232,160,32,.55);border-radius:14px;padding:16px 18px;color:var(--or);font-size:15px;line-height:1.5;margin-top:18px}
+.ecrire::before{content:"À ÉCRIRE · ";font-weight:800}
+.source{display:block;color:var(--texte-3);font-size:13px;margin-top:6px}
+
+.verre{position:relative;border-radius:24px;background:var(--verre-fond);border:var(--verre-bord);box-shadow:var(--verre-ombre);padding:24px}
+.bouton{display:inline-flex;align-items:center;justify-content:center;height:58px;padding:0 28px;border-radius:18px;background:var(--vert);color:var(--fond);font-weight:800;text-decoration:none;margin-top:28px}
+.bouton:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* En-tête */
+.entete{padding:calc(28px + env(safe-area-inset-top)) 0 clamp(64px,10vw,120px)}
+.signature{font-size:15px;font-weight:700;color:var(--texte-2)}
+.entete h1{margin-top:clamp(40px,8vw,88px)}
+
+/* Étapes */
+.etapes{display:grid;gap:16px;margin-top:40px;counter-reset:e}
+.etapes .verre{counter-increment:e}
+.etapes .verre::before{content:counter(e);display:block;font-style:italic;font-weight:800;font-size:40px;color:var(--vert);line-height:1}
+
+/* Catalogue */
+.catalogue{display:grid;gap:16px;margin-top:40px}
+.module h3{margin-top:10px}
+.etat{display:inline-block;font-size:12px;font-weight:800;padding:5px 11px;border-radius:100px;background:rgba(255,255,255,.06);color:var(--texte-2)}
+.etat.premier{background:rgba(62,207,160,.14);color:var(--vert)}
+
+/* FAQ */
+details{border-top:1px solid var(--filet);padding:20px 0}
+summary{cursor:pointer;font-weight:800;font-size:19px;list-style:none}
+summary::-webkit-details-marker{display:none}
+
+@media (min-width:760px){
+  .etapes{grid-template-columns:repeat(3,1fr)}
+  .catalogue{grid-template-columns:repeat(2,1fr)}
+}
+@media (min-width:1040px){.catalogue{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- 1. EN-TÊTE — la promesse en une phrase + le bouton -->
+<header class="entete">
+  <div class="w">
+    <p class="signature">Damien Ospital · Mobility Club</p>
+    <h1>Kit Fonctionnalités</h1>
+    <p class="ecrire">Nom définitif + promesse en une phrase. Idée de départ (tes mots à Seb) : une boîte où tu pioches une fonctionnalité « plug and play » qui marche direct.</p>
+    <p class="ecrire">Prix / mode d'accès (achat, liste d'attente, pack). Rien n'est décidé.</p>
+    <a class="bouton" href="#rejoindre">[Libellé du bouton]</a>
+  </div>
+</header>
+
+<!-- 2. LE PROBLÈME — le coach a son app, il lui manque des fonctionnalités -->
+<section id="probleme">
+  <div class="w">
+    <p class="sur">Le problème</p>
+    <h2>[Titre du problème]</h2>
+    <p class="ecrire">Le coach a déjà son app (ou l'a commencée), mais chaque fonctionnalité en plus est un chantier : nutrition, montres, dictée, bilans…
+      <span class="source">Source : Seb, 29/11 — « la banque de données des aliments c'est un autre délire ».</span></p>
+  </div>
+</section>
+
+<!-- 3. COMMENT ÇA MARCHE — les 3 gestes -->
+<section id="comment">
+  <div class="w">
+    <p class="sur">Comment ça marche</p>
+    <h2>[Titre : 3 gestes]</h2>
+    <div class="etapes">
+      <div class="verre"><h3>Tu pioches</h3><p class="ecrire">Une fonctionnalité dans la boîte (ex. « log de repas et comptage de calories »).</p></div>
+      <div class="verre"><h3>Tu branches</h3><p class="ecrire">Ce que fait l'acheteur concrètement (dans Claude Code, Lovable…?).</p></div>
+      <div class="verre"><h3>Tu combines</h3><p class="ecrire">Avec le Kit App Sexy → la fonctionnalité sort adaptée à son app et à son style.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. LE CATALOGUE — la liste de Seb = premières demandes réelles -->
+<section id="catalogue">
+  <div class="w">
+    <p class="sur">Dans la boîte</p>
+    <h2>[Titre du catalogue]</h2>
+    <p class="ecrire">Quelles fonctionnalités sont livrées au lancement, lesquelles « à venir ». Les 5 ci-dessous viennent de la liste de Seb.</p>
+    <div class="catalogue">
+      <article class="verre module"><span class="etat premier">[Premier ?]</span><h3>Nutrition</h3><p class="ecrire">Log des repas + comptage de calories, dans l'app (remplace MyFitnessPal).</p></article>
+      <article class="verre module"><span class="etat">[État]</span><h3>Montres et Strava</h3><p class="ecrire">Garmin, Polar, Strava. Toi : WHOOP live, Polar en cours, Strava parqué.</p></article>
+      <article class="verre module"><span class="etat">[État]</span><h3>Dicter sa séance</h3><p class="ecrire">Plus efficace que la dictée du téléphone (ElevenLabs / OpenAI). Toi : coach vocal V2 live.</p></article>
+      <article class="verre module"><span class="etat">[État]</span><h3>Clone vocal pour les bilans</h3><p class="ecrire">La voix du coach qui fait les bilans à ses membres.</p></article>
+      <article class="verre module"><span class="etat">[État]</span><h3>Adapter la séance au matériel</h3><p class="ecrire">Séance ajustée selon le matériel dispo. Seb l'a déjà fait, à tester. Toi : lieux & matériel live.</p></article>
+      <article class="verre module"><span class="etat">[État]</span><h3>[Autre fonctionnalité ?]</h3><p class="ecrire">À ajouter selon le groupe des acheteurs.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 5. LE PACK — kits combinables -->
+<section id="pack">
+  <div class="w">
+    <p class="sur">Le pack</p>
+    <h2>[Titre du pack]</h2>
+    <p class="ecrire">À terme : un pack de 2 à 3 kits (Kit App Sexy + Kit Fonctionnalités + …). Ce qu'on peut acheter seul, ce qui est en pack.
+      <span class="source">Source : ton message à Seb, 29/11.</span></p>
+  </div>
+</section>
+
+<!-- 6. POUR QUI / PAS POUR QUI -->
+<section id="pour-qui">
+  <div class="w">
+    <p class="sur">Pour qui</p>
+    <h2>[Titre]</h2>
+    <p class="ecrire">Pour qui (coachs qui ont déjà une app ou le Kit App Sexy ?) et pour qui ce n'est pas.</p>
+  </div>
+</section>
+
+<!-- 7. QUESTIONS — l'objection de Seb en tête -->
+<section id="questions">
+  <div class="w">
+    <p class="sur">Questions</p>
+    <h2>[Titre FAQ]</h2>
+    <details><summary>« J'ai déjà commencé seul, c'est à ma portée. »</summary>
+      <p class="ecrire">Ta réponse. Objection réelle de Seb, 29/11 : « ça dépend si je galère ».</p></details>
+    <details><summary>« Une banque d'aliments, c'est pas trop complexe ? »</summary>
+      <p class="ecrire">Ta réponse.</p></details>
+    <details><summary>[Autre question]</summary><p class="ecrire">Ta réponse.</p></details>
+  </div>
+</section>
+
+<!-- 8. APPEL FINAL -->
+<section id="rejoindre">
+  <div class="w">
+    <h2>[Phrase de fin]</h2>
+    <p class="ecrire">Ce qui se passe après le clic (paiement, liste d'attente, accès espace acheteur).</p>
+    <a class="bouton" href="#">[Libellé du bouton]</a>
+  </div>
+</section>
+
+</body>
+</html>
