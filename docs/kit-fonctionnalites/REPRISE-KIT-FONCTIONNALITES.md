@@ -110,3 +110,12 @@ Docs : `docs/ops/coach-vocal-variables.md` (main), `docs/coach-vocal/cadrage-ela
 - Vérifié Playwright 375 et 1366 : aucun débordement, aucune erreur, aucun fichier manquant.
 - A-BRANCHER avant mise en ligne : 4 liens PayPal (97 / 150 / 200 / 250 €), la date de livraison, comment vérifier qu'un acheteur a bien le Kit App Sexy (prix 97/200 €), noindex à retirer.
 - ⚠️ La page `/kit-app-sexy/` en prod affiche encore « 199 € jusqu'au 22/11, puis 399 € » (date passée) : à corriger, et vérifier le montant réel du lien PayPal.
+
+## Finalisation prévente (29/11, local, rien poussé)
+- Livraison affichée : **15 décembre** (remboursé si non livré).
+- Prix acheteurs du kit (97 € / 200 €) : **uniquement dans l'espace acheteur** (`/kit-app-sexy/espace/`, bloc « Réservé aux acheteurs du kit », source `kit-espace-app`, rebuild fait). La page publique renvoie vers l'espace pour ces prix ; elle porte en direct 150 € et 250 €.
+- 4 liens PayPal : formulaires de création ouverts via le connecteur PayPal, à valider par Damien ; liens à coller dans `kit-fonctionnalites/index.html` (`data-a-brancher="paypal-150"`, `"paypal-250"`) et `kit-espace-app/src/textes.ts` (`A-BRANCHER-PAYPAL-97`, `-200`), puis rebuild de l'espace.
+- Lien 1 skill : champ obligatoire « Quel skill ? » au paiement.
+- Vérifié : `npm test` 237/237 ; Playwright 375 et 1366, page + espace (API simulée) : aucun débordement, aucune erreur.
+- Skills en cours d'écriture dans `~/Projects/kit-fonctionnalites-skills` (dépôt local privé, hors site public).
+- Reste avant mise en ligne : liens PayPal, retirer noindex, OK de Damien pour pousser (= deploy).

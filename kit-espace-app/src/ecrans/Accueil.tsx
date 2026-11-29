@@ -133,6 +133,27 @@ export function Accueil() {
               </div>
             </section>
           </Apparait>
+
+          <Apparait delai={0.14}>
+            <section className="frise reserve" aria-labelledby="titre-reserve">
+              <h2 id="titre-reserve">{A.reserve}</h2>
+              <p className="chapo">{A.reserveChapo}</p>
+              <div className="lignes">
+                {A.reserveOffres.map((o) => (
+                  <a key={o.t} className="ligne" href={o.href} target="_blank" rel="noopener">
+                    <span className="t">{o.t}</span>
+                    <span className="info">
+                      <span className="v vert">{o.v}</span> <s>{o.barre}</s> <span className="fleche"><Fleche /></span>
+                    </span>
+                  </a>
+                ))}
+                <a className="ligne dernier" href="/kit-fonctionnalites/">
+                  <span className="t">{A.reserveDetail}</span>
+                  <span className="fleche"><Fleche /></span>
+                </a>
+              </div>
+            </section>
+          </Apparait>
         </div>
       </div>
 

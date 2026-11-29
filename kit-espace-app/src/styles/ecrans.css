@@ -126,3 +126,8 @@
 .lecteur-fichiers{padding-top:48px;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .lecteur-fichiers h2{margin-bottom:20px}
 .lecteur-fichiers .ligne .info{display:flex;align-items:center;gap:12px}
+
+/* Catalogue réservé aux acheteurs du kit (Kit Fonctionnalités) */
+.reserve .chapo{margin:-8px 0 16px}
+.reserve .info{display:flex;align-items:center;gap:10px}
+.reserve .info s{color:var(--texte-3);font-weight:600}

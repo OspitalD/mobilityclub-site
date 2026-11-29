@@ -69,6 +69,14 @@ export const T = {
     auPlusTard: 'au plus tard',
     garantie: 'Si le kit ne trouve pas 5 choses à corriger dans ton app, tu es remboursé. Écris-moi dans les 14 jours qui suivent l\'arrivée du kit d\'audit.',
     deconnexion: 'Me déconnecter',
+    // Catalogue réservé aux acheteurs du Kit App Sexy : seul endroit où vivent les prix 97 € / 200 € (décision 29/11).
+    reserve: 'Réservé aux acheteurs du kit',
+    reserveChapo: 'Kit Fonctionnalités, en prévente. Livraison le 15 décembre, remboursé si je ne livre pas.',
+    reserveOffres: [
+      { t: 'Un skill au choix', v: '97 €', barre: '150 €', href: 'A-BRANCHER-PAYPAL-97' },
+      { t: 'Les trois skills', v: '200 €', barre: '250 €', href: 'A-BRANCHER-PAYPAL-200' },
+    ],
+    reserveDetail: 'Voir le Kit Fonctionnalités',
   },
 
   dossier: {
