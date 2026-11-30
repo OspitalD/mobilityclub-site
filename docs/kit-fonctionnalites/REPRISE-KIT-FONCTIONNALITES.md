@@ -137,3 +137,12 @@ Docs : `docs/ops/coach-vocal-variables.md` (main), `docs/coach-vocal/cadrage-ela
 - ⚠️ Avant ce deploy, `docs/` du site était servi en public (ex. /docs/methode-ikea-admin-api.md = 200). Maintenant 404. Toute publication future avec `--dir=.` (deploy.yml compris) le republie : retirer docs/ ou ajouter une règle 404 dans netlify.toml.
 - Vérifié en ligne : /kit-fonctionnalites/, /espace-pro/, /kit-app-sexy/espace/ = 200 avec le nouveau contenu ; /api/kit-app-sexy/moi = 401 ; webhook GET = 405.
 - En cours : skill dicter-sa-seance restructuré (cadrage demandes/réponses + clés API fournisseurs + branchement technique).
+
+## VENTE AUTOMATIQUE EN LIGNE (30/11, deploy 6b0db9cf, commit faf1afe sur main)
+- Webhook : ventes reconnues par le NOM D'ARTICLE PayPal (préfixe tolérant), avant kit / IKEA / Club. 97 € sans nom ou sans commande → 500 (PayPal réessaie), jamais IKEA. Store Blobs `kit_fonctionnalites`.
+- Compteur réel : GET /api/kit-fonctionnalites/places (vérifié : 10/10). À 0 : la page, l'espace pro et l'espace acheteur basculent seuls au plein prix (liens plein prix : 300 2JN93UZX5NW4U · 200 kit BFZGRWU9W2U64 · 500 SXXEXCHW7R5Q4 · 400 kit 73UF5HFTBNCD2 · 599 9WN8JDLALRJQA).
+- À la 10e vente, l'alerte dit de DÉSACTIVER les 5 liens de lancement dans PayPal (à faire à la main).
+- Espace acheteur : skills seuls / kit / les deux ; skills coupés séparément du kit (sauf skills du pack).
+- Zips DÉPOSÉS en prod le 30/11 (dicter 63 Ko, materiel 27 Ko, montres = les 2 skills montres, 47 Ko). Le serveur les ouvre le 15/12 00:00 (Paris) : livraison automatique. Redéposer = `scripts/deposer-skills.mjs … --go`.
+- Admin : `scripts/kit-fonctionnalites-admin.mjs lister | couper <email> <raison> | rouvrir <email> | skill <email> <dicter|materiel|montres>` (dry-run sans --go ; BLOBS_SITE_ID=fc8d69e0-… BLOBS_TOKEN = jeton du CLI netlify).
+- Reste : CGV (cgv-kit-fonctionnalites.html) = BROUILLON à relire par Damien ; pas d'email auto « c'est disponible » le 15/12 ; variante PayPal (skill choisi) jamais vue sur une vraie vente ; skills montres sans test exécutable ; tester les skills sur l'app de Seb ; tourner la vidéo (VIDEO-INSTALLATION.md du dépôt skills).
