@@ -228,14 +228,16 @@ test('kit ET skills : voit les deux ; le code part avec l\'en-tête du kit', asy
   assert.equal((await appel('dossier', { cookie })).status, 200);
 });
 
-test('skills sans kit : email inconnu = même réponse, aucun email ; accès du kit coupé = tout fermé même avec skills', async () => {
+// 30/11 : kit et skills se paient à part. Le kit coupé ne ferme plus des skills payés à part (test
+// « kit coupé mais skills payés à part »), mais ferme ceux qui ne viennent QUE du pack (même paiement).
+test('skills sans kit : email inconnu = même réponse, aucun email ; kit coupé = skills du pack fermés aussi', async () => {
   acheteurSkills('skill@exemple.fr', ['dicter']);
   const inconnu = await appel('request-code', { method: 'POST', body: { email: 'personne@exemple.fr' } });
   assert.deepEqual(inconnu.body, { sent: true });
   assert.equal(mails.length, 0);
   const e = 'coupe@exemple.fr';
   fiche(e, { coupe_at: '2026-11-02T00:00:00.000Z' });
-  acheteurSkills(e, ['dicter']);
+  acheteurSkills(e, ['dicter', 'materiel', 'montres'], { achats: [{ capture_id: 'CAP-PACK', montant: '299.00', offre: 'pack', paid_at: '2026-11-30T10:00:00.000Z' }] });
   await appel('request-code', { method: 'POST', body: { email: e } });
   assert.equal(mails.length, 0);
 });
@@ -265,4 +267,51 @@ test('scripts/deposer-skills : dry-run par défaut (rien écrit), --go écrit, r
   assert.equal([...foncStore().keys()].filter((k) => k.startsWith('skills')).length, 0);
   assert.equal(await executer(['dicter', `${dir}/ok.zip`, '--go'], env, out), 0);
   assert.ok(foncStore().has('skills/dicter') && foncStore().has('skills-meta/dicter'));
+});
+
+// ── Correctifs relecture adverse (30/11) ─────────────────────────────────────
+
+test('alias : un acheteur du kit qui a payé ses skills avec son ALIAS les voit et les télécharge', async () => {
+  fiche('paypal@exemple.fr');
+  assert.equal((await admin('alias', { method: 'POST', body: { email: 'paypal@exemple.fr', autre: 'perso@exemple.fr' } })).status, 200);
+  acheteurSkills('perso@exemple.fr', ['montres']);
+  const cookie = await connecter('perso@exemple.fr');
+  const r = await appel('moi', { cookie });
+  assert.equal(r.body.kit, true);
+  assert.deepEqual(r.body.skills.map((s) => s.slug), ['montres']);
+  deposerSkill('montres', ZIP());
+  apresLeQuinze();
+  assert.equal((await appel('skill/montres', { cookie })).status, 200);
+});
+
+test('skills coupés (remboursés) : plus de code, plus de skills', async () => {
+  acheteurSkills('rembourse@exemple.fr', ['dicter'], { coupe_at: '2026-12-01T10:00:00.000Z', coupe_raison: 'remboursement' });
+  await appel('request-code', { method: 'POST', body: { email: 'rembourse@exemple.fr' } });
+  assert.equal(mails.length, 0, 'aucun code envoyé');
+});
+
+test('kit coupé mais skills payés à part : l\'espace reste ouvert, en vue skills seuls', async () => {
+  fiche('duo@exemple.fr', { coupe_at: '2026-12-01T10:00:00.000Z', coupe_raison: 'remboursement kit' });
+  acheteurSkills('duo@exemple.fr', ['dicter', 'materiel']);
+  const cookie = await connecter('duo@exemple.fr');
+  const r = await appel('moi', { cookie });
+  assert.equal(r.body.kit, false);
+  assert.deepEqual(r.body.skills.map((s) => s.slug), ['dicter', 'materiel']);
+  assert.equal((await appel('dossier', { cookie })).status, 403, 'rien du kit');
+});
+
+test('skill à confirmer (variante PayPal non lue) : connexion possible et message, pas un espace vide', async () => {
+  acheteurSkills('confirmer@exemple.fr', [], { skill_a_confirmer: true });
+  const cookie = await connecter('confirmer@exemple.fr');
+  const r = await appel('moi', { cookie });
+  assert.equal(r.body.skill_a_confirmer, true);
+  assert.deepEqual(r.body.skills, []);
+});
+
+test('purge RGPD : la fiche Kit Fonctionnalités part avec celle du kit', async () => {
+  fiche('rgpd@exemple.fr');
+  acheteurSkills('rgpd@exemple.fr', ['dicter']);
+  const r = await admin('acheteur?email=rgpd%40exemple.fr', { method: 'DELETE' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(foncStore().has(`acheteurs/${hashEmail('rgpd@exemple.fr')}`), false);
 });

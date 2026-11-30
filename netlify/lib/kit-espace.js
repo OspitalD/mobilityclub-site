@@ -21,7 +21,7 @@ import {
   boutonEspace, emailBienvenueKit, gabarit, listerAcheteurs, livraisonsOuvertes, p, store,
 } from './kit-app-sexy.js';
 import { LIVRAISONS, calculerEtat, livraison } from './kit-livraisons.js';
-import { ENTETE_EMAIL, acheteurSkills, skillsVus } from './kit-fonctionnalites.js';
+import { ENTETE_EMAIL, acheteurSkills, skillsVus, store as storeSkills } from './kit-fonctionnalites.js';
 
 export { LIVRAISONS };
 export const CONTACT = 'founder@mobilityclub.co';
@@ -113,29 +113,54 @@ export const resoudreFiche = async (email) => {
 // acheteurs de skills du Kit Fonctionnalités (fiche `acheteurs/<id>` d'un autre store). Un acheteur de
 // skills sans kit n'a PAS de fiche du kit : il se connecte, voit ses skills, et toute route du kit lui
 // répond 403 no_kit. L'id d'un skill-seul est le hash de son email PayPal (clé de sa fiche skills).
+// Les skills sont rangés sous le hash de l'email PAYPAL ; un acheteur du kit peut se connecter par
+// un alias (sa fiche du kit est sous le hash d'un autre email). On réunit donc la fiche skills de
+// l'id de session ET celle de l'email de connexion. Une fiche skills coupée (remboursement) ne
+// compte plus : ses skills disparaissent.
+export const skillsDe = async (id, email) => {
+  const ids = [...new Set([id, email ? hashEmail(normaliserEmail(email) || email) : null].filter(Boolean))];
+  const fiches = (await Promise.all(ids.map((i) => acheteurSkills(i)))).filter((f) => f && !f.coupe_at);
+  if (!fiches.length) return null;
+  return {
+    ...fiches[0],
+    skills: [...new Set(fiches.flatMap((f) => f.skills || []))],
+    skill_a_confirmer: fiches.some((f) => f.skill_a_confirmer),
+    achats: fiches.flatMap((f) => f.achats || []),
+  };
+};
+
 export const resoudreEspace = async (email) => {
   const r = await resoudreFiche(email);
-  if (r) return { id: r.id, fiche: r.fiche, acheteur: await acheteurSkills(r.id) };
+  if (r) return { id: r.id, fiche: r.fiche, acheteur: skillsApresKit(r.fiche, await skillsDe(r.id, email)) };
   const id = hashEmail(email);
-  const acheteur = await acheteurSkills(id);
+  const acheteur = await skillsDe(id, email);
   return acheteur ? { id, fiche: null, acheteur } : null;
 };
-// Fermé = fiche du kit coupée (remboursement), même si des skills ont été achetés avec.
-export const espaceOuvert = (r) => Boolean(r) && (r.fiche ? accesOuvert(r.fiche) : true);
+// Kit et skills se paient à part : un kit coupé (remboursé) ne coupe pas des skills payés à part,
+// et inversement. Ouvert si l'un des deux l'est.
+const aDesSkills = (a) => Boolean(a && ((a.skills || []).length || a.skill_a_confirmer));
+// Skills venus UNIQUEMENT du pack Kit App Sexy + 3 skills : même paiement que le kit, donc un kit
+// coupé (pack remboursé) les ferme aussi. Des skills payés à part restent ouverts.
+const seulementPack = (a) => Boolean(a?.achats?.length) && a.achats.every((x) => x.offre === 'pack');
+const skillsApresKit = (fiche, acheteur) => (fiche && !accesOuvert(fiche) && seulementPack(acheteur) ? null : acheteur);
+export const espaceOuvert = (r) => Boolean(r) && ((r.fiche && accesOuvert(r.fiche)) || aDesSkills(r.acheteur));
 
 // → { id, email, fiche|null, acheteur|null } | { erreur: 'unauthorized' | 'acces_coupe' }
 export const sessionEspace = async (req) => {
   const jeton = lireJeton(lireCookie(req, COOKIE));
   if (!jeton) return { erreur: 'unauthorized' };
   const fiche = await lire(cleFiche(jeton.k));
-  const acheteur = await acheteurSkills(jeton.k);
-  if (!fiche && !acheteur) return { erreur: 'unauthorized' };
+  const brut = await acheteurSkills(jeton.k);
+  if (!fiche && !brut) return { erreur: 'unauthorized' };
   // L'email du cookie doit rester relié à CETTE fiche : retirer un alias coupe ses sessions.
-  const source = fiche || acheteur;
+  const source = fiche || brut;
   const lie = normaliserEmail(source.email) === jeton.e || (fiche && (await lire(`alias/${hashEmail(jeton.e)}`))?.id === jeton.k);
   if (!lie) return { erreur: 'unauthorized' };
-  if (fiche && !accesOuvert(fiche)) return { erreur: 'acces_coupe' };
-  return { id: jeton.k, email: jeton.e, fiche: fiche || null, acheteur: acheteur || null };
+  const acheteur = skillsApresKit(fiche, await skillsDe(jeton.k, jeton.e));
+  const kitOuvert = Boolean(fiche && accesOuvert(fiche));
+  // Kit coupé mais skills payés à part encore ouverts : l'espace reste ouvert, en vue skills seuls.
+  if (!kitOuvert && !aDesSkills(acheteur)) return { erreur: fiche ? 'acces_coupe' : 'unauthorized' };
+  return { id: jeton.k, email: jeton.e, fiche: kitOuvert ? fiche : null, acheteur: acheteur || null };
 };
 
 // Routes du kit : exigent la fiche du kit. → { id, email, fiche } | { erreur: 'unauthorized' | 'acces_coupe' | 'no_kit' }
@@ -552,10 +577,11 @@ export const bonusEcheance = (fiche, activite) => (fiche.bonus && activite?.prem
   : null);
 
 export const construireMoi = async ({ id, email, fiche, acheteur }, maintenant = new Date()) => {
-  const skills = await skillsVus(acheteur === undefined ? await acheteurSkills(id) : acheteur, maintenant);
+  if (acheteur === undefined) acheteur = await skillsDe(id, email);
+  const skills = await skillsVus(acheteur, maintenant);
   // Acheteur de skills SANS kit : rien du kit dans la réponse (ni clés, ni dates, ni livraisons).
   if (!fiche) {
-    return { email, kit: false, contact: CONTACT, achete_le: acheteur?.achats?.[0]?.paid_at || null, skills };
+    return { email, kit: false, contact: CONTACT, achete_le: acheteur?.achats?.[0]?.paid_at || null, skills, skill_a_confirmer: Boolean(acheteur?.skill_a_confirmer) };
   }
   const [metas, dossier, nombre, activite, perso] = await Promise.all([
     Promise.all(LIVRAISONS.map((l) => lire(cleMeta(l.slug)))),
@@ -575,7 +601,7 @@ export const construireMoi = async ({ id, email, fiche, acheteur }, maintenant =
   return {
     email,
     kit: true,
-    ...(skills.length ? { skills } : {}),
+    ...(skills.length || acheteur?.skill_a_confirmer ? { skills, skill_a_confirmer: Boolean(acheteur?.skill_a_confirmer) } : {}),
     rang: fiche.rang ?? null,
     audit: Boolean(fiche.audit),
     bonus: Boolean(fiche.bonus),
@@ -732,6 +758,10 @@ export const purger = async (email) => {
     if (a?.id === r.id) cles.push(cle, `otp/${hashEmail(a.email)}`);
   }
   for (const cle of cles) await S.delete(cle);
+  // Les fiches Kit Fonctionnalités (email, achats) partent aussi : celle de la fiche du kit et
+  // celle de l'email demandé (les skills sont rangés sous l'email PayPal).
+  const SK = storeSkills();
+  for (const id of new Set([r.id, hashEmail(email)])) await SK.delete(`acheteurs/${id}`);
   const now = iso();
   await S.setJSON(cleFiche(r.id), {
     ...r.fiche, note: null, onboarding: null, coupe_at: r.fiche.coupe_at || now,

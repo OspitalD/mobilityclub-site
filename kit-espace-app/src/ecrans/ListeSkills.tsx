@@ -6,15 +6,16 @@ import { Fleche } from '../ui/Bouton.tsx';
 
 // Les skills achetés : « Arrive le … » jusqu'à la date, puis un bouton de téléchargement une fois le zip
 // déposé. Le serveur ne donne l'URL qu'à ce moment-là (et la refuse avant, même si on la devine).
-export function ListeSkills({ skills, titre = true }: { skills: SkillVu[]; titre?: boolean }) {
+export function ListeSkills({ skills, titre = true, aConfirmer = false }: { skills: SkillVu[]; titre?: boolean; aConfirmer?: boolean }) {
   const S = T.skills;
-  if (!skills.length) return null;
+  if (!skills.length && !aConfirmer) return null;
   return (
     <Apparait delai={0.1}>
       <section className="frise" aria-labelledby="titre-skills">
         {titre && <h2 id="titre-skills">{S.titre}</h2>}
         <div className="lignes">
-          <div className="jour-groupe">
+          {aConfirmer && <p className="liv-etat">{S.aConfirmer}</p>}
+          {skills.length > 0 && <div className="jour-groupe">
             <p className="jour it">{jourLisible(skills[0].date)}</p>
             <ul className="jour-liste">
               {skills.map((s) => (
@@ -33,7 +34,7 @@ export function ListeSkills({ skills, titre = true }: { skills: SkillVu[]; titre
                 </li>
               ))}
             </ul>
-          </div>
+          </div>}
         </div>
       </section>
     </Apparait>

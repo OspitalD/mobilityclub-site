@@ -734,3 +734,79 @@ test('Kit Fonctionnalités : la 11e vente est acceptée, restantes = 0, endpoint
   assert.ok(!/@/.test(JSON.stringify(corps)));
   assert.equal((await places(new Request('https://x/api/kit-fonctionnalites/places', { method: 'POST' }))).status, 405);
 });
+
+// ── Correctifs relecture adverse (30/11) ─────────────────────────────────────
+const { createHash: _h } = await import('node:crypto');
+const hachage = (e) => _h('sha256').update(e).digest('hex').slice(0, 32);
+
+test('97 € : commande lisible SANS nom d\'article → 500, ni IKEA ni skill (PayPal réessaie)', async () => {
+  vider();
+  brancherFetch({ articles: [] });
+  const rep = await appeler(venteIkea('97.00', 'CAP-VIDE', 'ORD-VIDE'));
+  assert.equal(rep.statusCode, 500);
+  assert.equal(ikeaBlobs.size, 0);
+  assert.equal(foncBlobs.size, 0);
+});
+
+test('97 € sans order_id → 500 (jamais IKEA par défaut) ; 500 € sans order_id garde l\'ancien chemin', async () => {
+  vider();
+  brancherFetch({});
+  const ev = venteIkea('97.00', 'CAP-NOORD', 'X');
+  delete ev.resource.supplementary_data;
+  ev.resource.payer = { email_address: 'membre@example.com' };
+  assert.equal((await appeler(ev)).statusCode, 500);
+  assert.equal(ikeaBlobs.size, 0);
+  vider();
+  brancherFetch({});
+  const ev2 = venteIkea('500.00', 'CAP-NOORD5', 'X');
+  delete ev2.resource.supplementary_data;
+  ev2.resource.payer = { email_address: 'membre@example.com' };
+  assert.notEqual((await appeler(ev2)).statusCode, 500, 'pas de boucle de réessais');
+  assert.equal(foncBlobs.size, 0, 'rien côté Kit Fonctionnalités');
+});
+
+test('nom d\'article retouché dans PayPal (tiret, virgule, majuscules) reste reconnu', async () => {
+  vider();
+  brancherFetch({ articles: [{ name: 'KIT FONCTIONNALITÉS – 1 skill, acheteur Kit App Sexy', description: 'Skill : Brancher les montres' }] });
+  assert.equal((await appeler(venteIkea('97.00', 'CAP-TIR', 'ORD-TIR'))).statusCode, 200);
+  assert.equal(ikeaBlobs.size, 0);
+  assert.deepEqual(acheteursFonc()[0].skills, ['montres']);
+});
+
+test('tarif acheteur du kit sans le kit : vente gardée, kit=false, alerte ⚠️ ; avec le kit : kit=true sans alerte', async () => {
+  vider();
+  brancherFetch({ articles: [{ name: NOM_1SKILL_KIT, description: 'Dicter' }] });
+  await appeler(venteIkea('97.00', 'CAP-SANSKIT', 'ORD-SANSKIT'));
+  assert.equal(acheteursFonc()[0].kit, false);
+  assert.ok(emailsResend.some((m) => /⚠️/.test(m.subject) && /n'a pas le kit/.test(m.html)));
+  vider();
+  kitBlobs.set(`buyers/${hachage('membre@example.com')}`, { email: 'membre@example.com', rang: 1 });
+  brancherFetch({ articles: [{ name: NOM_1SKILL_KIT, description: 'Dicter' }] });
+  await appeler(venteIkea('97.00', 'CAP-AVECKIT', 'ORD-AVECKIT'));
+  assert.equal(acheteursFonc()[0].kit, true);
+  assert.ok(!emailsResend.some((m) => /⚠️/.test(m.subject)));
+});
+
+test('variante non lue → skill_a_confirmer ; rejeu après perte des traces : ni 2e place ni 2e email', async () => {
+  vider();
+  brancherFetch({ articles: [{ name: 'Kit Fonctionnalités · 1 skill' }] });
+  await appeler(venteIkea('150.00', 'CAP-REJ', 'ORD-REJ'));
+  assert.equal(acheteursFonc()[0].skill_a_confirmer, true);
+  for (const k of [...foncBlobs.keys()]) if (k.startsWith('ventes/') || k.startsWith('places/')) foncBlobs.delete(k);
+  const avant = emailsResend.length;
+  brancherFetch({ articles: [{ name: 'Kit Fonctionnalités · 1 skill' }] });
+  assert.equal((await appeler(venteIkea('150.00', 'CAP-REJ', 'ORD-REJ'))).statusCode, 200);
+  assert.equal(emailsResend.filter((m) => m.subject === 'Ton Kit Fonctionnalités est réservé').length, 0, `pas de 2e email (avant: ${avant})`);
+  assert.equal(placesPrises(), 0, 'aucune nouvelle place réservée : l\'index par capture a répondu');
+});
+
+test('10e place : l\'alerte dit de désactiver les 5 liens de lancement', async () => {
+  vider();
+  for (let i = 1; i <= 10; i++) {
+    brancherFetch({ email: `p${i}@example.com`, articles: [{ name: 'Kit Fonctionnalités · 3 skills' }] });
+    await appeler(venteIkea('250.00', `CAP-P${i}`, `ORD-P${i}`));
+  }
+  const alerte = emailsResend.find((m) => /vente n° 10\/10/.test(m.subject));
+  assert.match(alerte.subject, /^🔟/);
+  for (const id of ['2WBK5MX3G24MC', '7MLME32EW6DZN', 'KPZCMNT7PHYMU', 'XVM6NZK6GLFX4', 'XV64J8NB2F4BC']) assert.match(alerte.html, new RegExp(id));
+});

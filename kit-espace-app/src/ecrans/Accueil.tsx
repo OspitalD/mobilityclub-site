@@ -140,7 +140,7 @@ export function Accueil() {
             </section>
           </Apparait>
 
-          {moi.skills && moi.skills.length > 0 && <ListeSkills skills={moi.skills} />}
+          {moi.skills && (moi.skills.length > 0 || moi.skill_a_confirmer) && <ListeSkills skills={moi.skills} aConfirmer={Boolean(moi.skill_a_confirmer)} />}
 
           {!toutPris && <Apparait delai={0.14}>
             <section className="frise reserve" aria-labelledby="titre-reserve">

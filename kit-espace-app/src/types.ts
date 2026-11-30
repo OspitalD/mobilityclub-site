@@ -45,6 +45,7 @@ export interface MoiSkills {
   contact: string;
   achete_le: string | null;
   skills: SkillVu[];
+  skill_a_confirmer?: boolean;
 }
 
 export interface Moi {
@@ -52,6 +53,7 @@ export interface Moi {
   email: string;
   // Présent seulement si cet acheteur du kit a aussi acheté des skills.
   skills?: SkillVu[];
+  skill_a_confirmer?: boolean;
   rang: number | null;
   audit: boolean;
   bonus: boolean;

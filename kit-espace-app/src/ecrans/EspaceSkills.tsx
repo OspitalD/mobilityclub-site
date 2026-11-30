@@ -31,7 +31,7 @@ export function EspaceSkills({ moi, majMoi }: { moi: MoiSkills; majMoi: () => Pr
           </Verre>
         </Apparait>
         <div className="accueil-suite">
-          <ListeSkills skills={moi.skills} titre={false} />
+          <ListeSkills skills={moi.skills} titre={false} aConfirmer={Boolean(moi.skill_a_confirmer)} />
         </div>
       </div>
       <p className="pied">{S.garantie}</p>

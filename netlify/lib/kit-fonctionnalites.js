@@ -16,7 +16,7 @@
 import { createHash } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { envoyerEmail, normaliserEmail } from './methode-ikea.js';
-import { gabarit, p, espaceUrl, boutonEspace } from './kit-app-sexy.js';
+import { gabarit, p, espaceUrl, boutonEspace, lireAcheteur as lireAcheteurKit } from './kit-app-sexy.js';
 
 export const STORE = 'kit_fonctionnalites';
 export const TOTAL_PLACES = 10;
@@ -97,6 +97,9 @@ const fmt = (v) => {
 
 const hash = (email) => createHash('sha256').update(email).digest('hex').slice(0, 32);
 const sansAccent = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// Un nom d'article retouché dans PayPal (« – » au lieu de « · », virgule, double espace) doit rester
+// reconnu : on ne garde que lettres, chiffres et « + », espaces écrasés.
+const nomNormalise = (s) => sansAccent(s).replace(/[^a-z0-9+]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 // ── Identification ───────────────────────────────────────────────────────────
 
@@ -113,7 +116,7 @@ const skillDe = (item) => {
 // un suffixe « (plein prix) ».
 export const identifierOffre = (items = []) => {
   for (const item of items) {
-    const nom = sansAccent(item?.name).trim();
+    const nom = nomNormalise(item?.name);
     if (nom.startsWith('kit app sexy + 3 skills')) return { offre: 'pack', skills: [...SKILLS], skill: null, kit_acheteur: true, article: item.name };
     if (!nom.startsWith('kit fonctionnalites')) continue;
     const kit = /acheteur kit app sexy/.test(nom);
@@ -136,18 +139,22 @@ export const classerVente = async (evenement, lireCommande) => {
   if (!MONTANTS_A_LIRE.includes(montant)) return null;
 
   const orderId = r.supplementary_data?.related_ids?.order_id || null;
-  let commande = null;
-  try { commande = orderId ? await lireCommande(orderId) : null; } catch { commande = null; }
-  const lisible = Array.isArray(commande?.purchase_units);
-
-  if (!lisible) {
-    // On ne devine jamais : plusieurs montants de la grille sont aussi ceux d'une autre offre
-    // (97 IKEA, 299 / 599 kit seul, 500 accès à vie) et une vente payée ne doit pas se perdre en
-    // silence. 500 : PayPal réessaiera jusqu'à ce que la commande soit lisible.
-    throw new Error('commande_illisible');
+  // 97 € est le seul montant où « ce n'est pas un skill » ouvre un AUTRE produit qui coûte (accès
+  // IKEA + ticket d'appel). Là, sans nom d'article lisible on ne décide pas : 500, PayPal réessaie.
+  // Ailleurs, une capture sans commande (facture, ancien bouton) garde l'ancien chemin : un accès
+  // à vie à 500 € sans order_id ne doit pas tourner en 500 pendant 3 jours puis se perdre.
+  const ambigu = montant === '97.00';
+  if (!orderId) {
+    if (ambigu) throw new Error('commande_absente_97');
+    return null;
   }
+  let commande = null;
+  try { commande = await lireCommande(orderId); } catch { commande = null; }
+  if (!Array.isArray(commande?.purchase_units)) throw new Error('commande_illisible');
   const items = commande.purchase_units.flatMap((u) => (Array.isArray(u?.items) ? u.items : []));
-  return identifierOffre(items);
+  const offre = identifierOffre(items);
+  if (!offre && ambigu && !items.some((i) => nomNormalise(i?.name))) throw new Error('commande_sans_article_97');
+  return offre;
 };
 
 // ── Données ──────────────────────────────────────────────────────────────────
@@ -160,40 +167,61 @@ export const placesRestantes = async () => Math.max(0, TOTAL_PLACES - (await pla
 const ESSAIS = 50;
 export const attribuerPlace = async (email, captureId) => {
   const S = store();
+  // Index par capture d'abord : la liste « places/ » est en cohérence éventuelle, un rejeu rapide
+  // pourrait ne pas y voir la place qu'il vient de prendre et en réserver une seconde.
+  const parCapture = await S.get(`places-par-capture/${encodeURIComponent(captureId)}`, { type: 'json' });
+  if (Number.isFinite(parCapture?.rang)) return parCapture.rang;
+  const retenir = async (n) => { await S.setJSON(`places-par-capture/${encodeURIComponent(captureId)}`, { rang: n }); return n; };
   const { blobs } = await S.list({ prefix: 'places/' });
   // Rejeu après un email en échec : la place de CETTE capture existe déjà, on la reprend au lieu
   // d'en réserver une seconde (le compteur serait faussé et un acheteur compterait pour deux).
   for (const b of blobs) {
     const deja = await S.get(b.key, { type: 'json' });
-    if (deja?.capture_id === captureId) return Number(b.key.split('/')[1]);
+    if (deja?.capture_id === captureId) return retenir(Number(b.key.split('/')[1]));
   }
   let n = blobs.length + 1;
   for (let i = 0; i < ESSAIS; i++, n++) {
     const r = await S.setJSON(`places/${n}`, { email, capture_id: captureId, at: new Date().toISOString() }, { onlyIfNew: true });
-    if (r?.modified !== false) return n;
+    if (r?.modified !== false) return retenir(n);
     // Plantage entre la réservation et la trace : le rejeu retrouve SA place (même capture), pas une autre.
     const deja = await S.get(`places/${n}`, { type: 'json' });
-    if (deja?.capture_id === captureId) return n;
+    if (deja?.capture_id === captureId) return retenir(n);
   }
   throw new Error('place_indisponible');
 };
 
-const enregistrerAcheteur = async (email, vente, achat) => {
+export const cleAcheteur = (email) => `acheteurs/${hash(normaliserEmail(email) || email)}`;
+
+// Le tarif « acheteur du Kit App Sexy » passe par un lien partageable : on ne bloque pas la vente
+// (elle est payée), mais `kit` n'est vrai que si le kit existe vraiment, et Damien est prévenu.
+const aLeKit = async (email) => Boolean(await lireAcheteurKit(email).catch(() => null));
+
+const enregistrerAcheteur = async (email, vente, achat, kitVerifie) => {
   const S = store();
-  const key = `acheteurs/${hash(email)}`;
-  const actuel = await S.get(key, { type: 'json' });
-  const now = new Date().toISOString();
-  const record = {
-    ...actuel,
-    email,
-    skills: [...new Set([...(actuel?.skills || []), ...vente.skills])],
-    kit: Boolean(actuel?.kit || vente.offre === 'pack' || vente.kit_acheteur),
-    achats: [...(actuel?.achats || []).filter((a) => a.capture_id !== achat.capture_id), achat],
-    created_at: actuel?.created_at || now,
-    updated_at: now,
-  };
-  await S.setJSON(key, record);
-  return record;
+  const key = cleAcheteur(email);
+  // Deux captures du même acheteur à quelques ms (ex. pack + skill) : relecture et fusion avant
+  // chaque écriture, puis vérification que nos skills y sont ; 3 essais.
+  for (let essai = 0; essai < 3; essai++) {
+    const actuel = await S.get(key, { type: 'json' });
+    const now = new Date().toISOString();
+    const skills = [...new Set([...(actuel?.skills || []), ...vente.skills])];
+    const record = {
+      ...actuel,
+      email,
+      skills,
+      // Un 1 skill dont la variante n'a pas été lue : l'espace dit « en cours d'attribution »,
+      // Damien attribue avec scripts/kit-fonctionnalites-admin.mjs.
+      skill_a_confirmer: Boolean(actuel?.skill_a_confirmer) || (vente.offre.startsWith('1skill') && !vente.skill),
+      kit: Boolean(actuel?.kit || vente.offre === 'pack' || kitVerifie),
+      achats: [...(actuel?.achats || []).filter((a) => a.capture_id !== achat.capture_id), achat],
+      created_at: actuel?.created_at || now,
+      updated_at: now,
+    };
+    await S.setJSON(key, record);
+    const relu = await S.get(key, { type: 'json' });
+    if (vente.skills.every((s) => relu?.skills?.includes(s)) && relu?.achats?.some((a) => a.capture_id === achat.capture_id)) return relu;
+  }
+  throw new Error('acheteur_non_enregistre');
 };
 
 // ── Emails ───────────────────────────────────────────────────────────────────
@@ -226,10 +254,14 @@ export const emailAcheteur = (to, vente, rang) => envoyerEmail({
   devLog: { kit_fonctionnalites: true, offre: vente.offre, rang },
 });
 
-const emailAlerte = (email, vente, achat, rang) => envoyerEmail({
+export const LIENS_LANCEMENT = ['2WBK5MX3G24MC', '7MLME32EW6DZN', 'KPZCMNT7PHYMU', 'XVM6NZK6GLFX4', 'XV64J8NB2F4BC'];
+
+const emailAlerte = (email, vente, achat, rang, { tarifKitSansKit = false } = {}) => envoyerEmail({
   to: process.env.KIT_ALERTE || 'founder@mobilityclub.co',
-  subject: `Kit Fonctionnalités · vente n° ${rang}/${TOTAL_PLACES} · ${achat.montant} €`,
+  subject: `${rang === TOTAL_PLACES ? '🔟 ' : ''}${tarifKitSansKit ? '⚠️ ' : ''}Kit Fonctionnalités · vente n° ${rang}/${TOTAL_PLACES} · ${achat.montant} €`,
   html: gabarit(`Vente n° ${rang}/${TOTAL_PLACES}`, `
+    ${rang === TOTAL_PLACES ? p(`<b style="color:#E8A020">10e place prise : désactive les 5 liens de lancement dans PayPal</b> (${LIENS_LANCEMENT.join(', ')}). La page passe déjà au plein prix toute seule.`) : ''}
+    ${tarifKitSansKit ? p(`<b style="color:#E8A020">⚠️ Tarif acheteur du kit payé par quelqu'un qui n'a pas le kit (${email}).</b> La vente est enregistrée ; à toi de voir (complément ou remboursement).`) : ''}
     ${p(`<b style="color:#F5F5F3">${email}</b> · ${achat.montant} € · ${LIBELLE_OFFRE[vente.offre]}`)}
     ${p(`Skill : ${vente.offre === 'pack' || vente.offre.startsWith('3skills') ? 'les 3' : (vente.skill ? LIBELLE_SKILL[vente.skill] : 'skill non lu')}`)}
     ${p(`Place n° ${rang} sur ${TOTAL_PLACES}${rang > TOTAL_PLACES ? ' (au-delà des places de lancement)' : ''}`)}
@@ -260,10 +292,18 @@ export const traiterVenteKitFonctionnalites = async (evenement, vente, emailDuPa
     paid_at: (Number.isNaN(quand.getTime()) ? new Date() : quand).toISOString(),
   };
   const rang = await attribuerPlace(email, r.id);
-  await enregistrerAcheteur(email, vente, { ...achat, rang });
-  const envoi = await emailAcheteur(email, vente, rang);
-  if (!envoi?.sent) throw new Error('email_acheteur_non_envoye');
-  await emailAlerte(email, vente, achat, rang).catch((err) => console.error('[kit-fonctionnalites] alerte vente:', err?.message));
+  const kitVerifie = vente.kit_acheteur && vente.offre !== 'pack' ? await aLeKit(email) : false;
+  await enregistrerAcheteur(email, vente, { ...achat, rang }, kitVerifie);
+  // Trace dédiée posée juste après l'envoi : si l'écriture de `ventes/` échoue ensuite, le rejeu
+  // ne renvoie pas l'email une seconde fois.
+  const traceEmail = `emails/${encodeURIComponent(r.id)}`;
+  if (!(await S.get(traceEmail, { type: 'json' }))) {
+    const envoi = await emailAcheteur(email, vente, rang);
+    if (!envoi?.sent) throw new Error('email_acheteur_non_envoye');
+    await S.setJSON(traceEmail, { at: new Date().toISOString() });
+    const tarifKitSansKit = vente.kit_acheteur && vente.offre !== 'pack' && !kitVerifie;
+    await emailAlerte(email, vente, achat, rang, { tarifKitSansKit }).catch((err) => console.error('[kit-fonctionnalites] alerte vente:', err?.message));
+  }
   await S.setJSON(trace, { rang, offre: vente.offre, emailed_at: new Date().toISOString() });
   return { ok: true, rang, offre: vente.offre };
 };

@@ -92,6 +92,8 @@ export const T = {
     aVenir: (jour: string) => `Arrive le ${jour}`,
     enPreparation: 'C\'est le jour. Je finis la mise en ligne, reviens dans quelques heures.',
     telecharger: 'Télécharger',
+    // Variante PayPal non lue : Damien attribue le skill à la main (scripts/kit-fonctionnalites-admin.mjs).
+    aConfirmer: 'Ton skill est en cours d\'attribution. Je te confirme par email lequel tu as choisi.',
     garantie: `Si ce n\'est pas livré à la date prévue, tu es remboursé. Écris-moi : ${CONTACT}.`,
   },
 
