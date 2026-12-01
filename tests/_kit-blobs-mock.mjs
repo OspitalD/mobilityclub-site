@@ -26,8 +26,8 @@ mock.module('@netlify/blobs', {
           M.set(key, { kind: 'raw', v: typeof value === 'string' ? value : Buffer.from(value) });
           return { modified: true };
         },
-        setJSON: async (key, value, { onlyIfNew } = {}) => {
-          if (onlyIfNew && M.has(key)) return { modified: false };
+        // Comme la vraie bibliothèque 10.7.9 : setJSON IGNORE onlyIfNew / onlyIfMatch ; seule set les applique.
+        setJSON: async (key, value) => {
           M.set(key, { kind: 'json', v: structuredClone(value) });
           return { modified: true };
         },

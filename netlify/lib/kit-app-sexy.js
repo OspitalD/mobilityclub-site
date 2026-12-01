@@ -22,6 +22,7 @@
 
 import { createHash } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
+import { ecrireSiNouveau } from './blobs-conditionnel.js';
 import { envoyerEmail, normaliserEmail } from './methode-ikea.js';
 import { LIVRAISONS, calculerEtat, dateLisible } from './kit-livraisons.js';
 
@@ -62,9 +63,11 @@ export const attribuerRang = async (email) => {
   const fiches = await listerAcheteurs();
   let n = 1 + fiches.reduce((max, f) => (Number.isFinite(f.rang) && f.rang > max ? f.rang : max), 0);
   for (let i = 0; i < ESSAIS_RANG; i++, n++) {
-    const r = await S.setJSON(`rangs/${n}`, { email, at: new Date().toISOString() }, { onlyIfNew: true });
-    // undefined = succès : les doublures de test d'avant la réservation ne renvoient rien.
-    if (r?.modified !== false) return n;
+    // ecrireSiNouveau et pas setJSON(…, { onlyIfNew }) : la bibliothèque (10.7.9) abandonne la condition de setJSON.
+    const r = await ecrireSiNouveau(S, `rangs/${n}`, { email, at: new Date().toISOString() });
+    if (r.ok) return n;
+    // Écriture refusée sans conflit (403, 5xx) : rien n'est écrit, on échoue (500, PayPal réessaie).
+    if (r.raison !== 'conflit') throw new Error(`rang_non_ecrit:${r.raison}`);
     // Plantage entre la réservation et l'écriture de la fiche : le rejeu retrouve SA place,
     // sinon il laisserait un trou dans la suite et décalerait les promesses audit et bonus.
     const deja = await S.get(`rangs/${n}`, { type: 'json' });

@@ -17,10 +17,15 @@ mock.module('@netlify/blobs', {
       const target = name === 'lifetime_pass_2026' ? lifetimeBlobs : name === 'methode_ikea' ? ikeaBlobs : name === 'kit_app_sexy' ? kitBlobs : name === 'kit_fonctionnalites' ? foncBlobs : blobs;
       return {
         get: async (k) => (target.has(k) ? target.get(k) : null),
-        setJSON: async (k, v, o = {}) => {
-          if (o.onlyIfNew && target.has(k)) return { modified: false };
+        // Comme la vraie bibliothèque 10.7.9 : setJSON IGNORE onlyIfNew / onlyIfMatch ; seule set les applique.
+        setJSON: async (k, v) => {
           target.set(k, v);
           return { modified: true };
+        },
+        set: async (k, texte, o = {}) => {
+          if (o.onlyIfNew && target.has(k)) return { modified: false };
+          target.set(k, JSON.parse(texte));
+          return { modified: true, etag: `"${k}"` };
         },
         list: async ({ prefix = '' } = {}) => ({ blobs: [...target.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }),
       };

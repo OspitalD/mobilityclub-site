@@ -15,6 +15,7 @@
 
 import { createHash } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
+import { ecrireSiNouveau } from './blobs-conditionnel.js';
 import { envoyerEmail, normaliserEmail } from './methode-ikea.js';
 import { gabarit, p, espaceUrl, boutonEspace, lireAcheteur as lireAcheteurKit } from './kit-app-sexy.js';
 
@@ -181,8 +182,11 @@ export const attribuerPlace = async (email, captureId) => {
   }
   let n = blobs.length + 1;
   for (let i = 0; i < ESSAIS; i++, n++) {
-    const r = await S.setJSON(`places/${n}`, { email, capture_id: captureId, at: new Date().toISOString() }, { onlyIfNew: true });
-    if (r?.modified !== false) return retenir(n);
+    // ecrireSiNouveau et pas setJSON(…, { onlyIfNew }) : la bibliothèque (10.7.9) abandonne la condition de setJSON.
+    const r = await ecrireSiNouveau(S, `places/${n}`, { email, capture_id: captureId, at: new Date().toISOString() });
+    if (r.ok) return retenir(n);
+    // Écriture refusée sans conflit (403, 5xx) : rien n'est écrit, on échoue (500, PayPal réessaie).
+    if (r.raison !== 'conflit') throw new Error(`place_non_ecrite:${r.raison}`);
     // Plantage entre la réservation et la trace : le rejeu retrouve SA place (même capture), pas une autre.
     const deja = await S.get(`places/${n}`, { type: 'json' });
     if (deja?.capture_id === captureId) return retenir(n);
