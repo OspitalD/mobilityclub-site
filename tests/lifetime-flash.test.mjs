@@ -14,12 +14,17 @@ mock.module('@netlify/blobs', {
         list: async ({ prefix = '' } = {}) => ({ blobs: [...d.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }),
         get: async (key) => structuredClone(d.get(key)?.data ?? null),
         getWithMetadata: async (key) => (d.has(key) ? { data: structuredClone(d.get(key).data), etag: d.get(key).etag } : null),
-        setJSON: async (key, value, o = {}) => {
+        // Comme la vraie bibliothèque 10.7.9 : setJSON IGNORE onlyIfNew / onlyIfMatch ; seule set les applique.
+        setJSON: async (key, value) => {
+          d.set(key, { data: structuredClone(value), etag: `e${++etag}` });
+          return { modified: true, etag: `e${etag}` };
+        },
+        set: async (key, texte, o = {}) => {
           const cur = d.get(key);
           if (o.onlyIfNew && cur) return { modified: false };
           if (o.onlyIfMatch && cur?.etag !== o.onlyIfMatch) return { modified: false };
-          d.set(key, { data: structuredClone(value), etag: `e${++etag}` });
-          return { modified: true };
+          d.set(key, { data: JSON.parse(texte), etag: `e${++etag}` });
+          return { modified: true, etag: `e${etag}` };
         },
       };
     },

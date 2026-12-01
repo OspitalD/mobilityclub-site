@@ -1,4 +1,5 @@
 import { getStore } from '@netlify/blobs';
+import { ecrireSiEtag, ecrireSiNouveau } from './blobs-conditionnel.js';
 import { etatOffre, prixVie } from './offre-v2.js';
 
 export const TIER_SIZE = 20;
@@ -177,9 +178,13 @@ const muterInventaire = async (mutation, now = Date.now()) => {
     const { store, snapshot } = await lireInventaire();
     const inventory = normaliserInventaire(snapshot?.data, captures, now);
     const result = mutation(inventory, captures);
-    const options = snapshot?.etag ? { onlyIfMatch: snapshot.etag } : { onlyIfNew: true };
-    const write = await store.setJSON(INVENTORY_KEY, inventory, options);
-    if (write.modified) return result;
+    // ecrireSiEtag / ecrireSiNouveau et pas setJSON(…, { onlyIfMatch | onlyIfNew }) : la bibliothèque (10.7.9)
+    // abandonne la condition de setJSON, deux réservations simultanées s'écrasaient. Conflit ou écriture refusée :
+    // on relit et on recommence (5 essais), puis inventory_conflict.
+    const write = snapshot?.etag
+      ? await ecrireSiEtag(store, INVENTORY_KEY, inventory, snapshot.etag)
+      : await ecrireSiNouveau(store, INVENTORY_KEY, inventory);
+    if (write.ok) return result;
   }
   const error = new Error('inventory_conflict');
   error.code = 'inventory_conflict';
