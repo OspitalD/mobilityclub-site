@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Offrir le jeu — Mobility Club</title>
+<meta name="description" content="Offre le jeu + Habitude, à vie : 79 €, jusqu’au 24 décembre." />
+<meta name="robots" content="noindex,nofollow" />
+<meta name="theme-color" content="#0D0F0E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230D0F0E'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%233ECFA0'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,500;0,800;1,800&family=Pixelify+Sans:wght@600&display=swap" rel="stylesheet" />
+<style>
+/* Base CSS reprise de jeu-cle.html. /jeu — landing du lancement « jeu + Habitude » (07/12/2026). DA V2 + couche rétro (cartouches en pixel art).
+   CSS de base repris de edition-1.html. Aucun prix barré, aucun « −40 € » (L112-1-1) : « 79 € pendant 72 h, ensuite 119 € ». */
+:root{
+  --os-fond:#0D0F0E;
+  --os-filet:rgba(255,255,255,.07);
+  --os-texte:#F5F5F3;
+  --os-texte-2:#A9ACA9;
+  --os-texte-3:#8E918E;
+  --os-texte-4:#6F716E;
+  --os-texte-doux:#C9CBC8;
+  --os-vert:#3ECFA0;
+  --os-or:#E8A020;
+  --os-violet:#B990E0;
+  --os-verre-fond:linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03) 45%, rgba(255,255,255,.05));
+  --os-verre-bord:1px solid rgba(255,255,255,.14);
+  --os-verre-flou:blur(26px) saturate(170%);
+  --os-verre-ombre:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.06), inset 0 0 24px rgba(255,255,255,.04), 0 20px 50px rgba(0,0,0,.45);
+  --os-rayon-heros:28px;
+  --os-rayon-bouton:27px;
+  --os-courbe:cubic-bezier(.2,.8,.2,1);
+  --os-ressort:cubic-bezier(.3,1.5,.5,1);
+  --largeur:560px;
+}
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ -webkit-text-size-adjust:100%; background:var(--os-fond); overflow-x:clip; scroll-behavior:smooth; }
+body{
+  min-height:100svh; background:var(--os-fond); color:var(--os-texte);
+  font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-feature-settings:'tnum' 1;
+  -webkit-font-smoothing:antialiased; overflow-x:clip;
+}
+a{ color:inherit; }
+img{ display:block; max-width:100%; }
+[hidden]{ display:none !important; }
+.col{ position:relative; max-width:var(--largeur); margin:0 auto; padding:0 16px; }
+.jeu{ font-family:'Pixelify Sans', monospace; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; }
+.or-txt{ color:#FFE08A; }
+
+/* ── En-tête ───────────────────────────────────────────────────────────────────── */
+.tete{ display:flex; align-items:center; gap:10px; padding:14px 0 4px; text-decoration:none; font-weight:800; font-size:15px; letter-spacing:-.2px; width:max-content; }
+.tete img{ width:28px; height:28px; border-radius:8px; }
+.bandeau{
+  margin-top:10px; padding:13px 16px; border-radius:18px; border:1px solid rgba(232,160,32,.35);
+  background:rgba(232,160,32,.08); font-size:14px; font-weight:800; color:#FFE08A;
+}
+
+/* ── Halos + verre ─────────────────────────────────────────────────────────────── */
+.halo{ position:absolute; top:0; left:50%; width:100vw; margin-left:-50vw; height:700px; pointer-events:none; z-index:0; overflow:hidden; }
+.halo i{ position:absolute; border-radius:50%; }
+.halo .v{ left:calc(50% - 60px); top:40px; width:240px; height:240px; background:var(--os-vert); opacity:.30; filter:blur(60px); }
+.halo .p{ right:-60px; top:260px; width:220px; height:220px; background:var(--os-violet); opacity:.26; filter:blur(60px); }
+.halo .o{ left:-60px; top:400px; width:180px; height:180px; background:var(--os-or); opacity:.18; filter:blur(55px); }
+.verre{
+  position:relative; isolation:isolate; z-index:2;
+  border-radius:var(--os-rayon-heros); background:var(--os-verre-fond); border:var(--os-verre-bord);
+  -webkit-backdrop-filter:var(--os-verre-flou); backdrop-filter:var(--os-verre-flou); box-shadow:var(--os-verre-ombre);
+}
+.verre::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none;
+  background:linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,0) 30%, rgba(255,255,255,0) 70%, rgba(255,255,255,.25));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+}
+.verre::after{
+  content:""; position:absolute; left:8%; right:8%; top:0; height:45%; pointer-events:none; z-index:-1;
+  background:radial-gradient(ellipse 60% 70% at 50% 0, rgba(255,255,255,.09), rgba(255,255,255,0) 70%);
+}
+
+/* ── Héros : tout ce qu'il faut savoir en 10 s ─────────────────────────────────── */
+.heros{
+  margin-top:10px; padding:18px 18px 18px;
+  display:grid; grid-template-columns:1fr 84px; column-gap:14px;
+  grid-template-areas:"titre titre" "quoi video" "prix prix" "rec rec" "cta cta";
+}
+.h-titre{ grid-area:titre; }
+.sous-titre{ font-size:12px; font-weight:800; color:var(--os-texte-3); }
+h1{ margin-top:6px; font-size:clamp(30px,8.6vw,52px); font-weight:800; font-style:italic; letter-spacing:-1.4px; line-height:1; text-wrap:balance; }
+.h-quoi{ grid-area:quoi; margin-top:12px; align-self:center; font-size:15px; font-weight:500; line-height:1.45; color:var(--os-texte-doux); text-wrap:pretty; }
+.h-quoi b{ color:var(--os-texte); font-weight:800; }
+.h-bf{ display:block; margin-top:8px; color:var(--os-or, #E8A020); }
+.h-bf b{ color:var(--os-or, #E8A020); }
+
+/* Vidéo du concept : vignette 9:16 ; tant que concept.mp4 n'existe pas, photo de Damien + « Vidéo bientôt ». */
+.video{
+  grid-area:video; position:relative; margin-top:12px; width:100%; aspect-ratio:9/16; border-radius:16px; overflow:hidden;
+  border:1px solid rgba(255,255,255,.14); background:#17191A; padding:0; font:inherit; color:inherit; text-align:left;
+}
+button.video{ cursor:pointer; }
+.video img{ width:100%; height:100%; object-fit:cover; object-position:50% 30%; }
+.video::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(13,15,14,0) 45%, rgba(13,15,14,.85)); }
+.video .etiquette{ position:absolute; z-index:1; left:0; right:0; bottom:8px; text-align:center; font-size:11px; font-weight:800; color:var(--os-texte); }
+.video .lecture{ position:absolute; z-index:1; left:50%; top:50%; width:38px; height:38px; margin:-19px 0 0 -19px; border-radius:50%; background:rgba(13,15,14,.6); border:1px solid rgba(255,255,255,.4); display:grid; place-items:center; }
+.video .lecture svg{ width:14px; height:14px; margin-left:2px; }
+button.video:focus-visible{ outline:2px solid var(--os-vert); outline-offset:3px; }
+
+.h-prix{ grid-area:prix; margin-top:16px; padding-top:14px; border-top:1px solid var(--os-filet); display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+.palier-nom{ font-size:12px; font-weight:800; color:var(--os-texte-3); }
+.prix{ font-size:44px; font-weight:800; font-style:italic; letter-spacing:-1.6px; line-height:1; margin-top:2px; }
+.compteurs{ text-align:right; min-width:0; }
+.places{ font-size:12px; font-weight:800; color:var(--os-texte-2); }
+.places b{ color:#FFE08A; }
+.cases{ display:flex; justify-content:flex-end; gap:2px; margin-top:6px; }
+.cases i{ width:4px; height:9px; background:linear-gradient(#5A5F60 0 3px, #3A3F40 3px 6px, #262A2B 6px); }
+.cases i.prise{ background:linear-gradient(#FFF1BD 0 3px, #DDBF75 3px 6px, #84612F 6px); }
+.horloge{ margin-top:7px; font-size:13px; color:var(--os-texte-2); white-space:nowrap; }
+.horloge span{ color:#FFE08A; font-weight:800; }
+.h-rec{ grid-area:rec; margin-top:14px; padding:12px 14px; border-radius:18px; background:rgba(232,160,32,.08); border:1px solid rgba(232,160,32,.28); display:flex; gap:12px; align-items:center; }
+.h-rec .badge{ flex:none; font-size:17px; font-weight:800; font-style:italic; letter-spacing:-.5px; color:#FFE08A; white-space:nowrap; }
+.h-rec p{ font-size:14px; font-weight:800; line-height:1.35; letter-spacing:-.1px; }
+.h-cta{ grid-area:cta; margin-top:14px; }
+
+/* ── Boutons ───────────────────────────────────────────────────────────────────── */
+.os-bouton{
+  display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
+  height:54px; padding:0 20px; border:0; border-radius:var(--os-rayon-bouton); text-decoration:none; cursor:pointer;
+  background:var(--os-vert); color:var(--os-fond); font:inherit; font-weight:800; font-size:16px; white-space:nowrap;
+  transition:transform .16s var(--os-courbe), background .2s, color .2s;
+}
+.os-bouton:active{ transform:scale(.96); }
+.os-bouton:focus-visible{ outline:2px solid var(--os-vert); outline-offset:3px; }
+.os-bouton:disabled{ background:#26292A; color:var(--os-texte-3); cursor:not-allowed; transform:none; }
+.os-bouton.secondaire{ background:transparent; color:var(--os-vert); border:1px solid rgba(62,207,160,.55); margin-top:16px; }
+.os-bouton.secondaire:hover{ background:rgba(62,207,160,.08); }
+.note{ margin-top:10px; text-align:center; font-size:12px; font-weight:500; line-height:1.45; color:var(--os-texte-3); }
+.lien{ color:var(--os-vert); font-weight:800; text-decoration:none; }
+.lien:hover{ text-decoration:underline; }
+.ferme-haut{ font-size:15px; font-weight:800; }
+.ferme-haut .os-bouton{ margin-top:12px; }
+
+/* ── Sections de l'offre : un message, un écran réel ───────────────────────────── */
+.offre{ margin-top:64px; display:grid; gap:20px; align-items:center; }
+.offre .num{ text-transform:none; letter-spacing:.6px; font-size:17px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
+h2{ margin-top:8px; font-size:28px; font-weight:800; font-style:italic; letter-spacing:-1.1px; line-height:1.05; text-wrap:balance; }
+.offre p, .bloc > p.corps{ margin-top:10px; font-size:15px; font-weight:500; line-height:1.5; color:var(--os-texte-doux); text-wrap:pretty; }
+.offre .valeur{ margin-top:12px; font-size:13px; font-weight:500; color:var(--os-texte-3); }
+.offre .valeur b{ color:var(--os-texte-2); font-weight:800; }
+.telephone{
+  justify-self:center; width:min(250px, 72vw); position:relative;
+  background:#0D0F0E; border:9px solid #1A1E1C; border-radius:40px; overflow:hidden;
+  box-shadow:0 0 0 1px #262B28, inset 0 1px rgba(255,255,255,.08), 0 30px 60px rgba(0,0,0,.5);
+}
+.telephone img{ width:100%; height:auto; }
+.telephone-halo{ position:relative; justify-self:center; }
+.telephone-halo::before{ content:""; position:absolute; inset:15% -10%; border-radius:50%; background:var(--os-vert); opacity:.16; filter:blur(50px); z-index:-1; }
+.telephone-halo.violet::before{ background:var(--os-violet); opacity:.2; }
+.telephone-halo.or::before{ background:var(--os-or); opacity:.16; }
+
+/* ── La récompense, au centre ──────────────────────────────────────────────────── */
+.recompense{ margin-top:64px; padding:26px 20px 22px; text-align:center; }
+.recompense .eyebrow{ font-size:16px; color:#FFE08A; text-shadow:0 2px 0 #3A2A14; }
+.recompense .phrase{ margin-top:12px; font-size:clamp(26px,7.4vw,38px); font-weight:800; font-style:italic; letter-spacing:-1.1px; line-height:1.08; text-wrap:balance; }
+.recompense .phrase em{ font-style:inherit; color:#FFE08A; }
+.recompense .credit{ margin-top:12px; font-size:13px; font-weight:500; color:var(--os-texte-3); }
+.jauge{ display:flex; justify-content:center; gap:4px; margin:22px auto 0; }
+.jauge i{ width:18px; height:18px; background:linear-gradient(#3A3F40 0 6px, #262A2B 6px 12px, #1B1E1F 12px); }
+.jauge i.ok{ background:linear-gradient(#A8F2D6 0 6px, #3ECFA0 6px 12px, #1D5C49 12px); }
+.jauge-legende{ display:flex; justify-content:center; gap:10px; margin-top:8px; font-size:13px; font-weight:800; color:var(--os-texte-3); }
+.recompense .mesure{ margin-top:18px; padding-top:14px; border-top:1px solid var(--os-filet); font-size:14px; font-weight:500; line-height:1.5; color:var(--os-texte-doux); }
+.recompense .titre-tenue{ margin-top:6px; font-size:13px; font-weight:500; color:var(--os-texte-3); }
+.recompense .titre-tenue b{ color:var(--os-texte-2); font-weight:800; }
+
+/* ── Sections texte ────────────────────────────────────────────────────────────── */
+section.bloc{ margin-top:64px; }
+.chapo{ margin-top:6px; font-size:12px; font-weight:800; color:var(--os-texte-3); }
+.table{ list-style:none; margin-top:14px; }
+.table li{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:13px 0; border-top:1px solid var(--os-filet); }
+.table .quoi{ font-size:14px; font-weight:800; letter-spacing:-.1px; line-height:1.35; }
+.table .pourquoi{ display:block; margin-top:3px; font-size:12px; font-weight:500; letter-spacing:0; line-height:1.45; color:var(--os-texte-3); }
+.table .val{ flex:none; font-size:14px; font-weight:800; color:var(--os-texte-2); }
+.table li.total{ border-top:1px solid rgba(255,255,255,.18); }
+.table li.total .quoi, .table li.total .val{ font-size:16px; color:var(--os-texte); }
+.sous{ margin-top:24px; font-size:12px; font-weight:800; color:var(--os-texte-3); }
+.puces{ list-style:none; margin-top:6px; }
+.puces li{ position:relative; padding:9px 0 9px 20px; font-size:14px; font-weight:500; line-height:1.45; color:var(--os-texte-doux); border-top:1px solid var(--os-filet); }
+.puces li::before{ content:""; position:absolute; left:2px; top:15px; width:6px; height:6px; background:var(--os-vert); box-shadow:0 -3px 0 #A8F2D6 inset; }
+.puces.or li::before{ background:var(--os-or); box-shadow:0 -3px 0 #FFE08A inset; }
+.puces.or li{ color:var(--os-texte); font-weight:800; }
+.etapes{ list-style:none; margin-top:14px; }
+.etapes li{ display:grid; grid-template-columns:40px 1fr; gap:3px 10px; padding:13px 0; border-top:1px solid var(--os-filet); }
+.etapes .n{ grid-row:span 2; font-size:18px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
+.etapes .quand{ font-size:15px; font-weight:800; letter-spacing:-.2px; }
+.etapes .quoi{ font-size:14px; font-weight:500; line-height:1.45; color:var(--os-texte-doux); }
+.ancre{ margin-top:48px; padding:16px 0; border-top:1px solid var(--os-filet); border-bottom:1px solid var(--os-filet); font-size:15px; font-weight:500; line-height:1.5; color:var(--os-texte-doux); }
+.ancre a{ color:var(--os-violet); font-weight:800; text-decoration:none; }
+.ancre a:hover{ text-decoration:underline; }
+.semaine{ margin-top:2px; font-size:12px; font-weight:600; color:var(--os-texte-3); }
+.faq{ list-style:none; margin-top:14px; }
+.faq li{ padding:13px 0; border-top:1px solid var(--os-filet); font-size:15px; font-weight:500; line-height:1.5; color:var(--os-texte-doux); }
+.faq b{ display:block; color:var(--os-texte); font-weight:800; letter-spacing:-.2px; }
+
+/* ── Bloc final : case + bouton ────────────────────────────────────────────────── */
+.final{ margin-top:64px; padding:24px 20px 22px; scroll-margin-top:16px; }
+.final h2{ margin-top:0; font-size:30px; }
+.final .rappel{ margin-top:8px; font-size:14px; font-weight:500; line-height:1.45; color:var(--os-texte-2); }
+.final .prix-final{ margin-top:16px; display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-top:14px; border-top:1px solid var(--os-filet); }
+.final .prix-final .prix{ font-size:38px; }
+.final .ensuite-final{ margin-top:8px; font-size:12px; font-weight:500; line-height:1.5; color:var(--os-texte-3); }
+.case{ display:flex; gap:12px; align-items:flex-start; margin-top:18px; cursor:pointer; font-size:14px; font-weight:500; line-height:1.45; color:var(--os-texte-doux); }
+.case input{ position:absolute; opacity:0; width:1px; height:1px; }
+.case .boite{
+  flex:none; width:24px; height:24px; margin-top:1px; border-radius:7px; border:1.5px solid rgba(255,255,255,.4);
+  display:grid; place-items:center; transition:background .15s, border-color .15s;
+}
+.case .boite svg{ width:14px; height:14px; opacity:0; transform:scale(.6); transition:opacity .15s, transform .25s var(--os-ressort); }
+.case input:checked + .boite{ background:var(--os-vert); border-color:var(--os-vert); }
+.case input:checked + .boite svg{ opacity:1; transform:none; }
+.case input:focus-visible + .boite{ outline:2px solid var(--os-vert); outline-offset:3px; }
+.final .action{ margin-top:18px; }
+.erreur{ margin-top:12px; text-align:center; font-size:14px; font-weight:800; color:#FFB0A6; }
+.ferme p{ margin-top:14px; font-size:14px; font-weight:500; line-height:1.5; color:var(--os-texte-2); }
+
+/* ── Lecteur vidéo ─────────────────────────────────────────────────────────────── */
+dialog.lecteur{ margin:auto; padding:0; border:0; background:transparent; max-width:min(420px, 92vw); max-height:92svh; }
+dialog.lecteur::backdrop{ background:rgba(13,15,14,.88); }
+dialog.lecteur video{ display:block; width:100%; max-height:84svh; border-radius:22px; background:#000; }
+dialog.lecteur .fermer{ display:block; margin:12px auto 0; padding:10px 18px; border-radius:20px; border:1px solid rgba(255,255,255,.2); background:transparent; color:var(--os-texte); font:inherit; font-weight:800; font-size:14px; cursor:pointer; }
+
+/* ── Confirmation ──────────────────────────────────────────────────────────────── */
+.confirmation{ margin-top:18px; padding:26px 22px; }
+.confirmation h1{ margin-top:10px; }
+.confirmation h1:focus{ outline:none; }
+.confirmation .corps{ margin-top:14px; font-size:15px; font-weight:500; line-height:1.5; color:var(--os-texte-doux); }
+.confirmation .action{ margin-top:18px; }
+
+footer{ margin-top:40px; padding:18px 0 calc(22px + env(safe-area-inset-bottom)); border-top:1px solid var(--os-filet); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; font-size:12px; font-weight:500; color:var(--os-texte-4); }
+.cgv{ margin:10px 0 0; font-size:12px; color:var(--os-texte-3); }
+.action .cgv{ text-align:center; max-width:420px; margin-left:auto; margin-right:auto; }
+footer a{ text-decoration:none; color:var(--os-texte-3); }
+
+@media (min-width:430px){
+  .heros{ grid-template-columns:1fr 96px; padding:22px 22px 20px; }
+}
+/* Grand écran : héros en deux colonnes (texte | vidéo), sections texte | téléphone. */
+@media (min-width:900px){
+  .col{ max-width:1040px; padding:0 32px; }
+  .heros{
+    margin-top:14px; padding:30px 34px 28px; column-gap:40px;
+    grid-template-columns:1fr 250px;
+    grid-template-areas:"titre video" "quoi video" "prix video" "rec video" "cta video";
+  }
+  h1{ font-size:52px; letter-spacing:-1.8px; }
+  .h-quoi{ font-size:17px; align-self:start; }
+  .video{ margin-top:0; align-self:center; border-radius:24px; }
+  .video .etiquette{ font-size:14px; bottom:14px; }
+  .video .lecture{ width:58px; height:58px; margin:-29px 0 0 -29px; }
+  .video .lecture svg{ width:20px; height:20px; }
+  .h-rec{ padding:14px 18px; }
+  .h-rec p{ font-size:16px; }
+  .h-cta{ max-width:420px; }
+  .offre{ grid-template-columns:1fr 280px; gap:64px; margin-top:96px; padding:0 40px; }
+  .offre.inverse{ grid-template-columns:280px 1fr; }
+  .offre.inverse .texte{ order:2; }
+  .offre h2{ font-size:38px; letter-spacing:-1.4px; }
+  .offre p{ font-size:17px; }
+  .telephone{ width:270px; }
+  .recompense{ margin:96px auto 0; max-width:760px; padding:40px 48px 34px; }
+  section.bloc, .ancre, .final{ max-width:640px; margin-left:auto; margin-right:auto; }
+  section.bloc, .final{ margin-top:88px; }
+}
+@media (prefers-reduced-motion:reduce){
+  html{ scroll-behavior:auto; }
+  .case .boite svg, .os-bouton{ transition:none; }
+}
+
+/* ── Page /jeu : le jeu (mobilité à vie) + la cartouche Habitude ──────────────── */
+.heros-jeu{
+  margin-top:10px; padding:20px 18px 18px;
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"titre" "quoi" "carts" "prix" "cta";
+}
+.heros-jeu > *{ min-width:0; }
+.heros-jeu .h-titre{ grid-area:titre; }
+.heros-jeu .h-quoi{ grid-area:quoi; }
+.heros-jeu .h-carts{ grid-area:carts; margin-top:18px; }
+.heros-jeu .h-prix{ grid-area:prix; }
+.heros-jeu .h-cta{ grid-area:cta; }
+.prix-ensuite{ font-size:13px; font-weight:500; color:var(--os-texte-3); margin-top:4px; }
+.prix-ensuite b{ color:#FFE08A; font-weight:800; }
+.cle{ text-align:right; flex:none; max-width:46%; }
+@media (max-width:480px){ .heros-jeu .h-prix{ flex-direction:column; align-items:flex-start; } .cle{ text-align:left; max-width:none; } }
+.cle .jeu{ font-size:13px; color:#FFE08A; text-shadow:0 2px 0 #3A2A14; }
+.cle p{ margin-top:4px; font-size:12px; font-weight:800; color:var(--os-texte-2); line-height:1.35; }
+
+/* Cartouches : objets de jeu en pixel art (corps 3 tons, étiquette couleur, encoche). */
+.etagere{ display:flex; gap:10px; overflow-x:auto; padding:4px 2px 10px; scrollbar-width:none; }
+.etagere::-webkit-scrollbar{ display:none; }
+.cart{ display:block; flex:none; width:72px; text-align:center; }
+.cart .sprite{ display:block; width:72px; height:84px; margin:0 auto; image-rendering:pixelated; transition:transform .35s cubic-bezier(.3,1.5,.5,1); }
+.cart:hover .sprite{ transform:translateY(-4px); }
+.cart.habitude .sprite{ filter:drop-shadow(0 0 14px rgba(232,160,32,.45)); animation:flotte 3.2s ease-in-out infinite; }
+.cart.jeu-base .sprite{ filter:drop-shadow(0 0 12px rgba(62,207,160,.35)); }
+@keyframes flotte{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
+@media (prefers-reduced-motion:reduce){ .cart.habitude .sprite{ animation:none; } }
+.cart .nom{ display:block; margin-top:8px; font-size:12px; font-weight:800; letter-spacing:-.1px; }
+.cart .etat{ display:block; margin-top:2px; font-size:11px; font-weight:500; color:var(--os-texte-3); }
+.cart.eteinte .sprite{ opacity:.8; }
+.cart.eteinte .nom{ color:var(--os-texte-3); }
+.cart.habitude .etat{ color:#FFE08A; font-weight:800; }
+
+/* Le questionnaire : le seul geste de la page. */
+.quete{ margin-top:64px; padding:24px 20px 22px; scroll-margin-top:16px; }
+.quete h2{ margin-top:8px; }
+.quete .corps{ margin-top:10px; font-size:15px; font-weight:500; line-height:1.5; color:var(--os-texte-doux); }
+.quete .questions{ list-style:none; margin-top:14px; }
+.quete .questions li{ display:grid; grid-template-columns:34px 1fr; gap:10px; padding:12px 0; border-top:1px solid var(--os-filet); font-size:15px; font-weight:800; line-height:1.4; letter-spacing:-.1px; }
+.quete .questions .n{ font-size:17px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
+.quete .action{ margin-top:18px; }
+.gain{ margin-top:16px; display:flex; gap:12px; align-items:center; padding:12px 14px; border-radius:18px; background:rgba(232,160,32,.08); border:1px solid rgba(232,160,32,.28); }
+.gain .badge{ flex:none; font-size:22px; font-weight:800; font-style:italic; letter-spacing:-.6px; color:#FFE08A; }
+.gain p{ font-size:14px; font-weight:800; line-height:1.35; }
+.gain p span{ display:block; margin-top:2px; font-size:12px; font-weight:500; color:var(--os-texte-3); }
+
+@media (min-width:900px){
+  .heros-jeu{ padding:32px 36px 28px; column-gap:44px; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-areas:"titre carts" "quoi carts" "prix carts" "cta carts"; }
+  .heros-jeu .h-carts{ margin-top:0; align-self:center; }
+  .heros-jeu .etagere{ display:grid; grid-template-columns:repeat(3,auto); justify-content:center; overflow:visible; gap:18px 16px; }
+  .heros-jeu .cart{ width:84px; }
+  .heros-jeu .cart .sprite{ width:84px; height:98px; }
+  .quete{ max-width:640px; margin-left:auto; margin-right:auto; margin-top:88px; }
+}
+
+/* Formulaire de la clé (POST /.netlify/functions/jeu-cle) */
+.form-cle{ margin-top:18px; display:grid; gap:16px; }
+.champ{ display:grid; gap:8px; }
+.champ .lib{ font-size:14px; font-weight:800; color:var(--os-texte); line-height:1.35; }
+.champ.q{ grid-template-columns:auto 1fr; column-gap:12px; }
+.champ.q .n{ font-size:13px; color:#3ECFA0; padding-top:1px; }
+.champ.q textarea{ grid-column:1 / -1; }
+.champ input, .champ textarea{
+  width:100%; font:500 15px/1.45 'Plus Jakarta Sans',sans-serif; color:var(--os-texte);
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:12px 14px; resize:vertical;
+}
+.champ input{ height:50px; }
+.champ input:focus, .champ textarea:focus{ outline:none; border-color:#3ECFA0; box-shadow:0 0 0 3px rgba(62,207,160,.18); }
+.champ ::placeholder{ color:var(--os-texte-3); }
+.duo{ display:grid; gap:16px; }
+@media (min-width:640px){ .duo{ grid-template-columns:1fr 1fr; } }
+.erreur-form{ margin-top:10px; font-size:13px; font-weight:800; color:#FFB0A6; }
+.merci{ margin-top:18px; padding:22px 18px; border-radius:22px; background:rgba(62,207,160,.08); border:1px solid rgba(62,207,160,.25); outline:none; }
+.merci .titre-jeu{ font-size:15px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
+.merci h3{ margin-top:8px; font-size:20px; font-weight:800; font-style:italic; letter-spacing:-.6px; line-height:1.2; }
+.merci p:last-child{ margin-top:8px; font-size:14px; font-weight:500; color:var(--os-texte-doux); line-height:1.5; }
+
+/* /jeu-cle — page de la clé personnelle (07/12/2026). Prix décidé par le serveur ; heure du serveur. */
+.cle-page{ margin-top:18px; padding:24px 20px 22px; }
+.cle-page h1{ margin-top:6px; }
+.duo-carts{ display:flex; gap:14px; margin:18px 0 6px; }
+.duo-carts .cart{ width:84px; }
+.duo-carts .cart .sprite{ width:84px; height:98px; }
+.compteur{ margin-top:18px; padding:14px 16px; border-radius:22px; background:rgba(232,160,32,.08); border:1px solid rgba(232,160,32,.28); }
+.compteur .lib{ font-size:12px; font-weight:800; color:#FFE08A; }
+.compteur .temps{ display:block; margin-top:4px; font-family:'Pixelify Sans',monospace; font-weight:600; font-size:34px; letter-spacing:1px; color:#FFE08A; text-shadow:0 3px 0 #3A2A14; font-variant-numeric:tabular-nums; }
+.compteur .temps small{ font-size:15px; margin:0 6px 0 2px; color:#DDBF75; }
+.prix-ligne{ margin-top:18px; padding-top:14px; border-top:1px solid var(--os-filet); }
+.prix-ligne .prix{ font-size:52px; }
+.prix-ligne .regle{ margin-top:6px; font-size:14px; font-weight:800; color:var(--os-texte-doux); line-height:1.4; }
+.prix-ligne .regle b{ color:#FFE08A; }
+.prix-ligne .fois{ margin-top:4px; font-size:13px; font-weight:500; color:var(--os-texte-3); }
+.inclus{ list-style:none; margin-top:16px; display:grid; gap:8px; }
+.inclus li{ position:relative; padding-left:20px; font-size:14px; font-weight:500; color:var(--os-texte-doux); line-height:1.45; }
+.inclus li::before{ content:""; position:absolute; left:2px; top:6px; width:7px; height:7px; background:#3ECFA0; box-shadow:2px 2px 0 #1D5C49; }
+.renonce{ margin-top:18px; display:grid; grid-template-columns:22px 1fr; gap:10px; align-items:start; font-size:13px; font-weight:500; color:var(--os-texte-doux); line-height:1.45; cursor:pointer; }
+.renonce input{ width:20px; height:20px; margin-top:1px; accent-color:#3ECFA0; }
+.payer-bloc{ margin-top:16px; }
+.payer-bloc .os-bouton:disabled{ opacity:.45; cursor:not-allowed; }
+.erreur-form{ margin-top:10px; font-size:13px; font-weight:800; color:#FFB0A6; }
+.champ{ display:grid; gap:8px; margin-top:16px; }
+.champ .lib{ font-size:14px; font-weight:800; }
+.champ input{ width:100%; height:50px; font:500 15px 'Plus Jakarta Sans',sans-serif; color:var(--os-texte); background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:0 14px; }
+.champ input:focus{ outline:none; border-color:#3ECFA0; box-shadow:0 0 0 3px rgba(62,207,160,.18); }
+.petit{ margin-top:14px; font-size:13px; font-weight:500; color:var(--os-texte-3); line-height:1.5; }
+.petit a{ color:#A8F2D6; font-weight:800; }
+.ok-msg{ margin-top:16px; padding:16px; border-radius:18px; background:rgba(62,207,160,.08); border:1px solid rgba(62,207,160,.25); font-size:14px; font-weight:800; line-height:1.45; }
+.offre-illim{ margin-top:26px; padding-top:22px; border-top:1px solid var(--os-filet); }
+.offre-illim h2{ margin-top:6px; font-size:26px; font-weight:800; font-style:italic; letter-spacing:-1px; line-height:1.1; }
+.illim-eyebrow{ font-size:14px; color:#FFE08A; text-shadow:0 2px 0 #3A2A14; }
+.etagere-illim{ display:flex; gap:6px; margin-top:16px; }
+.etagere-illim .cart{ width:42px; flex:none; }
+.etagere-illim .cart .sprite{ width:42px; height:49px; }
+.corps-cle{ margin-top:10px; font-size:15px; font-weight:500; line-height:1.5; color:var(--os-texte-doux); }
+.chargement{ margin-top:18px; font-size:14px; color:var(--os-texte-3); }
+
+/* ── Offrir le jeu (/offrir, /carte-cadeau, /activer — 07/12/2026) ─────────────── */
+.cle-page textarea{ width:100%; min-height:96px; font:500 15px/1.45 'Plus Jakarta Sans',sans-serif; color:var(--os-texte); background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:12px 14px; resize:vertical; }
+.cle-page textarea:focus{ outline:none; border-color:#3ECFA0; box-shadow:0 0 0 3px rgba(62,207,160,.18); }
+.cle-page .duo{ display:grid; gap:0 14px; }
+@media (min-width:640px){ .cle-page .duo{ grid-template-columns:1fr 1fr; } }
+.groupe{ margin-top:22px; font-size:12px; font-weight:800; color:var(--os-texte-3); }
+.groupe.jeu{ font-size:14px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; text-transform:none; letter-spacing:.6px; }
+.compte{ justify-self:end; font-size:12px; font-weight:500; color:var(--os-texte-3); }
+.compte.trop{ color:#FFB0A6; font-weight:800; }
+fieldset.quand{ border:0; margin-top:16px; display:grid; gap:8px; min-width:0; }
+fieldset.quand legend{ font-size:14px; font-weight:800; margin-bottom:8px; }
+.choix{ display:grid; grid-template-columns:22px 1fr; gap:10px; align-items:center; padding:12px 14px; border-radius:16px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03); font-size:14px; font-weight:800; cursor:pointer; }
+.choix input{ width:18px; height:18px; accent-color:#3ECFA0; }
+.choix small{ display:block; font-size:12px; font-weight:500; color:var(--os-texte-3); }
+.choix:has(input:checked){ border-color:rgba(62,207,160,.6); background:rgba(62,207,160,.07); }
+.choix input[type=date]{ grid-column:1 / -1; width:100%; height:46px; margin-top:4px; font:500 15px 'Plus Jakarta Sans',sans-serif; color:var(--os-texte); background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:0 12px; color-scheme:dark; accent-color:auto; }
+.ferme-msg .os-bouton{ margin-top:18px; }
+@media (min-width:900px){ .cle-page{ max-width:680px; margin-left:auto; margin-right:auto; } }
+.code-affiche{ display:inline-block; margin-top:6px; font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace; font-weight:800; font-size:30px; letter-spacing:4px; color:#FFE08A; text-shadow:0 3px 0 #3A2A14; }
+</style>
+</head>
+<body>
+<!-- brouillon Claude : textes de /offrir à relire par Damien (07/12/2026). Prix fixe 79 €, jamais de prix barré. -->
+<div class="col">
+  <div class="halo" aria-hidden="true"><i class="v"></i><i class="p"></i><i class="o"></i></div>
+  <a class="tete" href="/jeu"><img src="assets/brand/logo-otb.png" width="28" height="28" alt="" />Mobility Club</a>
+
+  <main class="verre cle-page" id="page">
+    <p class="chargement" id="chargement">Ouverture…</p>
+
+    <!-- Après le 24/12 23 h 59 (heure de Paris, décidée par le serveur) -->
+    <section id="etat-ferme" class="ferme-msg" hidden aria-labelledby="t-ferme">
+      <p class="sous-titre">Mobility Club · offrir le jeu</p>
+      <h1 id="t-ferme">L’offre cadeau est fermée.</h1>
+      <p class="corps-cle">On pouvait offrir le jeu jusqu’au 24 décembre à minuit. Merci à tous ceux qui l’ont offert.</p>
+      <a class="os-bouton" href="/jeu">Voir le jeu</a>
+    </section>
+
+    <section id="etat-form" hidden aria-labelledby="t-offrir">
+      <p class="sous-titre">Mobility Club · Noël</p>
+      <h1 id="t-offrir">Offre le jeu.</h1>
+      <div class="duo-carts" aria-hidden="true">
+        <span class="cart jeu-base"><canvas class="sprite" width="72" height="84" data-k="jeu-base"></canvas><span class="nom">Le jeu</span><span class="etat">Mobilité à vie</span></span>
+        <span class="cart habitude"><canvas class="sprite" width="72" height="84" data-k="habitude"></canvas><span class="nom">Habitude</span><span class="etat">1re cartouche</span></span>
+      </div>
+      <ul class="inclus">
+        <li>Le jeu + Habitude, à vie, pour quelqu’un que tu aimes.</li>
+        <li>Il ou elle reçoit un mail avec ton mot, le jour que tu choisis.</li>
+        <li>Tu reçois la carte à imprimer, pour la glisser sous le sapin.</li>
+      </ul>
+
+      <div class="prix-ligne">
+        <p class="prix">79&nbsp;€</p>
+        <p class="regle">Jusqu’au <b>24 décembre, 23&nbsp;h&nbsp;59</b>. Paiement unique, pas d’abonnement.</p>
+        <p class="fois">ou 4 × 19,75&nbsp;€ avec PayPal.</p>
+      </div>
+
+      <form id="form-offrir" novalidate>
+        <p class="groupe jeu">De ta part</p>
+        <div class="duo">
+          <label class="champ"><span class="lib">Ton prénom</span><input name="acheteur_prenom" autocomplete="given-name" maxlength="60" required /></label>
+          <label class="champ"><span class="lib">Ton e-mail</span><input name="acheteur_email" type="email" autocomplete="email" inputmode="email" maxlength="254" required /></label>
+        </div>
+        <p class="groupe jeu">Pour</p>
+        <div class="duo">
+          <label class="champ"><span class="lib">Son prénom</span><input name="destinataire_prenom" autocomplete="off" maxlength="60" required /></label>
+          <label class="champ"><span class="lib">Son e-mail</span><input name="destinataire_email" type="email" autocomplete="off" inputmode="email" maxlength="254" required /></label>
+        </div>
+        <label class="champ"><span class="lib">Ton petit mot <span style="font-weight:500;color:var(--os-texte-3)">(facultatif)</span></span>
+          <textarea name="mot" maxlength="280" rows="3" placeholder="Joyeux Noël. Cette année, on bouge."></textarea>
+          <span class="compte" id="compte" aria-live="polite">0 / 280</span></label>
+
+        <fieldset class="quand">
+          <legend>Quand part son mail&nbsp;?</legend>
+          <label class="choix"><input type="radio" name="quand" value="defaut" checked /><span>Le 24 décembre au matin<small>Le jour du réveillon.</small></span></label>
+          <label class="choix"><input type="radio" name="quand" value="maintenant" /><span>Maintenant<small>Dès le paiement.</small></span></label>
+          <label class="choix"><input type="radio" name="quand" value="date" /><span>Un autre jour<small>D’ici le 24 décembre, au matin.</small></span>
+            <input type="date" name="date" id="date" aria-label="Date d’envoi" /></label>
+        </fieldset>
+
+        <label class="renonce"><input type="checkbox" id="renonce" />
+          <span>Je veux ma carte cadeau tout de suite. Une fois la carte envoyée, l’achat est définitif.</span></label>
+        <div class="payer-bloc">
+          <button class="os-bouton" id="payer" type="submit" disabled>Payer 79&nbsp;€ avec PayPal</button>
+          <p class="erreur-form" id="erreur" role="alert" hidden></p>
+        </div>
+        <p class="petit">Une fois, ou en 4 fois avec PayPal. Ta carte arrive par e-mail dès le paiement.</p>
+      </form>
+    </section>
+
+    <!-- Retour de PayPal -->
+    <section id="confirmation" hidden aria-live="polite">
+      <p class="jeu titre-jeu" id="conf-eyebrow" hidden style="font-size:15px;color:#FFE08A;text-shadow:0 2px 0 #3A2A14">Cadeau emballé&nbsp;!</p>
+      <h1 id="conf-titre" tabindex="-1">Validation du paiement…</h1>
+      <p class="corps-cle" id="conf-corps">Ne ferme pas cette page.</p>
+      <div class="payer-bloc" id="conf-carte" hidden><a class="os-bouton" id="lien-carte" href="/carte-cadeau">Voir la carte à imprimer</a></div>
+      <div class="payer-bloc" id="conf-action" hidden><button class="os-bouton" id="conf-reessayer" type="button">Réessayer</button></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 Mobility Club</span>
+    <span><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a></span>
+  </footer>
+</div>
+<script>
+/* Cartouches : sprites pixel 24×28, grille 3 px, ombrage 3 tons (DA rétro V2). */
+(function(){
+  var T={ 'jeu-base':['#1D5C49','#3ECFA0','#A8F2D6'], habitude:['#84612F','#E8A020','#FFE08A'],
+    salle:['#7A2A22','#E05A4A','#FFB0A6'], nutri:['#7A3A12','#E8742A','#FFC08A'],
+    endu:['#4B2F66','#B990E0','#E6D2F7'], skills:['#1D5C49','#3ECFA0','#A8F2D6'] };
+  var G={ /* icônes 8×8 */
+    'jeu-base':['..XXXX..','.X....X.','X..XX..X','X.XXXX.X','X.XXXX.X','X..XX..X','.X....X.','..XXXX..'],
+    habitude:['........','.......X','......XX','X....XX.','XX..XX..','.XXXX...','..XX....','........'],
+    salle:['........','XX....XX','XX....XX','XXXXXXXX','XXXXXXXX','XX....XX','XX....XX','........'],
+    nutri:['....X...','...X....','.XX.XX..','XXXXXXX.','XXXXXXX.','XXXXXXX.','.XXXXX..','..X.X...'],
+    endu:['........','.XX..XX.','XXXXXXXX','XXXXXXXX','.XXXXXX.','..XXXX..','...XX...','........'],
+    skills:['...XX...','...XX...','XXXXXXXX','.XXXXXX.','..XXXX..','.XXXXXX.','.XX..XX.','X......X'] };
+  var GRIS=['#2E3233','#5E6364','#8A8F90'];
+  document.querySelectorAll('.cart .sprite').forEach(function(c){
+    var k=c.dataset.k, off=c.closest('.cart').classList.contains('eteinte');
+    var t=off?GRIS:T[k], g=c.getContext('2d'), u=3;
+    g.imageSmoothingEnabled=false; g.clearRect(0,0,c.width,c.height);
+    function px(x,y,w,h,col){ g.fillStyle=col; g.fillRect(x*u,y*u,w*u,h*u); }
+    // boîtier : contour, corps, éclat gauche/haut, ombre droite, encoche haut droite
+    px(0,1,24,27,'#16191A'); px(0,0,18,1,'#16191A');
+    px(1,1,16,1,'#8A8F90'); px(1,2,22,25,'#4A4F50'); px(18,1,0,0,'#000');
+    px(1,2,1,25,'#6E7374'); px(1,2,22,1,'#6E7374'); px(22,2,1,25,'#2A2E2F'); px(1,26,22,1,'#2A2E2F');
+    px(18,0,6,2,'rgba(0,0,0,0)'); g.clearRect(18*u,0,6*u,1*u);
+    // étiquette 3 tons
+    px(3,4,18,14,t[0]); px(3,4,17,13,t[2]); px(4,5,16,12,t[1]);
+    // icône
+    var ic=G[k]; for(var y=0;y<8;y++) for(var x=0;x<8;x++) if(ic[y][x]==='X') px(8+x,7+y,1,1,t[0]);
+    // reflet discret sur l'étiquette
+    px(4,5,3,1,t[2]); px(4,6,1,2,t[2]);
+    // flèche d'insertion + rainures
+    px(11,19,2,1,'#8A8F90'); px(10,20,4,1,'#8A8F90');
+    for(var i=0;i<8;i++){ px(4+i*2,23,1,3,'#2A2E2F'); px(5+i*2,23,1,3,'#5A5F60'); }
+    if(off){ // cadenas pixel
+      px(15,0,0,0,'#000');
+      px(17,12,6,5,'#16191A'); px(18,13,4,3,'#DDBF75'); px(18,13,4,1,'#FFF1BD'); px(19,14,2,1,'#3A2A14');
+      px(18,10,1,2,'#16191A'); px(21,10,1,2,'#16191A'); px(18,9,4,1,'#16191A');
+    }
+  });
+})();
+</script>
+<script>
+/* /offrir : GET ?etat=1 → ouverte ou fermée (heure du SERVEUR) ; create → PayPal ; retour → capture → code. */
+(function(){
+  var API='/.netlify/functions/offrir';
+  var $=function(id){ return document.getElementById(id); };
+  var params=new URLSearchParams(location.search);
+  var montre=function(id){ ['chargement','etat-ferme','etat-form','confirmation'].forEach(function(x){ $(x).hidden=(x!==id); }); };
+  var f=$('form-offrir'), err=$('erreur'), btn=$('payer');
+  var dire=function(t){ err.textContent=t; err.hidden=!t; };
+  var emailOk=function(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); };
+  var jourFr=function(iso){ return new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long'}).format(new Date(iso)); };
+
+  f.mot.addEventListener('input',function(){ var n=Array.from(this.value).length; $('compte').textContent=n+' / 280'; $('compte').classList.toggle('trop',n>280); });
+  $('date').addEventListener('focus',function(){ f.quand.value='date'; });
+  $('renonce').addEventListener('change',function(){ btn.disabled=!this.checked; });
+
+  function charge(){
+    fetch(API+'?etat=1',{ headers:{Accept:'application/json'}, cache:'no-store' })
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){
+        if(!d.ouverte){ montre('etat-ferme'); return; }
+        $('date').min=d.aujourdhui; $('date').max=d.dernier_jour; $('date').value=d.aujourdhui;
+        montre('etat-form');
+      })
+      .catch(function(){ montre('etat-form'); });
+  }
+
+  var occupe=false;
+  f.addEventListener('submit',function(e){
+    e.preventDefault(); if(occupe||!$('renonce').checked) return; dire('');
+    var d={ action:'create', renonciation:true,
+      acheteur_prenom:f.acheteur_prenom.value.trim(), acheteur_email:f.acheteur_email.value.trim(),
+      destinataire_prenom:f.destinataire_prenom.value.trim(), destinataire_email:f.destinataire_email.value.trim(),
+      mot:f.mot.value.trim() };
+    var q=f.quand.value; d.envoi = q==='maintenant' ? 'maintenant' : q==='date' ? $('date').value : '';
+    if(!d.acheteur_prenom||!d.destinataire_prenom) return dire('Il manque un prénom.');
+    if(!emailOk(d.acheteur_email)) return dire('Vérifie ton e-mail : ta carte part là-bas.');
+    if(!emailOk(d.destinataire_email)) return dire('Vérifie son e-mail : son cadeau part là-bas.');
+    if(Array.from(d.mot).length>280) return dire('Ton mot fait plus de 280 caractères.');
+    if(q==='date'&&!d.envoi) return dire('Choisis le jour d’envoi.');
+    occupe=true; btn.disabled=true; btn.textContent='Redirection vers PayPal…';
+    fetch(API,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(d) })
+      .then(function(r){ return r.json().catch(function(){return{};}).then(function(x){ return {s:r.status,d:x}; }); })
+      .then(function(res){
+        if(res.s===201&&res.d.approve_url){ location.href=res.d.approve_url; return; }
+        if(res.s===410){ montre('etat-ferme'); return; }
+        var m={ date_invalide:'Choisis un jour entre aujourd’hui et le 24 décembre.', mot_trop_long:'Ton mot fait plus de 280 caractères.', email_invalide:'Vérifie les deux e-mails.', prenom_requis:'Il manque un prénom.' }[res.d.error];
+        throw new Error(m||'PayPal ne répond pas. Réessaie dans une minute.');
+      })
+      .catch(function(x){ occupe=false; btn.disabled=!$('renonce').checked; btn.textContent='Payer 79 € avec PayPal'; dire(x.message); });
+  });
+
+  function capture(orderId){
+    $('conf-eyebrow').hidden=true; $('conf-titre').textContent='Validation du paiement…'; $('conf-corps').textContent='Ne ferme pas cette page.'; $('conf-action').hidden=true; $('conf-carte').hidden=true;
+    fetch(API,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'capture', order_id:orderId }) })
+      .then(function(r){ return r.json().catch(function(){return{};}).then(function(d){ return {s:r.status,d:d}; }); })
+      .then(function(res){
+        if(res.s!==200||!res.d.ok) throw new Error('capture');
+        history.replaceState(null,'',location.pathname);
+        var d=res.d, quand = Date.parse(d.envoi_at)<=Date.now()+60000 ? 'vient de recevoir son mail' : 'reçoit son mail le '+jourFr(d.envoi_at)+' au matin';
+        $('conf-eyebrow').hidden=false;
+        $('conf-titre').textContent='C’est offert.';
+        $('conf-corps').innerHTML='';
+        var p1=document.createElement('span'); p1.textContent=d.destinataire+' '+quand+(d.mot?', avec ton mot':'')+'. Ta carte est dans ta boîte mail, en PDF.';
+        var p2=document.createElement('span'); p2.style.display='block'; p2.style.marginTop='14px'; p2.textContent='Son code : ';
+        var c=document.createElement('b'); c.className='code-affiche'; c.textContent=d.code;
+        $('conf-corps').appendChild(p1); $('conf-corps').appendChild(p2); p2.appendChild(document.createElement('br')); p2.appendChild(c);
+        $('lien-carte').href='/carte-cadeau?c='+encodeURIComponent(d.code); $('conf-carte').hidden=false;
+        $('conf-titre').focus();
+      })
+      .catch(function(){
+        $('conf-titre').textContent='Le paiement n’a pas pu être confirmé.';
+        $('conf-corps').textContent='Réessaie dans une minute. Si ça continue, écris-moi : damien@mobilityclub.co.';
+        $('conf-action').hidden=false;
+      });
+  }
+  if(params.get('paypal')==='return'&&params.get('token')){
+    var orderId=params.get('token'); montre('confirmation');
+    $('conf-reessayer').addEventListener('click',function(){ capture(orderId); });
+    capture(orderId);
+  } else {
+    if(params.get('paypal')==='cancel'){ history.replaceState(null,'',location.pathname); dire('Paiement annulé. Tu peux réessayer quand tu veux.'); }
+    charge();
+  }
+})();
+</script>
+</body>
+</html>

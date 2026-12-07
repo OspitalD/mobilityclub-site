@@ -40,6 +40,13 @@ import { traiterVenteKit } from '../lib/kit-app-sexy.js';
 import { classerVente, traiterVenteKitFonctionnalites } from '../lib/kit-fonctionnalites.js';
 import { accesConfigure, ouvrirAccesApp } from '../lib/acces-app.js';
 import {
+  enregistrerCadeau,
+  envoyerMailAcheteur,
+  estVenteCadeau,
+  montantCadeauValide,
+  store as storeCadeau,
+} from '../lib/cadeau.js';
+import {
   MONTANTS_SAISON,
   completerEmailVente,
   enregistrerVenteSaison,
@@ -310,6 +317,41 @@ export const handler = async (req) => {
     // 401 et non 500 : ce n'est pas une panne, c'est un événement qu'on refuse.
     console.warn('[paypal-to-skool] signature refusée, id:', evenement?.id);
     return json(401, { error: 'signature_invalide' });
+  }
+
+  // Carte cadeau (offrir.js, custom_id MC-CADEAU-<uuid>) : routée AVANT tout le reste et terminée ici.
+  // Le webhook enregistre le cadeau (idempotent par id de capture, même code que la capture côté page) et
+  // envoie la confirmation à l'acheteur si elle n'est pas partie ; il n'ouvre AUCUN accès : l'accès app
+  // s'ouvre seulement quand le destinataire active son code (/activer).
+  if (estVenteCadeau(evenement?.resource?.custom_id)) {
+    const r = evenement.resource || {};
+    if (evenement.event_type !== 'PAYMENT.CAPTURE.COMPLETED') return json(200, { ok: true, ignore: `type_ignore:${evenement.event_type}` });
+    if (!r.id || !montantCadeauValide(r.amount?.value, r.amount?.currency_code)) {
+      console.error('[paypal-to-skool] cadeau: montant inattendu', r.amount?.value, r.amount?.currency_code, r.custom_id);
+      return json(200, { ok: true, ignore: 'cadeau_montant' });
+    }
+    try {
+      const S = storeCadeau();
+      const c = await enregistrerCadeau({
+        captureId: r.id,
+        orderId: r.supplementary_data?.related_ids?.order_id || null,
+        montant: r.amount.value,
+        source: 'webhook',
+      }, S);
+      if (c.orphelin) {
+        // Commande inconnue (jamais créée par /offrir) : rien à envoyer, à regarder à la main.
+        console.error('[paypal-to-skool] cadeau sans commande, capture:', r.id);
+        return json(200, { ok: true, cadeau: 'orphelin' });
+      }
+      const origine = String(process.env.JEU_ORIGIN || process.env.URL || 'https://www.mobilityclub.co').replace(/\/$/, '');
+      await envoyerMailAcheteur(S, c.cadeau, origine);
+      console.log('[paypal-to-skool] cadeau', c.deja ? 'déjà enregistré' : 'enregistré', r.id);
+      return json(200, { ok: true, cadeau: true, deja: Boolean(c.deja) });
+    } catch (err) {
+      // 500 : PayPal réessaie ; cadeau et mail sont idempotents.
+      console.error('[paypal-to-skool] cadeau non traité:', err?.message);
+      return json(500, { error: 'cadeau_failed' });
+    }
   }
 
   // Saison Édition 1 AVANT tout le reste : 97 € est aussi le prix de la Méthode IKEA
