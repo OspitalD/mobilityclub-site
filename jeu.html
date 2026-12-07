@@ -283,6 +283,38 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
   .case .boite svg, .os-bouton{ transition:none; }
 }
 
+
+/* ── Coût réel selon la durée (brouillon Claude 07/12 : textes à valider par Damien) ── */
+.cout{ margin-top:22px; padding:20px 18px 18px; }
+.cout-sur{ font-size:11px; color:#FFE08A; }
+.cout-chiffre{ margin-top:10px; display:flex; align-items:baseline; gap:8px; }
+.cout-mois{ font-size:52px; font-weight:800; font-style:italic; letter-spacing:-2px; line-height:1; font-variant-numeric:tabular-nums; color:var(--os-texte); }
+.cout-unite{ font-size:15px; font-weight:800; color:var(--os-texte-2); }
+.cout-detail{ margin-top:8px; font-size:14px; font-weight:500; color:var(--os-texte-doux); }
+.cout-detail b{ color:var(--os-texte); font-weight:800; }
+.cout-grille{ margin:18px 0 6px; display:grid; grid-template-columns:repeat(12,16px); gap:4px; justify-content:start; }
+.cout-grille i{ width:16px; height:16px; background:#202324; box-shadow:inset 0 0 0 1px rgba(255,255,255,.05); transition:background .18s, transform .32s cubic-bezier(.3,1.5,.5,1); }
+.cout-grille i.on{ background:#E8A020; box-shadow:inset 3px 3px 0 0 #FFE08A, inset -4px -4px 0 0 #84612F; transform:scale(1); }
+.cout-grille i.pop{ transform:scale(1.35); }
+.cout-legende{ font-size:12px; font-weight:500; color:var(--os-texte-4); }
+.cout-curseur{ -webkit-appearance:none; appearance:none; width:100%; height:44px; margin-top:12px; background:transparent; cursor:pointer; touch-action:pan-y; }
+.cout-curseur::-webkit-slider-runnable-track{ height:6px; border-radius:3px; background:linear-gradient(90deg,#E8A020 var(--p,11%),#26292A var(--p,11%)); }
+.cout-curseur::-moz-range-track{ height:6px; border-radius:3px; background:linear-gradient(90deg,#E8A020 var(--p,11%),#26292A var(--p,11%)); }
+.cout-curseur::-webkit-slider-thumb{ -webkit-appearance:none; width:28px; height:28px; margin-top:-11px; border-radius:6px; background:#FFF1BD; box-shadow:inset -3px -3px 0 #DDBF75, 0 0 0 3px #0D0F0E, 0 0 18px rgba(232,160,32,.55); }
+.cout-curseur::-moz-range-thumb{ width:28px; height:28px; border:0; border-radius:6px; background:#FFF1BD; box-shadow:inset -3px -3px 0 #DDBF75, 0 0 0 3px #0D0F0E, 0 0 18px rgba(232,160,32,.55); }
+.cout-curseur:focus-visible{ outline:2px solid var(--os-or); outline-offset:4px; border-radius:8px; }
+.cout-bornes{ display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:var(--os-texte-4); }
+.cout-note{ margin-top:14px; padding-top:12px; border-top:1px solid var(--os-filet); font-size:13px; font-weight:500; line-height:1.5; color:var(--os-texte-3); }
+.cout-note b{ color:var(--os-texte-doux); font-weight:800; }
+@media (min-width:760px){
+  .cout{ display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:48px; padding:28px 32px 24px;
+    grid-template-areas:"sur grille" "chiffre grille" "detail grille" "curseur legende" "bornes ." "note note"; align-items:start; }
+  .cout-sur{ grid-area:sur; } .cout-chiffre{ grid-area:chiffre; } .cout-detail{ grid-area:detail; }
+  .cout-grille{ grid-area:grille; margin:0; } .cout-legende{ grid-area:legende; margin-top:10px; }
+  .cout-curseur{ grid-area:curseur; } .cout-bornes{ grid-area:bornes; } .cout-note{ grid-area:note; }
+}
+@media (prefers-reduced-motion:reduce){ .cout-grille i{ transition:none; } .cout-grille i.pop{ transform:none; } }
+
 /* ── Page /jeu : le jeu (mobilité à vie) + la cartouche Habitude ──────────────── */
 .heros-jeu{
   margin-top:10px; padding:20px 18px 18px;
@@ -424,6 +456,18 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
       <li><span class="n jeu or">02</span><span class="quand">Tu paies seulement ce que tu utilises.</span><span class="quoi">Pas de pack géant à moitié vide. Tu ajoutes une cartouche le jour où tu en as besoin&nbsp;: Salle, Nutrition, Endurance…</span></li>
       <li><span class="n jeu or">03</span><span class="quand">Un membre = une app.</span><span class="quoi">Ta mobilité, ton sport, tes cartouches. Personne n'a la même app que toi.</span></li>
     </ol>
+
+    <!-- brouillon Claude 07/12 : textes à valider par Damien -->
+    <div class="verre cout" id="cout" role="group" aria-labelledby="cout-titre">
+      <p class="jeu cout-sur" id="cout-titre">Ce que ça te coûte vraiment</p>
+      <div class="cout-chiffre"><span class="cout-mois" id="cout-mois" aria-live="polite">3,29&nbsp;€</span><span class="cout-unite">par mois</span></div>
+      <p class="cout-detail">si tu t'en sers <b id="cout-ans">2&nbsp;ans</b>. 79&nbsp;€ une fois, divisé par <b id="cout-nb">24&nbsp;mois</b>.</p>
+      <div class="cout-grille" id="cout-grille" aria-hidden="true"></div>
+      <p class="cout-legende">1 carré = 1 mois de mobilité, payé une seule fois.</p>
+      <input class="cout-curseur" id="cout-curseur" type="range" min="1" max="10" step="1" value="2" aria-label="Combien d'années tu t'en sers" aria-valuetext="2 ans">
+      <div class="cout-bornes"><span>1 an</span><span>10 ans</span></div>
+      <p class="cout-note">Avec ta clé à 79&nbsp;€. Au prix de 119&nbsp;€&nbsp;: <b id="cout-119">4,96&nbsp;€</b> par mois sur la même durée. Paiement unique, rien n'est prélevé ensuite.</p>
+    </div>
   </section>
 
   <!-- 3. Le jeu : la mobilité à vie -->
@@ -588,6 +632,51 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
       .then(function(){ f.hidden=true; var m=document.getElementById('merci-cle'); m.hidden=false; m.focus(); })
       .catch(function(){ btn.disabled=false; btn.textContent='Répondre et recevoir mon lien'; dire('Ça n’est pas parti. Réessaie dans une minute.'); });
   });
+})();
+</script>
+<script>
+/* Coût réel selon la durée : prix unique ÷ mois d'usage. Grille 12 mois × 10 ans en pixels, chiffre qui roule. */
+(function(){
+  var c=document.getElementById('cout-curseur'); if(!c) return;
+  var g=document.getElementById('cout-grille'), mois=document.getElementById('cout-mois'), ans=document.getElementById('cout-ans'),
+      nb=document.getElementById('cout-nb'), p119=document.getElementById('cout-119');
+  var calme=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var eur=function(v){ return v.toFixed(2).replace('.',',')+'\u00a0€'; };
+  for(var k=0;k<120;k++){ g.appendChild(document.createElement('i')); }
+  var cases=g.children, affiche=79/24, anim=0, pleines=0;
+  function rouler(cible){
+    cancelAnimationFrame(anim);
+    if(calme){ affiche=cible; mois.textContent=eur(cible); return; }
+    var de=affiche, t0=performance.now();
+    (function pas(t){ var x=Math.min(1,(t-t0)/450), e=1-Math.pow(1-x,3); affiche=de+(cible-de)*e; mois.textContent=eur(affiche); if(x<1) anim=requestAnimationFrame(pas); })(t0);
+  }
+  function poser(n){
+    var m=n*12;
+    ans.textContent=n+(n>1?'\u00a0ans':'\u00a0an'); nb.textContent=m+'\u00a0mois';
+    c.setAttribute('aria-valuetext', ans.textContent);
+    c.style.setProperty('--p', ((n-1)/9*100)+'%');
+    p119.textContent=eur(119/m);
+    rouler(79/m);
+    for(var k=0;k<120;k++){
+      var on=k<m, el=cases[k];
+      if(on!==el.classList.contains('on')){
+        el.classList.toggle('on',on);
+        if(on&&!calme){ (function(el,d){ setTimeout(function(){ el.classList.add('pop'); setTimeout(function(){ el.classList.remove('pop'); },160); }, d); })(el,(k-pleines)*6); }
+      }
+    }
+    pleines=m;
+  }
+  c.addEventListener('input',function(){ poser(+c.value); });
+  poser(2);
+  /* Première vue : le curseur glisse seul de 1 à 10 ans, puis revient à 2. */
+  if(calme||!('IntersectionObserver' in window)) return;
+  var vu=false, io=new IntersectionObserver(function(es){
+    if(vu||!es[0].isIntersecting) return; vu=true; io.disconnect();
+    var suite=[1,2,3,4,5,6,7,8,9,10,10,10,6,3,2], i=0, touche=false;
+    c.addEventListener('pointerdown',function(){ touche=true; },{once:true});
+    (function suivant(){ if(touche||i>=suite.length) return; c.value=suite[i++]; poser(+c.value); setTimeout(suivant, i<11?170:260); })();
+  },{threshold:.6});
+  io.observe(document.getElementById('cout'));
 })();
 </script>
 </body>
