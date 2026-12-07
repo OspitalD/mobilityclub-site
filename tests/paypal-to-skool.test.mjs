@@ -815,3 +815,61 @@ test('10e place : l\'alerte dit de désactiver les 5 liens de lancement', async 
   assert.match(alerte.subject, /^🔟/);
   for (const id of ['2WBK5MX3G24MC', '7MLME32EW6DZN', 'KPZCMNT7PHYMU', 'XVM6NZK6GLFX4', 'XV64J8NB2F4BC']) assert.match(alerte.html, new RegExp(id));
 });
+
+// ── Lancement du jeu (clé 79 € / 119 €, custom_id MC-JEU-) : accès app, montant vérifié, idempotent ─────
+test('jeu 79 € (MC-JEU-79) → compte app + mail « Bienvenue dans le jeu », vente tracée, ni IKEA ni Skool ni kit', async () => {
+  vider();
+  brancherFetch({ email: 'Joueur@Example.com' });
+  const rep = await appeler(capture('79.00', 'EUR', 'CAP-J1', 'MC-JEU-79-abc'));
+  assert.equal(rep.statusCode, 200);
+  assert.equal(JSON.parse(rep.body).acces, 'jeu');
+  assert.equal(appelsSkool.length, 0);
+  assert.equal(ikeaBlobs.size, 0);
+  assert.equal(kitBlobs.size, 0);
+  assert.deepEqual(appelsProvision.map((x) => x.body), [{ email: 'joueur@example.com', tier: 'programme' }]);
+  assert.equal(emailsResend.length, 1);
+  assert.equal(emailsResend[0].subject, 'Bienvenue dans le jeu');
+  const vente = blobs.get('ventes/CAP-J1');
+  assert.equal(vente.prix, 79);
+  assert.equal(vente.email, 'joueur@example.com');
+});
+
+test('jeu : 119 € avec MC-JEU-119 ouvre l\'accès ; montant ≠ custom_id → ignoré, rien ouvert', async () => {
+  vider();
+  brancherFetch();
+  assert.equal(JSON.parse((await appeler(capture('119.00', 'EUR', 'CAP-J2', 'MC-JEU-119-def'))).body).acces, 'jeu');
+  brancherFetch();
+  const rep = await appeler(capture('79.00', 'EUR', 'CAP-J3', 'MC-JEU-119-ghi'));
+  assert.equal(JSON.parse(rep.body).ignore, 'jeu_montant');
+  assert.equal(appelsProvision.length, 0);
+  brancherFetch();
+  assert.equal(JSON.parse((await appeler(capture('40.00', 'EUR', 'CAP-J4', 'MC-JEU-40-x'))).body).ignore, 'jeu_montant');
+  assert.equal(appelsProvision.length, 0);
+});
+
+test('jeu : webhook rejoué → un seul compte, un seul mail', async () => {
+  vider();
+  brancherFetch();
+  await appeler(capture('79.00', 'EUR', 'CAP-J5', 'MC-JEU-79-rejeu'));
+  await appeler(capture('79.00', 'EUR', 'CAP-J5', 'MC-JEU-79-rejeu'));
+  assert.equal(appelsProvision.length, 1);
+  assert.equal(emailsResend.length, 1);
+});
+
+test('Illimité MC-JEU-ILLIM-271 → accès à vie (formule vie, comme les acheteurs à vie), idempotent ; montant faux ignoré', async () => {
+  vider();
+  brancherFetch({ email: 'Illim@Example.com' });
+  const rep = await appeler(capture('271.00', 'EUR', 'CAP-I1', 'MC-JEU-ILLIM-271-abc'));
+  assert.equal(JSON.parse(rep.body).acces, 'vie');
+  assert.deepEqual(appelsProvision.map((x) => x.body), [{ email: 'illim@example.com', tier: 'programme' }]);
+  assert.equal(emailsResend.length, 1);
+  assert.equal(emailsResend[0].subject, 'Bienvenue au club, à vie');
+  await appeler(capture('271.00', 'EUR', 'CAP-I1', 'MC-JEU-ILLIM-271-abc'));
+  assert.equal(appelsProvision.length, 1);
+  assert.equal(emailsResend.length, 1);
+  assert.equal(lifetimeBlobs.size, 0);
+  brancherFetch();
+  assert.equal(JSON.parse((await appeler(capture('231.00', 'EUR', 'CAP-I2', 'MC-JEU-ILLIM-271-def'))).body).ignore, 'illimite_montant');
+  assert.equal(JSON.parse((await appeler(capture('300.00', 'EUR', 'CAP-I3', 'MC-JEU-ILLIM-300-x'))).body).ignore, 'illimite_montant');
+  assert.equal(appelsProvision.length, 0);
+});
