@@ -235,3 +235,22 @@
   for = "/membre-edition-1"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# ── Offrir le jeu (carte cadeau de Noël, 07/12/2026) : pages hors index ─────────────
+# /offrir (achat), /carte-cadeau?c=… (carte imprimable de l'acheteur), /activer?c=… (destinataire).
+# Les deux dernières portent un code cadeau dans l'URL : jamais indexées ni archivées.
+# L'envoi au destinataire est fait par netlify/functions/offrir-envoi.js (planifiée @hourly dans le fichier).
+[[headers]]
+  for = "/offrir"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/carte-cadeau"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/activer"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
