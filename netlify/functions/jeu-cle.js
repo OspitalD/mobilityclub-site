@@ -99,7 +99,7 @@ const inscrireAction = async (body, S) => {
   const email = normaliserEmail(body.email);
   if (!emailPlausible(email)) return json(400, { error: 'email_invalide' });
   if (!String(body.q1 || '').trim() || !String(body.q2 || '').trim()) return json(400, { error: 'reponses_requises' });
-  const { cle } = await inscrire(S, { prenom: body.prenom, email, q1: body.q1, q2: body.q2 });
+  const { cle } = await inscrire(S, { prenom: body.prenom, email, q1: body.q1, q2: body.q2, source: body.source });
   await envoyerLien(S, cle, siteOrigin());
   // Même réponse pour un e-mail neuf ou déjà inscrit.
   return json(200, { ok: true, sent: true });
