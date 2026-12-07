@@ -47,6 +47,20 @@ import {
   montantSaisonValide,
   palierDuCustomId,
 } from '../lib/saison-edition1.js';
+import {
+  MONTANTS_ILLIM,
+  MONTANTS_JEU,
+  PREFIX_COMMANDE as PREFIX_COMMANDE_JEU,
+  enregistrerVenteIllim,
+  enregistrerVenteJeu,
+  estVenteIllimite,
+  estVenteJeu,
+  montantIllimValide,
+  montantJeuValide,
+  prixDuCustomId,
+  prixIllimDuCustomId,
+  store as storeJeu,
+} from '../lib/jeu-lancement.js';
 
 // Les montants configurés pour les séries Lifetime. Ils restent séparés de
 // PAYPAL_MONTANTS_ACCEPTES : cette variable d'environnement décide si la
@@ -310,6 +324,19 @@ export const handler = async (req) => {
       return json(200, { ok: true, ignore: 'saison_montant' });
     }
   }
+  // Lancement du jeu (clé 79 € / 119 €, jeu-cle.js) : routé sur le custom_id, montant = celui du custom_id.
+  // Illimité vendu juste après la clé (MC-JEU-ILLIM-<prix>) : même accès que les acheteurs à vie actuels.
+  const illim = estVenteIllimite(customId);
+  if (illim && !montantIllimValide(evenement.resource?.amount?.value, prixIllimDuCustomId(customId))) {
+    console.error('[paypal-to-skool] illimité: montant inattendu', evenement.resource?.amount?.value, customId);
+    return json(200, { ok: true, ignore: 'illimite_montant' });
+  }
+  const jeu = estVenteJeu(customId) && !illim;
+  if (jeu && !montantJeuValide(evenement.resource?.amount?.value, prixDuCustomId(customId))) {
+    console.error('[paypal-to-skool] jeu: montant inattendu', evenement.resource?.amount?.value, customId);
+    return json(200, { ok: true, ignore: 'jeu_montant' });
+  }
+  const parCustomId = saison || jeu || illim;
 
   // Lecture de la commande mémoïsée : une seule requête PayPal par événement.
   const commandes = new Map();
@@ -323,7 +350,7 @@ export const handler = async (req) => {
   // aussi la Méthode IKEA (même montant, lien hébergé aussi) et 299 / 599 sont aussi des ventes du kit.
   // Une vente saison porte un custom_id et ne passe jamais ici.
   let fonc = null;
-  if (!saison) {
+  if (!parCustomId) {
     try {
       fonc = await classerVente(evenement, lire);
     } catch (err) {
@@ -339,7 +366,7 @@ export const handler = async (req) => {
   // idempotente, et un rejeu rattrape celle qui a échoué sans rien doubler.
   // Une vente skill seule n'est pas une vente du kit (montants différents) : traiterVenteKit rend null.
   try {
-    const kit = await traiterVenteKit(evenement, payeur);
+    const kit = jeu || illim ? null : await traiterVenteKit(evenement, payeur);
     if (kit) console.log('[paypal-to-skool] Kit App Sexy', kit.deja || `vente n° ${kit.rang}`);
     if (kit && !fonc) return json(200, { ok: true, kit: true });
   } catch (err) {
@@ -359,7 +386,7 @@ export const handler = async (req) => {
   }
 
   try {
-    const ikea = saison ? null : await traiterVenteIkea(evenement, token, lire);
+    const ikea = parCustomId ? null : await traiterVenteIkea(evenement, token, lire);
     if (ikea) console.log('[paypal-to-skool] Méthode IKEA', ikea.offre, ikea.deja || 'accès ouvert');
   } catch (err) {
     // 500 : PayPal réessaie ; ticket et acheteur sont idempotents, l'email n'est marqué envoyé qu'une fois parti.
@@ -371,7 +398,7 @@ export const handler = async (req) => {
   // la capture porte donc le montant total (100,00 €) et non 25,00 €. Rien de
   // spécial à prévoir ici — à confirmer sur la première vraie transaction.
   const attendu = {
-    montants: saison ? MONTANTS_SAISON : montantsAttendus(),
+    montants: saison ? MONTANTS_SAISON : jeu ? MONTANTS_JEU : illim ? MONTANTS_ILLIM : montantsAttendus(),
     devise: process.env.PAYPAL_DEVISE || 'EUR',
   };
   const verdict = decider(evenement, attendu);
@@ -412,8 +439,43 @@ export const handler = async (req) => {
     }
   }
 
-  // Saison Édition 1 et accès à vie : accès direct à l'app (plus de Skool pour ces offres).
-  const formule = saison ? 'saison' : estMontantLifetime(evenement.resource?.amount?.value) ? 'vie' : null;
+  if (jeu) {
+    try {
+      await enregistrerVenteJeu({
+        captureId: verdict.captureId,
+        orderId: verdict.orderId,
+        prix: prixDuCustomId(customId),
+        montant: evenement.resource?.amount?.value,
+        source: 'webhook',
+      });
+    } catch (err) {
+      console.error('[paypal-to-skool] vente jeu non écrite:', err?.message);
+      return json(500, { error: 'jeu_vente_failed' });
+    }
+  }
+
+  // Le jeton de l'offre est dans la trace de commande posée par jeu-cle (create_illimite) : il marque l'offre vendue.
+  const jetonIllim = illim && verdict.orderId
+    ? (await storeJeu().get(`${PREFIX_COMMANDE_JEU}${encodeURIComponent(verdict.orderId)}`, { type: 'json' }).catch(() => null))?.illimite || null
+    : null;
+  if (illim) {
+    try {
+      await enregistrerVenteIllim({
+        captureId: verdict.captureId,
+        orderId: verdict.orderId,
+        prix: prixIllimDuCustomId(customId),
+        montant: evenement.resource?.amount?.value,
+        jeton: jetonIllim,
+        source: 'webhook',
+      });
+    } catch (err) {
+      console.error('[paypal-to-skool] vente illimité non écrite:', err?.message);
+      return json(500, { error: 'illimite_vente_failed' });
+    }
+  }
+
+  // Saison Édition 1, jeu et accès à vie : accès direct à l'app (plus de Skool pour ces offres).
+  const formule = saison ? 'saison' : jeu ? 'jeu' : illim ? 'vie' : estMontantLifetime(evenement.resource?.amount?.value) ? 'vie' : null;
   if (formule) {
     if (!accesConfigure()) {
       console.error('[paypal-to-skool] variables manquantes: DASHBOARD_ADMIN_TOKEN');
@@ -429,6 +491,9 @@ export const handler = async (req) => {
       if (saison) {
         await enregistrerVenteSaison({ captureId: verdict.captureId, orderId: verdict.orderId, palier: palierDuCustomId(customId), montant: evenement.resource?.amount?.value, source: 'webhook' }).catch(() => {});
         await completerEmailVente(verdict.captureId, email).catch(() => {});
+      }
+      if (jeu) {
+        await enregistrerVenteJeu({ captureId: verdict.captureId, orderId: verdict.orderId, prix: prixDuCustomId(customId), montant: evenement.resource?.amount?.value, email, source: 'webhook' }).catch(() => {});
       }
       console.log('[paypal-to-skool] accès app', formule, r.deja ? 'déjà ouvert' : 'ouvert', verdict.captureId);
       return json(200, { ok: true, acces: formule, deja: r.deja });

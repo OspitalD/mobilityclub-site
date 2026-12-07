@@ -25,6 +25,21 @@ const provisionner = async (email) => {
 const p = (t) => `<p style="font-size:15px;line-height:1.55;margin:0 0 14px">${t}</p>`;
 export const mailBienvenue = ({ email, formule }) => {
   const saison = formule === 'saison';
+  if (formule === 'jeu') {
+    // Texte provisoire (jeu-cle, 07/12), à relire par Damien.
+    return envoyerEmail({
+      to: email,
+      replyTo: 'damien@mobilityclub.co',
+      subject: 'Bienvenue dans le jeu',
+      html: `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#0D0F0E">
+  <h1 style="font-size:22px;margin:0 0 16px">Ton jeu est à toi, à vie.</h1>
+  ${p('Ta mobilité est ouverte dès maintenant. La cartouche Habitude arrive en janvier, elle est déjà comprise.')}
+  ${p('Pour entrer : va sur <a href="https://app.mobilityclub.co" style="color:#1F9E78;font-weight:700">app.mobilityclub.co</a> et connecte-toi avec cette adresse email. Tu reçois un code, c\'est tout.')}
+  ${p('Une question ? Réponds simplement à ce mail.')}
+  ${p('À très vite,<br>Damien')}
+</div>`,
+    });
+  }
   return envoyerEmail({
     to: email,
     replyTo: 'damien@mobilityclub.co',
@@ -41,7 +56,7 @@ export const mailBienvenue = ({ email, formule }) => {
   });
 };
 
-// formule : 'saison' | 'vie'. Renvoie { deja } ; lève une erreur si l'accès n'a pas pu être ouvert
+// formule : 'saison' | 'vie' | 'jeu'. Renvoie { deja } ; lève une erreur si l'accès n'a pas pu être ouvert
 // (le webhook renvoie alors 500 et PayPal réessaie).
 export const ouvrirAccesApp = async ({ captureId, email, formule, montant }) => {
   const S = getStore(STORE_ACCES);

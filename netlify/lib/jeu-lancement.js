@@ -1,0 +1,206 @@
+// Lancement du jeu (+ cartouche Habitude) — clé à 79 € liée à l'e-mail (décision Damien 07/12/2026).
+// Parcours : 2 questions sur /jeu → la PREMIÈRE réponse d'un e-mail pose une horloge de 72 h →
+// lien personnel /jeu-cle?t=<jeton> envoyé par mail → commande PayPal créée au prix décidé PAR LE SERVEUR :
+// 79 € avant la fin de l'horloge, 119 € après. Répondre de nouveau ne rallonge jamais l'horloge.
+// Jamais de prix barré ni de « −40 € » (L112-1-1) : 119 € n'a jamais été pratiqué.
+import { createHash, randomBytes } from 'node:crypto';
+import { getStore } from '@netlify/blobs';
+import { envoyerEmail } from './methode-ikea.js';
+
+export const STORE = 'jeu_lancement';
+export const PREFIX_CLE = 'cles/';
+export const PREFIX_JETON = 'jetons/';
+export const PREFIX_COMMANDE = 'commandes/';
+export const PREFIX_VENTE = 'ventes/';
+export const CUSTOM_PREFIX = 'MC-JEU-';
+
+export const PRIX_CLE = 79;
+export const PRIX_PLEIN = 119;
+export const DUREE_CLE_MS = 72 * 60 * 60 * 1000;
+// Le temps de passer chez PayPal après un clic à la dernière seconde : la COMMANDE doit tomber dans la fenêtre.
+export const GRACE_MS = 60 * 1000;
+// Un e-mail ne reçoit pas plus d'un lien toutes les 2 min (anti-spam de la connexion rapide).
+export const PAUSE_ENVOI_MS = 2 * 60 * 1000;
+export const LIBELLE = 'Mobility Club — Le jeu + Habitude, à vie';
+export const MONTANTS_JEU = [PRIX_CLE, PRIX_PLEIN].map((p) => p.toFixed(2));
+
+export const store = () => getStore(STORE);
+
+export const normaliserEmail = (e) => String(e || '').trim().toLowerCase();
+export const empreinte = (email) => createHash('sha256').update(normaliserEmail(email)).digest('hex');
+export const emailPlausible = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normaliserEmail(e)) && normaliserEmail(e).length <= 254;
+export const JETON_RE = /^[A-Za-z0-9_-]{32}$/;
+export const nouveauJeton = () => randomBytes(24).toString('base64url');
+
+const texte = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+// Pur : le prix au moment `now` pour une clé.
+export const prixCle = (cle, now = Date.now(), grace = 0) =>
+  cle && Number.isFinite(Date.parse(cle.fin)) && Number(now) < Date.parse(cle.fin) + grace ? PRIX_CLE : PRIX_PLEIN;
+
+// MC-JEU-79-<uuid>
+export const prixDuCustomId = (customId) => {
+  const m = /^MC-JEU-(79|119)-/.exec(String(customId || ''));
+  return m ? Number(m[1]) : null;
+};
+export const estVenteJeu = (customId) => typeof customId === 'string' && customId.startsWith(CUSTOM_PREFIX);
+
+const memeMontant = (a, b) => {
+  const n = (v) => {
+    const x = Number(String(v ?? '').replace(',', '.'));
+    return Number.isFinite(x) ? x.toFixed(2) : null;
+  };
+  return n(a) !== null && n(a) === n(b);
+};
+export const montantJeuValide = (montant, prix) => [PRIX_CLE, PRIX_PLEIN].includes(prix) && memeMontant(montant, prix);
+
+export const lireCle = async (S, email) => S.get(`${PREFIX_CLE}${empreinte(email)}`, { type: 'json' }).catch(() => null);
+
+export const cleDuJeton = async (S, jeton) => {
+  if (!JETON_RE.test(String(jeton || ''))) return null;
+  const lien = await S.get(`${PREFIX_JETON}${jeton}`, { type: 'json' }).catch(() => null);
+  if (!lien?.empreinte) return null;
+  return S.get(`${PREFIX_CLE}${lien.empreinte}`, { type: 'json' }).catch(() => null);
+};
+
+// La première inscription pose l'horloge (écriture conditionnelle `onlyIfNew` : deux envois simultanés
+// ne posent jamais deux horloges). Une inscription suivante garde l'horloge et ajoute ses réponses.
+export const inscrire = async (S, { prenom, email, q1, q2 }, now = Date.now()) => {
+  const e = normaliserEmail(email);
+  const cleKey = `${PREFIX_CLE}${empreinte(e)}`;
+  const reponse = { q1: texte(q1, 2000), q2: texte(q2, 2000), at: new Date(now).toISOString() };
+  const neuve = {
+    email: e,
+    prenom: texte(prenom, 60),
+    jeton: nouveauJeton(),
+    debut: new Date(now).toISOString(),
+    fin: new Date(now + DUREE_CLE_MS).toISOString(),
+    reponses: [reponse],
+    envoye_at: null,
+  };
+  const r = await S.set(cleKey, JSON.stringify(neuve), { onlyIfNew: true });
+  if (r?.modified !== false) {
+    await S.setJSON(`${PREFIX_JETON}${neuve.jeton}`, { empreinte: empreinte(e) });
+    return { cle: neuve, nouvelle: true };
+  }
+  const cle = await S.get(cleKey, { type: 'json' });
+  cle.reponses = [...(cle.reponses || []), reponse].slice(-5);
+  if (!cle.prenom && neuve.prenom) cle.prenom = neuve.prenom;
+  await S.setJSON(cleKey, cle);
+  return { cle, nouvelle: false };
+};
+
+const parisFr = (iso) =>
+  new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+    .format(new Date(iso))
+    .replace(':', ' h ');
+export const finLisible = parisFr;
+
+const p = (t) => `<p style="font-size:15px;line-height:1.55;margin:0 0 14px">${t}</p>`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// Texte provisoire, à relire par Damien avant l'envoi réel.
+export const mailLien = ({ cle, origine }) => {
+  const lien = `${origine}/jeu-cle?t=${cle.jeton}`;
+  const ouverte = prixCle(cle) === PRIX_CLE;
+  return envoyerEmail({
+    to: cle.email,
+    replyTo: 'damien@mobilityclub.co',
+    subject: ouverte ? 'Ton lien à 79 €, valable 72 h' : 'Ton lien vers le jeu',
+    devLog: { lien },
+    html: `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#0D0F0E">
+  ${p(`Salut ${esc(cle.prenom || '')},`.replace(' ,', ','))}
+  ${p('Merci pour tes réponses, je lis tout moi-même.')}
+  ${ouverte
+    ? p(`Voici ton lien personnel : le jeu + Habitude, à vie, à <b>79 €</b> jusqu'au <b>${esc(parisFr(cle.fin))}</b>. Ensuite : 119 €.`)
+    : p('Voici ton lien vers le jeu + Habitude, à vie.')}
+  <p style="margin:22px 0"><a href="${lien}" style="display:inline-block;background:#3ECFA0;color:#0D0F0E;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:27px">Ouvrir mon lien</a></p>
+  ${p('Une fois, ou en 4 fois avec PayPal. Pas d\'abonnement.')}
+  ${p('Damien')}
+</div>`,
+  });
+};
+
+export const peutEnvoyer = (cle, now = Date.now()) =>
+  !cle?.envoye_at || Number(now) - Date.parse(cle.envoye_at) >= PAUSE_ENVOI_MS;
+
+export const envoyerLien = async (S, cle, origine, now = Date.now()) => {
+  if (!peutEnvoyer(cle, now)) return { pause: true };
+  await mailLien({ cle, origine });
+  cle.envoye_at = new Date(now).toISOString();
+  await S.setJSON(`${PREFIX_CLE}${empreinte(cle.email)}`, cle);
+  return { envoye: true };
+};
+
+// Idempotent : clé = id de capture (capture côté site ET webhook).
+export const enregistrerVenteJeu = async ({ captureId, orderId, prix, montant, email = null, source }, S = store()) => {
+  const key = `${PREFIX_VENTE}${encodeURIComponent(captureId)}`;
+  const deja = await S.get(key, { type: 'json' }).catch(() => null);
+  if (deja) {
+    if (email && !deja.email) await S.setJSON(key, { ...deja, email });
+    return { deja: true };
+  }
+  await S.setJSON(key, { capture_id: captureId, order_id: orderId || null, prix, montant: String(montant), email, source, paid_at: new Date().toISOString() });
+  return { deja: false };
+};
+
+// ── Illimité juste après la clé (décision Damien 07/12/2026) ─────────────────────────────────────
+// Écran de bienvenue après la capture de la clé : l'Illimité à vie (le jeu + Habitude + toutes les cartouches
+// à venir) à 350 € MOINS ce qui vient d'être payé (271 € après 79, 231 € après 119). Calque du 2e panier /panier :
+// horloge serveur de 10 min posée une seule fois à la 1re ouverture, prix et crédit lus dans la vente
+// enregistrée (jamais envoyés par le navigateur), un seul Illimité par vente jeu.
+export const PRIX_ILLIMITE = 350;
+export const DUREE_ILLIM_MS = 10 * 60 * 1000;
+export const PREFIX_ILLIM = 'illimite/';
+export const CUSTOM_ILLIM = 'MC-JEU-ILLIM-';
+export const PRIX_ILLIM_POSSIBLES = [PRIX_ILLIMITE - PRIX_CLE, PRIX_ILLIMITE - PRIX_PLEIN]; // 271, 231
+export const MONTANTS_ILLIM = PRIX_ILLIM_POSSIBLES.map((p) => p.toFixed(2));
+export const LIBELLE_ILLIM = 'Mobility Club — L’Illimité, à vie (le jeu, Habitude et toutes les cartouches à venir)';
+
+export const estVenteIllimite = (customId) => typeof customId === 'string' && customId.startsWith(CUSTOM_ILLIM);
+export const prixIllimDuCustomId = (customId) => {
+  const m = /^MC-JEU-ILLIM-(\d+)-/.exec(String(customId || ''));
+  const p = m ? Number(m[1]) : null;
+  return PRIX_ILLIM_POSSIBLES.includes(p) ? p : null;
+};
+export const montantIllimValide = (montant, prix) => PRIX_ILLIM_POSSIBLES.includes(prix) && memeMontant(montant, prix);
+export const resteIllimite = (prixPaye) => (prixPaye === PRIX_CLE || prixPaye === PRIX_PLEIN ? PRIX_ILLIMITE - prixPaye : null);
+
+// Un jeton d'offre par vente jeu (créé à la capture, rendu tel quel ensuite).
+export const jetonIllimite = async (S, captureId) => {
+  const venteKey = `${PREFIX_VENTE}${encodeURIComponent(captureId)}`;
+  const vente = await S.get(venteKey, { type: 'json' }).catch(() => null);
+  if (!vente) return null;
+  if (vente.illimite_jeton) return vente.illimite_jeton;
+  const jeton = nouveauJeton();
+  await S.setJSON(`${PREFIX_ILLIM}${jeton}`, { capture_jeu: captureId, prix_paye: vente.prix, email: vente.email || null });
+  await S.setJSON(venteKey, { ...vente, illimite_jeton: jeton });
+  return jeton;
+};
+
+export const lireOffreIllim = async (S, jeton) =>
+  JETON_RE.test(String(jeton || '')) ? S.get(`${PREFIX_ILLIM}${jeton}`, { type: 'json' }).catch(() => null) : null;
+
+// Pose l'horloge à la 1re ouverture seulement. Renvoie l'offre à jour.
+export const ouvrirOffreIllim = async (S, jeton, offre, now = Date.now()) => {
+  if (offre.expire_at) return offre;
+  const o = { ...offre, ouvert_at: new Date(now).toISOString(), expire_at: new Date(now + DUREE_ILLIM_MS).toISOString() };
+  await S.setJSON(`${PREFIX_ILLIM}${jeton}`, o);
+  return o;
+};
+export const offreIllimVivante = (offre, now = Date.now(), grace = 0) =>
+  Boolean(offre?.expire_at) && !offre.vendue_at && Number(now) < Date.parse(offre.expire_at) + grace;
+
+// Idempotent par id de capture ; marque l'offre vendue (un seul Illimité par vente jeu).
+export const enregistrerVenteIllim = async ({ captureId, orderId, prix, montant, email = null, jeton = null, source }, S = store()) => {
+  const key = `${PREFIX_VENTE}illimite-${encodeURIComponent(captureId)}`;
+  const deja = await S.get(key, { type: 'json' }).catch(() => null);
+  if (!deja) {
+    await S.setJSON(key, { capture_id: captureId, order_id: orderId || null, offre: 'illimite', prix, montant: String(montant), email, jeton, source, paid_at: new Date().toISOString() });
+  }
+  if (jeton) {
+    const offre = await lireOffreIllim(S, jeton);
+    if (offre && !offre.vendue_at) await S.setJSON(`${PREFIX_ILLIM}${jeton}`, { ...offre, vendue_at: new Date().toISOString(), capture_illimite: captureId });
+  }
+  return { deja: Boolean(deja) };
+};
