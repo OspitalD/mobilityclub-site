@@ -362,6 +362,50 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
 .compteur .lib{ font-size:12px; font-weight:800; color:#FFE08A; }
 .compteur .temps{ display:block; margin-top:4px; font-family:'Pixelify Sans',monospace; font-weight:600; font-size:34px; letter-spacing:1px; color:#FFE08A; text-shadow:0 3px 0 #3A2A14; font-variant-numeric:tabular-nums; }
 .compteur .temps small{ font-size:15px; margin:0 6px 0 2px; color:#DDBF75; }
+/* ── Coût réel selon la durée (brouillon Claude 07/12 : textes à valider par Damien) ── */
+.cout{ margin-top:22px; padding:20px 18px 18px; }
+.cout-sur{ font-size:11px; color:#FFE08A; }
+.cout-chiffre{ margin-top:10px; display:flex; align-items:baseline; gap:8px; }
+.cout-mois{ font-size:52px; font-weight:800; font-style:italic; letter-spacing:-2px; line-height:1; font-variant-numeric:tabular-nums; color:var(--os-texte); }
+.cout-unite{ font-size:15px; font-weight:800; color:var(--os-texte-2); }
+.cout-detail{ margin-top:8px; font-size:14px; font-weight:500; color:var(--os-texte-doux); }
+.cout-detail b{ color:var(--os-texte); font-weight:800; }
+.cout-grille{ margin:16px 0 6px; display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:3px; }
+.cout-grille i{ aspect-ratio:1; border-radius:1px; background:#202324; box-shadow:inset 0 0 0 1px rgba(255,255,255,.05); transition:background .18s, transform .32s cubic-bezier(.3,1.5,.5,1); }
+.cout-grille i.on{ background:#E8A020; box-shadow:inset 2px 2px 0 0 #FFE08A, inset -2px -2px 0 0 #84612F; transform:scale(1); }
+.cout-grille i.pop{ transform:scale(1.35); }
+.cout-legende .l-ordi{ display:none; }
+.cout-legende{ font-size:12px; font-weight:500; color:var(--os-texte-4); }
+.cout-curseur{ -webkit-appearance:none; appearance:none; width:100%; height:44px; margin-top:12px; background:transparent; cursor:pointer; touch-action:pan-y; }
+.cout-curseur::-webkit-slider-runnable-track{ height:6px; border-radius:3px; background:linear-gradient(90deg,#E8A020 var(--p,11%),#26292A var(--p,11%)); }
+.cout-curseur::-moz-range-track{ height:6px; border-radius:3px; background:linear-gradient(90deg,#E8A020 var(--p,11%),#26292A var(--p,11%)); }
+.cout-curseur::-webkit-slider-thumb{ -webkit-appearance:none; width:28px; height:28px; margin-top:-11px; border-radius:6px; background:#FFF1BD; box-shadow:inset -3px -3px 0 #DDBF75, 0 0 0 3px #0D0F0E, 0 0 18px rgba(232,160,32,.55); }
+.cout-curseur::-moz-range-thumb{ width:28px; height:28px; border:0; border-radius:6px; background:#FFF1BD; box-shadow:inset -3px -3px 0 #DDBF75, 0 0 0 3px #0D0F0E, 0 0 18px rgba(232,160,32,.55); }
+.cout-curseur:focus-visible{ outline:2px solid var(--os-or); outline-offset:4px; border-radius:8px; }
+.cout-bornes{ display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:var(--os-texte-4); }
+.cout-note{ margin-top:14px; padding-top:12px; border-top:1px solid var(--os-filet); font-size:13px; font-weight:500; line-height:1.5; color:var(--os-texte-3); }
+.cout-note b{ color:var(--os-texte-doux); font-weight:800; }
+@media (min-width:760px){
+  .cout{ display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:48px; padding:28px 32px 24px;
+    grid-template-areas:"sur grille" "chiffre grille" "detail grille" "curseur legende" "bornes ." "note note"; align-items:start; }
+  .cout-sur{ grid-area:sur; } .cout-chiffre{ grid-area:chiffre; } .cout-detail{ grid-area:detail; }
+  .cout-grille{ grid-area:grille; margin:0; grid-template-columns:repeat(12,16px); gap:4px; }
+  .cout-grille i.on{ box-shadow:inset 3px 3px 0 0 #FFE08A, inset -4px -4px 0 0 #84612F; } .cout-legende{ grid-area:legende; margin-top:10px; }
+  .cout-legende .l-tel{ display:none; } .cout-legende .l-ordi{ display:inline; }
+  .cout-curseur{ grid-area:curseur; } .cout-bornes{ grid-area:bornes; } .cout-note{ grid-area:note; }
+}
+@media (prefers-reduced-motion:reduce){ .cout-grille i{ transition:none; } .cout-grille i.pop{ transform:none; } }
+
+.cout-pli{ margin-top:14px; }
+.cout-pli > summary{ list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:48px; padding:0 16px; border-radius:16px; background:rgba(232,160,32,.08); border:1px solid rgba(232,160,32,.28); font-size:14px; font-weight:800; color:#FFE08A; }
+.cout-pli > summary::-webkit-details-marker{ display:none; }
+.cout-pli > summary .chev{ transition:transform .3s cubic-bezier(.3,1.5,.5,1); font-size:12px; }
+.cout-pli[open] > summary .chev{ transform:rotate(180deg); }
+.cout-pli .cout{ margin-top:10px; }
+.cout-pli .cout{ display:block; padding:20px 18px 18px; }
+.cout-pli .cout-grille{ margin:16px 0 6px; grid-template-columns:repeat(24,minmax(0,1fr)); gap:3px; }
+.cout-pli .cout-grille i.on{ box-shadow:inset 2px 2px 0 0 #FFE08A, inset -2px -2px 0 0 #84612F; }
+.cout-pli .cout-legende .l-tel{ display:inline; } .cout-pli .cout-legende .l-ordi{ display:none; }
 .prix-ligne{ margin-top:18px; padding-top:14px; border-top:1px solid var(--os-filet); }
 .prix-ligne .prix{ font-size:52px; }
 .prix-ligne .regle{ margin-top:6px; font-size:14px; font-weight:800; color:var(--os-texte-doux); line-height:1.4; }
@@ -438,6 +482,20 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
         <p class="regle" id="regle"></p>
         <p class="fois" id="fois"></p>
       </div>
+
+      <!-- brouillon Claude 07/12 : textes à valider par Damien -->
+      <details class="cout-pli" id="cout-pli">
+        <summary><span>Soit <span id="cout-resume">3,29&nbsp;€</span> par mois si tu t'en sers 2&nbsp;ans</span><span class="chev" aria-hidden="true">▼</span></summary>
+        <div class="verre cout" id="cout" role="group" aria-labelledby="cout-titre">
+          <p class="jeu cout-sur" id="cout-titre">Ce que ça te coûte vraiment</p>
+          <div class="cout-chiffre"><span class="cout-mois" id="cout-mois" aria-live="polite">3,29&nbsp;€</span><span class="cout-unite">par mois</span></div>
+          <p class="cout-detail">si tu t'en sers <b id="cout-ans">2&nbsp;ans</b>. <span id="cout-total">79&nbsp;€</span> une fois, divisé par <b id="cout-nb">24&nbsp;mois</b>.</p>
+          <div class="cout-grille" id="cout-grille" aria-hidden="true"></div>
+          <p class="cout-legende">1 carré = 1 mois de mobilité. 1 ligne = <span class="l-tel">2 ans</span><span class="l-ordi">1 an</span>.</p>
+          <input class="cout-curseur" id="cout-curseur" type="range" min="1" max="10" step="1" value="2" aria-label="Combien d'années tu t'en sers" aria-valuetext="2 ans">
+          <div class="cout-bornes"><span>1 an</span><span>10 ans</span></div>
+        </div>
+      </details>
 
       <label class="renonce"><input type="checkbox" id="renonce" />
         <span>Je veux mon accès tout de suite. Une fois l’app ouverte, l’achat est définitif.</span></label>
@@ -681,6 +739,45 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
     if(params.get('paypal')==='cancel') history.replaceState(null,'',location.pathname+'?t='+encodeURIComponent(t));
     charge();
   }
+})();
+</script>
+<script>
+/* Coût réel selon la durée (repliable) : prix de la clé ÷ mois d'usage. Le prix vient de la page (#prix), décidé par le serveur. */
+(function(){
+  var c=document.getElementById('cout-curseur'); if(!c) return;
+  var pli=document.getElementById('cout-pli'), g=document.getElementById('cout-grille'), mois=document.getElementById('cout-mois'),
+      ans=document.getElementById('cout-ans'), nb=document.getElementById('cout-nb'), total=document.getElementById('cout-total'), resume=document.getElementById('cout-resume');
+  var calme=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var eur=function(v){ return v.toFixed(2).replace('.',',')+'\u00a0€'; };
+  var prix=function(){ var n=parseFloat((document.getElementById('prix').textContent||'').replace(/[^0-9,]/g,'').replace(',','.')); return n>0?n:79; };
+  for(var k=0;k<120;k++){ g.appendChild(document.createElement('i')); }
+  var cases=g.children, affiche=null, anim=0, pleines=0;
+  function rouler(cible){
+    cancelAnimationFrame(anim);
+    if(calme||affiche===null){ affiche=cible; mois.textContent=eur(cible); return; }
+    var de=affiche, t0=performance.now();
+    (function pas(t){ var x=Math.min(1,(t-t0)/450), e=1-Math.pow(1-x,3); affiche=de+(cible-de)*e; mois.textContent=eur(affiche); if(x<1) anim=requestAnimationFrame(pas); })(t0);
+  }
+  function poser(n){
+    var m=n*12, p=prix();
+    ans.textContent=n+(n>1?'\u00a0ans':'\u00a0an'); nb.textContent=m+'\u00a0mois'; total.textContent=eur(p).replace(',00','');
+    c.setAttribute('aria-valuetext', ans.textContent); c.style.setProperty('--p', ((n-1)/9*100)+'%');
+    rouler(p/m);
+    for(var k=0;k<120;k++){ var on=k<m, el=cases[k];
+      if(on!==el.classList.contains('on')){ el.classList.toggle('on',on);
+        if(on&&!calme){ (function(el,d){ setTimeout(function(){ el.classList.add('pop'); setTimeout(function(){ el.classList.remove('pop'); },160); }, d); })(el,(k-pleines)*6); } } }
+    pleines=m;
+  }
+  c.addEventListener('input',function(){ poser(+c.value); });
+  new MutationObserver(function(){ resume.textContent=eur(prix()/24); poser(+c.value); }).observe(document.getElementById('prix'),{childList:true,characterData:true,subtree:true});
+  poser(2);
+  var vu=false;
+  pli.addEventListener('toggle',function(){
+    if(!pli.open||vu||calme) return; vu=true;
+    var suite=[1,2,3,4,5,6,7,8,9,10,10,10,6,3,2], i=0, touche=false;
+    c.addEventListener('pointerdown',function(){ touche=true; },{once:true});
+    (function suivant(){ if(touche||i>=suite.length) return; c.value=suite[i++]; poser(+c.value); setTimeout(suivant, i<11?170:260); })();
+  });
 })();
 </script>
 </body>
