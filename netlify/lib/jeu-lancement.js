@@ -65,10 +65,13 @@ export const cleDuJeton = async (S, jeton) => {
 
 // La première inscription pose l'horloge (écriture conditionnelle `onlyIfNew` : deux envois simultanés
 // ne posent jamais deux horloges). Une inscription suivante garde l'horloge et ajoute ses réponses.
-export const inscrire = async (S, { prenom, email, q1, q2 }, now = Date.now()) => {
+// source : d'où vient la personne (ex. « avent »), lettres/chiffres/tirets, 20 car. max, pour mesurer chaque porte d'entrée.
+export const nettoyerSource = (v) => (/^[a-z0-9-]{1,20}$/.test(String(v || '').toLowerCase()) ? String(v).toLowerCase() : null);
+
+export const inscrire = async (S, { prenom, email, q1, q2, source }, now = Date.now()) => {
   const e = normaliserEmail(email);
   const cleKey = `${PREFIX_CLE}${empreinte(e)}`;
-  const reponse = { q1: texte(q1, 2000), q2: texte(q2, 2000), at: new Date(now).toISOString() };
+  const reponse = { q1: texte(q1, 2000), q2: texte(q2, 2000), at: new Date(now).toISOString(), source: nettoyerSource(source) };
   const neuve = {
     email: e,
     prenom: texte(prenom, 60),
@@ -77,6 +80,7 @@ export const inscrire = async (S, { prenom, email, q1, q2 }, now = Date.now()) =
     fin: new Date(now + DUREE_CLE_MS).toISOString(),
     reponses: [reponse],
     envoye_at: null,
+    source: nettoyerSource(source),
   };
   const r = await S.set(cleKey, JSON.stringify(neuve), { onlyIfNew: true });
   if (r?.modified !== false) {

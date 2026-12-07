@@ -211,3 +211,12 @@ test('un seul Illimité par vente jeu ; montant inattendu à la capture → 409'
   assert.equal((await payerIllim(u)).status, 409);
   assert.equal((await poster({ action: 'illimite', u })).status, 409);
 });
+
+test('source : seule une étiquette propre est gardée', async () => {
+  const { nettoyerSource } = await import('../netlify/lib/jeu-lancement.js');
+  assert.equal(nettoyerSource('avent'), 'avent');
+  assert.equal(nettoyerSource('AVENT'), 'avent');
+  assert.equal(nettoyerSource('<script>'), null);
+  assert.equal(nettoyerSource(''), null);
+  assert.equal(nettoyerSource('a'.repeat(21)), null);
+});

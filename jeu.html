@@ -578,7 +578,7 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
   var dire=function(t){ err.textContent=t; err.hidden=!t; };
   f.addEventListener('submit',function(e){
     e.preventDefault(); dire('');
-    var d={ action:'inscrire', prenom:f.prenom.value.trim(), email:f.email.value.trim(), q1:f.q1.value.trim(), q2:f.q2.value.trim() };
+    var d={ action:'inscrire', prenom:f.prenom.value.trim(), email:f.email.value.trim(), q1:f.q1.value.trim(), q2:f.q2.value.trim(), source:(new URLSearchParams(location.search).get('src')||'') };
     if(!d.q1||!d.q2) return dire('Réponds aux 2 questions, 2 lignes suffisent.');
     if(!d.prenom) return dire('Ton prénom, pour que je sache à qui je parle.');
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return dire('Vérifie ton e-mail : ton lien part là-bas.');
