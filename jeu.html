@@ -292,10 +292,11 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
 .cout-unite{ font-size:15px; font-weight:800; color:var(--os-texte-2); }
 .cout-detail{ margin-top:8px; font-size:14px; font-weight:500; color:var(--os-texte-doux); }
 .cout-detail b{ color:var(--os-texte); font-weight:800; }
-.cout-grille{ margin:18px 0 6px; display:grid; grid-template-columns:repeat(12,16px); gap:4px; justify-content:start; }
-.cout-grille i{ width:16px; height:16px; background:#202324; box-shadow:inset 0 0 0 1px rgba(255,255,255,.05); transition:background .18s, transform .32s cubic-bezier(.3,1.5,.5,1); }
-.cout-grille i.on{ background:#E8A020; box-shadow:inset 3px 3px 0 0 #FFE08A, inset -4px -4px 0 0 #84612F; transform:scale(1); }
+.cout-grille{ margin:16px 0 6px; display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:3px; }
+.cout-grille i{ aspect-ratio:1; border-radius:1px; background:#202324; box-shadow:inset 0 0 0 1px rgba(255,255,255,.05); transition:background .18s, transform .32s cubic-bezier(.3,1.5,.5,1); }
+.cout-grille i.on{ background:#E8A020; box-shadow:inset 2px 2px 0 0 #FFE08A, inset -2px -2px 0 0 #84612F; transform:scale(1); }
 .cout-grille i.pop{ transform:scale(1.35); }
+.cout-legende .l-ordi{ display:none; }
 .cout-legende{ font-size:12px; font-weight:500; color:var(--os-texte-4); }
 .cout-curseur{ -webkit-appearance:none; appearance:none; width:100%; height:44px; margin-top:12px; background:transparent; cursor:pointer; touch-action:pan-y; }
 .cout-curseur::-webkit-slider-runnable-track{ height:6px; border-radius:3px; background:linear-gradient(90deg,#E8A020 var(--p,11%),#26292A var(--p,11%)); }
@@ -310,7 +311,9 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
   .cout{ display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:48px; padding:28px 32px 24px;
     grid-template-areas:"sur grille" "chiffre grille" "detail grille" "curseur legende" "bornes ." "note note"; align-items:start; }
   .cout-sur{ grid-area:sur; } .cout-chiffre{ grid-area:chiffre; } .cout-detail{ grid-area:detail; }
-  .cout-grille{ grid-area:grille; margin:0; } .cout-legende{ grid-area:legende; margin-top:10px; }
+  .cout-grille{ grid-area:grille; margin:0; grid-template-columns:repeat(12,16px); gap:4px; }
+  .cout-grille i.on{ box-shadow:inset 3px 3px 0 0 #FFE08A, inset -4px -4px 0 0 #84612F; } .cout-legende{ grid-area:legende; margin-top:10px; }
+  .cout-legende .l-tel{ display:none; } .cout-legende .l-ordi{ display:inline; }
   .cout-curseur{ grid-area:curseur; } .cout-bornes{ grid-area:bornes; } .cout-note{ grid-area:note; }
 }
 @media (prefers-reduced-motion:reduce){ .cout-grille i{ transition:none; } .cout-grille i.pop{ transform:none; } }
@@ -463,7 +466,7 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
       <div class="cout-chiffre"><span class="cout-mois" id="cout-mois" aria-live="polite">3,29&nbsp;€</span><span class="cout-unite">par mois</span></div>
       <p class="cout-detail">si tu t'en sers <b id="cout-ans">2&nbsp;ans</b>. 79&nbsp;€ une fois, divisé par <b id="cout-nb">24&nbsp;mois</b>.</p>
       <div class="cout-grille" id="cout-grille" aria-hidden="true"></div>
-      <p class="cout-legende">1 carré = 1 mois de mobilité, payé une seule fois.</p>
+      <p class="cout-legende">1 carré = 1 mois de mobilité. 1 ligne = <span class="l-tel">2 ans</span><span class="l-ordi">1 an</span>.</p>
       <input class="cout-curseur" id="cout-curseur" type="range" min="1" max="10" step="1" value="2" aria-label="Combien d'années tu t'en sers" aria-valuetext="2 ans">
       <div class="cout-bornes"><span>1 an</span><span>10 ans</span></div>
       <p class="cout-note">Avec ta clé à 79&nbsp;€. Au prix de 119&nbsp;€&nbsp;: <b id="cout-119">4,96&nbsp;€</b> par mois sur la même durée. Paiement unique, rien n'est prélevé ensuite.</p>
