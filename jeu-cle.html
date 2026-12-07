@@ -552,7 +552,7 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
     var ouvert=etat.prix===79;
     $('prix').textContent=eur(etat.prix);
     $('regle').innerHTML= ouvert
-      ? '<b>79 €</b> jusqu’au '+dateFr(etat.fin)+', ensuite 119 €.'
+      ? '<b>79 €</b> jusqu’au '+dateFr(etat.fin)+'. Passé cette date : 119 €, paiement unique.'
       : 'Ta clé à 79 € s’est fermée le '+dateFr(etat.fin)+'.';
     $('fois').textContent='ou 4 × '+eur(etat.prix/4)+' avec PayPal.';
     $('compteur').hidden=!ouvert;
