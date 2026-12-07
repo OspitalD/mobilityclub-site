@@ -112,7 +112,7 @@ export const mailLien = ({ cle, origine }) => {
   ${p(`Salut ${esc(cle.prenom || '')},`.replace(' ,', ','))}
   ${p('Merci pour tes réponses, je lis tout moi-même.')}
   ${ouverte
-    ? p(`Voici ton lien personnel : le jeu + Habitude, à vie, à <b>79 €</b> jusqu'au <b>${esc(parisFr(cle.fin))}</b>. Ensuite : 119 €.`)
+    ? p(`Voici ton lien personnel : le jeu + Habitude, à vie, à <b>79 €</b> jusqu'au <b>${esc(parisFr(cle.fin))}</b>. Passé cette date : 119 €, toujours en paiement unique.`)
     : p('Voici ton lien vers le jeu + Habitude, à vie.')}
   <p style="margin:22px 0"><a href="${lien}" style="display:inline-block;background:#3ECFA0;color:#0D0F0E;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:27px">Ouvrir mon lien</a></p>
   ${p('Une fois, ou en 4 fois avec PayPal. Pas d\'abonnement.')}
