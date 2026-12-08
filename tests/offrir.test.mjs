@@ -19,6 +19,7 @@ const tache = (await import('../netlify/functions/offrir-envoi.js')).default;
 const commandes = [];
 const mails = [];
 const provisions = [];
+const ventesCadeau = [];
 let captureMontant = '79.00';
 let captureCustom = null;
 let captureId = 'CAP-C1';
@@ -28,6 +29,7 @@ globalThis.fetch = async (url, opts = {}) => {
   if (u.endsWith('/v1/oauth2/token')) return new Response(JSON.stringify({ access_token: 't' }), { status: 200 });
   if (u.endsWith('/verify-webhook-signature')) return new Response(JSON.stringify({ verification_status: 'SUCCESS' }), { status: 200 });
   if (u.includes('/admin-provision-user')) { provisions.push(JSON.parse(opts.body)); return new Response('{"ok":true}'); }
+  if (u.includes('/admin-vente-cadeau')) { ventesCadeau.push(JSON.parse(opts.body)); return new Response('{"ok":true}'); }
   if (u.endsWith('/capture')) {
     return new Response(JSON.stringify({
       status: 'COMPLETED',
@@ -43,7 +45,7 @@ globalThis.fetch = async (url, opts = {}) => {
 const poster = (body) => handler({ httpMethod: 'POST', body: JSON.stringify(body) }).then((r) => ({ status: r.statusCode, d: JSON.parse(r.body) }));
 const lire = (q) => handler({ httpMethod: 'GET', queryStringParameters: q }).then((r) => ({ status: r.statusCode, d: JSON.parse(r.body) }));
 const a = (iso) => mock.timers.enable({ apis: ['Date'], now: Date.parse(iso) });
-const reset = () => { stores.clear(); commandes.length = 0; mails.length = 0; provisions.length = 0; captureId = 'CAP-C1'; captureMontant = '79.00'; mock.timers.reset(); };
+const reset = () => { stores.clear(); commandes.length = 0; mails.length = 0; provisions.length = 0; ventesCadeau.length = 0; captureId = 'CAP-C1'; captureMontant = '79.00'; mock.timers.reset(); };
 const S = () => magasin(lib.STORE);
 const val = (k) => { const e = S().get(k); return !e ? null : e.kind === 'json' ? e.v : JSON.parse(String(e.v)); };
 const cadeaux = () => [...S().keys()].filter((k) => k.startsWith(lib.PREFIX_CADEAU));
@@ -171,7 +173,14 @@ test('activation : une seule fois ; accès ouvert comme MC-JEU (provision + mail
   assert.equal((await poster({ action: 'activer', c: 'pas-un-code', email: 'lea@example.com' })).status, 404);
   const ok = await poster({ action: 'activer', c: code, email: 'Lea@Example.com' });
   assert.equal(ok.status, 200);
-  assert.deepEqual(provisions, [{ email: 'lea@example.com', tier: 'programme' }]);
+  assert.equal(provisions.length, 1);
+  assert.equal(provisions[0].email, 'lea@example.com');
+  assert.equal(provisions[0].tier, 'programme');
+  // Possessions (lot 2) : la vente rattachée est celle du PAIEMENT du cadeau (`cadeau:<capture>`), produit jeu.
+  assert.equal(provisions[0].vente.id, 'cadeau:CAP-C1');
+  assert.equal(provisions[0].vente.produit, 'jeu');
+  assert.equal(provisions[0].vente.source, 'cadeau');
+  assert.ok(!JSON.stringify(provisions[0].vente).includes('@'), 'jamais d\'e-mail dans la vente');
   assert.equal(mails.at(-1).subject, 'Bienvenue dans le jeu');
   assert.ok(magasin('acces_app').has(`cadeau-${code}`));
   const autre = await poster({ action: 'activer', c: code, email: 'voleur@example.com' });
@@ -209,6 +218,10 @@ test('webhook MC-CADEAU : enregistre le cadeau une seule fois, même code que la
   assert.equal(w1.d.cadeau, true);
   const w2 = await appelWebhook(evenement());
   assert.equal(w2.d.deja, true);
+  // Possessions (lot 2) : la vente du cadeau part au registre de l'app dès le paiement, sans membre ni e-mail.
+  assert.ok(ventesCadeau.length >= 1);
+  assert.deepEqual(ventesCadeau[0].vente, { id: 'cadeau:CAP-C1', produit: 'cadeau-jeu', montant: 79, devise: 'EUR', source: 'cadeau', canal_id: captureCustom, paye_at: ventesCadeau[0].vente.paye_at });
+  assert.equal(provisions.length, 0, 'aucun accès ouvert au paiement');
   assert.equal(cadeaux().length, 1);
   const code = val(`${lib.PREFIX_VENTE}CAP-C1`).code;
   assert.equal(mails.filter((m) => m.to[0] === 'hugo@example.com').length, 1);
@@ -224,4 +237,33 @@ test('webhook MC-CADEAU : enregistre le cadeau une seule fois, même code que la
   const faux = await appelWebhook(evenement('40.00', 'CAP-C2'));
   assert.equal(faux.d.ignore, 'cadeau_montant');
   assert.equal(S().has(`${lib.PREFIX_VENTE}CAP-C2`), false);
+});
+
+test('possessions : capture côté page = vente cadeau écrite à l\'app même sans webhook ; app en panne → paiement quand même OK', async () => {
+  reset(); a('2026-12-10T12:00:00Z');
+  await acheter();
+  assert.equal(ventesCadeau.length, 1, 'la capture côté page écrit la vente');
+  assert.equal(ventesCadeau[0].vente.id, 'cadeau:CAP-C1');
+  assert.equal(ventesCadeau[0].vente.produit, 'cadeau-jeu');
+  reset(); a('2026-12-10T12:00:00Z');
+  const fetchOk = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => (String(url).includes('/admin-vente-cadeau') ? new Response('ko', { status: 404 }) : fetchOk(url, opts));
+  const code = await acheter();
+  globalThis.fetch = fetchOk;
+  assert.ok(code, 'le code cadeau est rendu malgré l\'app absente');
+});
+
+test('possessions : webhook cadeau avec app absente (404) → le mail de l\'acheteur part quand même, puis 500 pour rejouer', async () => {
+  reset(); a('2026-12-10T12:00:00Z');
+  await poster(FORM);
+  captureCustom = commandes.at(-1).custom_id;
+  const fetchOk = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => (String(url).includes('/admin-vente-cadeau') ? new Response('ko', { status: 404 }) : fetchOk(url, opts));
+  const w = await appelWebhook(evenement());
+  globalThis.fetch = fetchOk;
+  assert.equal(w.status, 500);
+  assert.equal(mails.filter((m) => m.to[0] === 'hugo@example.com').length, 1);
+  const w2 = await appelWebhook(evenement());
+  assert.equal(w2.status, 200);
+  assert.equal(mails.filter((m) => m.to[0] === 'hugo@example.com').length, 1, 'pas de second mail au rejeu');
 });

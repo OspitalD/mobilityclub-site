@@ -113,6 +113,10 @@ const brancherFetch = ({ signature = 'SUCCESS', email = 'membre@example.com', sk
   };
 };
 
+// Possessions (lot 2) : le corps envoyé à l'app porte la vente ; ces aides séparent l'accès (inchangé) de la vente.
+const sansVente = ({ vente, ...reste }) => reste;
+const venteSansDate = ({ vente }) => { const { paye_at, ...v } = vente; assert.ok(!Number.isNaN(Date.parse(paye_at)), 'paye_at ISO'); return v; };
+
 const appeler = (evenement, headers = HEADERS) =>
   handler({ httpMethod: 'POST', headers, body: JSON.stringify(evenement) });
 
@@ -507,7 +511,8 @@ test('saison 97 € (MC-SAISON-E1) → compte app + mail de bienvenue, vente tra
   assert.equal(ikeaBlobs.size, 0);
   assert.equal(appelsProvision.length, 1);
   assert.equal(appelsProvision[0].auth, 'Bearer tok-dashboard');
-  assert.deepEqual(appelsProvision[0].body, { email: 'acheteur@example.com', tier: 'programme' });
+  assert.deepEqual(sansVente(appelsProvision[0].body), { email: 'acheteur@example.com', tier: 'programme' });
+  assert.deepEqual(venteSansDate(appelsProvision[0].body), { id: 'paypal:CAP-S1', produit: 'saison-edition-1', montant: 97, devise: 'EUR', source: 'paypal', canal_id: 'MC-SAISON-E1-P1-abc' });
   assert.equal(emailsResend.length, 1);
   assert.match(emailsResend[0].subject, /Édition 1/);
   const vente = blobs.get('ventes/CAP-S1');
@@ -544,7 +549,31 @@ test('accès à vie 350 € → compte app + mail « à vie », pas Skool', asyn
   assert.equal(appelsSkool.length, 0);
   assert.equal(appelsProvision.length, 1);
   assert.match(emailsResend[0].subject, /à vie/);
+  assert.equal(appelsProvision[0].body.vente.produit, 'vie');
+  assert.equal(appelsProvision[0].body.vente.id, 'paypal:CAP-V1');
   delete process.env.PAYPAL_MONTANTS_ACCEPTES;
+});
+
+test('possessions : la date de la vente est celle de la capture PayPal ; jamais d\'e-mail dans la vente', async () => {
+  vider();
+  brancherFetch({ email: 'Date@Example.com' });
+  const ev = capture('79.00', 'EUR', 'CAP-D1', 'MC-JEU-79-date');
+  ev.resource.create_time = '2026-12-08T09:15:00Z';
+  await appeler(ev);
+  const v = appelsProvision[0].body.vente;
+  assert.equal(v.paye_at, '2026-12-08T09:15:00Z');
+  assert.ok(!JSON.stringify(v).includes('@'));
+});
+
+test('possessions : l\'app refuse la vente (4xx) → 500, PayPal rejoue, aucun accès marqué ouvert', async () => {
+  vider();
+  brancherFetch();
+  const fetchOk = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => (String(url).includes('/admin-provision-user') ? new Response('{"error":"produit_inconnu"}', { status: 400 }) : fetchOk(url, opts));
+  const rep = await appeler(capture('79.00', 'EUR', 'CAP-R1', 'MC-JEU-79-refus'));
+  globalThis.fetch = fetchOk;
+  assert.equal(rep.statusCode, 500);
+  assert.equal(emailsResend.length, 0);
 });
 
 test('clé dashboard absente → 500 (PayPal réessaie), aucun accès marqué ouvert', async () => {
@@ -826,7 +855,8 @@ test('jeu 79 € (MC-JEU-79) → compte app + mail « Bienvenue dans le jeu », 
   assert.equal(appelsSkool.length, 0);
   assert.equal(ikeaBlobs.size, 0);
   assert.equal(kitBlobs.size, 0);
-  assert.deepEqual(appelsProvision.map((x) => x.body), [{ email: 'joueur@example.com', tier: 'programme' }]);
+  assert.deepEqual(appelsProvision.map((x) => sansVente(x.body)), [{ email: 'joueur@example.com', tier: 'programme' }]);
+  assert.deepEqual(venteSansDate(appelsProvision[0].body), { id: 'paypal:CAP-J1', produit: 'jeu', montant: 79, devise: 'EUR', source: 'paypal', canal_id: 'MC-JEU-79-abc' });
   assert.equal(emailsResend.length, 1);
   assert.equal(emailsResend[0].subject, 'Bienvenue dans le jeu');
   const vente = blobs.get('ventes/CAP-J1');
@@ -861,7 +891,10 @@ test('Illimité MC-JEU-ILLIM-271 → accès à vie (formule vie, comme les achet
   brancherFetch({ email: 'Illim@Example.com' });
   const rep = await appeler(capture('271.00', 'EUR', 'CAP-I1', 'MC-JEU-ILLIM-271-abc'));
   assert.equal(JSON.parse(rep.body).acces, 'vie');
-  assert.deepEqual(appelsProvision.map((x) => x.body), [{ email: 'illim@example.com', tier: 'programme' }]);
+  assert.deepEqual(appelsProvision.map((x) => sansVente(x.body)), [{ email: 'illim@example.com', tier: 'programme' }]);
+  // Possessions (lot 2) : même mail que l'accès à vie, mais produit `illimite` — la vérité de ce qui a été payé (A2).
+  assert.equal(appelsProvision[0].body.vente.produit, 'illimite');
+  assert.equal(appelsProvision[0].body.vente.montant, 271);
   assert.equal(emailsResend.length, 1);
   assert.equal(emailsResend[0].subject, 'Bienvenue au club, à vie');
   await appeler(capture('271.00', 'EUR', 'CAP-I1', 'MC-JEU-ILLIM-271-abc'));

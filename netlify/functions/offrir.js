@@ -9,7 +9,7 @@
 // L'accès ne s'ouvre JAMAIS à l'achat : seulement à l'activation par le destinataire.
 import { randomUUID } from 'node:crypto';
 import { connectLambda } from '@netlify/blobs';
-import { accesConfigure, ouvrirAccesApp } from '../lib/acces-app.js';
+import { accesConfigure, ouvrirAccesApp, enregistrerVenteCadeauApp } from '../lib/acces-app.js';
 import {
   CODE_RE,
   CUSTOM_PREFIX,
@@ -171,6 +171,12 @@ const capturer = async (body, S) => {
   // Le paiement est fait : un mail en panne ne doit pas faire croire à un échec. Le webhook le retentera.
   await envoyerMailAcheteur(S, r.cadeau, siteOrigin()).catch((err) => console.error('[offrir] mail acheteur:', err?.message));
   await envoyerSiDu(S, r.code, siteOrigin()).catch((err) => console.error('[offrir] envoi destinataire:', err?.message));
+  // Registre des ventes de l'app (possessions, lot 2) : écrit AUSSI ici, au cas où le webhook n'arriverait jamais.
+  // Sans effet bloquant (le paiement est fait) ; le webhook le retentera, l'app est idempotente par l'id `cadeau:<capture>`.
+  if (accesConfigure()) {
+    await enregistrerVenteCadeauApp({ captureId: capture.id, montant: capture.amount.value, canalId: customId || null, payeAt: capture.create_time })
+      .catch((err) => console.error('[offrir] vente cadeau app:', err?.message));
+  }
   return json(200, { ok: true, code: r.code, destinataire: r.cadeau.destinataire.prenom, mot: Boolean(r.cadeau.mot), envoi: r.cadeau.envoi, envoi_at: r.cadeau.envoi_at });
 };
 

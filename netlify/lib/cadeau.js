@@ -278,7 +278,11 @@ export const activerCadeau = async (S, { code, email }, ouvrir, now = Date.now()
     const pris = await S.get(verrou, { type: 'json' }).catch(() => null);
     if (pris?.email !== e) return { erreur: 'deja_utilise', meme_email: false };
   }
-  await ouvrir({ captureId: `cadeau-${c}`, email: e, formule: 'jeu', montant: cadeau.montant });
+  // Vente `cadeau:<capture du paiement>` (possessions, lot 2) : l'app rattache au destinataire la ligne écrite au paiement.
+  await ouvrir({
+    captureId: `cadeau-${c}`, email: e, formule: 'jeu', montant: cadeau.montant,
+    produit: 'jeu', venteId: `cadeau:${cadeau.capture_id}`, source: 'cadeau', canalId: null,
+  });
   await S.setJSON(`${PREFIX_CADEAU}${c}`, { ...cadeau, active_at: new Date(now).toISOString(), active_email: e });
   return { ok: true };
 };

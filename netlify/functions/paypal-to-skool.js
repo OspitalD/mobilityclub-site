@@ -38,7 +38,7 @@ import { TIER_PRICES } from '../lib/lifetime-ticketing.js';
 import { VIE_APRES_HAUSSE } from '../lib/offre-v2.js';
 import { traiterVenteKit } from '../lib/kit-app-sexy.js';
 import { classerVente, traiterVenteKitFonctionnalites } from '../lib/kit-fonctionnalites.js';
-import { accesConfigure, ouvrirAccesApp } from '../lib/acces-app.js';
+import { accesConfigure, ouvrirAccesApp, enregistrerVenteCadeauApp } from '../lib/acces-app.js';
 import {
   enregistrerCadeau,
   envoyerMailAcheteur,
@@ -345,6 +345,12 @@ export const handler = async (req) => {
       }
       const origine = String(process.env.JEU_ORIGIN || process.env.URL || 'https://www.mobilityclub.co').replace(/\/$/, '');
       await envoyerMailAcheteur(S, c.cadeau, origine);
+      // Registre des ventes de l'app (possessions, lot 2) : le cadeau est une vente dès son paiement, sans membre.
+      // APRÈS le mail de l'acheteur : une app en panne (ou pas encore à jour) ne doit jamais le retenir. Une erreur
+      // rend 500, PayPal rejoue, le mail ne repart pas (verrou) et l'app reçoit la même ligne (idempotente).
+      if (accesConfigure()) {
+        await enregistrerVenteCadeauApp({ captureId: r.id, montant: r.amount.value, canalId: r.custom_id || null, payeAt: r.create_time });
+      }
       console.log('[paypal-to-skool] cadeau', c.deja ? 'déjà enregistré' : 'enregistré', r.id);
       return json(200, { ok: true, cadeau: true, deja: Boolean(c.deja) });
     } catch (err) {
@@ -529,7 +535,12 @@ export const handler = async (req) => {
       return json(500, { error: 'email_introuvable' });
     }
     try {
-      const r = await ouvrirAccesApp({ captureId: verdict.captureId, email, formule, montant: evenement.resource?.amount?.value });
+      // Le produit vendu (possessions, lot 2) : Illimité a son propre produit, même s'il partage le mail de l'accès à vie.
+      const produit = illim ? 'illimite' : undefined;
+      const r = await ouvrirAccesApp({
+        captureId: verdict.captureId, email, formule, montant: evenement.resource?.amount?.value,
+        produit, canalId: customId || null, payeAt: evenement.resource?.create_time,
+      });
       if (saison) {
         await enregistrerVenteSaison({ captureId: verdict.captureId, orderId: verdict.orderId, palier: palierDuCustomId(customId), montant: evenement.resource?.amount?.value, source: 'webhook' }).catch(() => {});
         await completerEmailVente(verdict.captureId, email).catch(() => {});
