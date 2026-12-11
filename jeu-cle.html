@@ -602,7 +602,8 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
   var params=new URLSearchParams(location.search), t=params.get('t')||'';
   var etat=null, ecart=0, minuterie=null;
   var eur=function(n){ return (Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+' €'; };
-  var dateFr=function(iso){ return new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(iso)).replace(':',' h '); };
+  // Minuit pile s'écrit « 23 h 59 » la veille (fin de l'ouverture : « lundi 21 décembre à 23 h 59 »).
+  var dateFr=function(iso){ var t=Date.parse(iso), hm=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(t)); if(hm==='00:00:00') t-=60000; return new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(t)).replace(':',' h '); };
   var montre=function(id){ ['chargement','etat-connexion','etat-offre','confirmation'].forEach(function(x){ $(x).hidden=(x!==id); }); };
   var deux=function(n){ return (n<10?'0':'')+n; };
 
@@ -723,7 +724,7 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
       })
       .catch(function(){
         $('conf-titre').textContent='Le paiement n’a pas pu être confirmé.';
-        $('conf-corps').textContent='Réessaie dans une minute. Si ça continue, réponds au mail de ta clé.';
+        $('conf-corps').textContent='Réessaie dans une minute. Si ça continue, écris à damien@mobilityclub.co.';
         $('conf-action').hidden=false;
       });
   }

@@ -32,11 +32,42 @@ export const emailPlausible = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normal
 export const JETON_RE = /^[A-Za-z0-9_-]{32}$/;
 export const nouveauJeton = () => randomBytes(24).toString('base64url');
 
+// ── Ouverture du lancement (décision Damien 11/12/2026) ──────────────────────────────────────────
+// Heure de Paris (CET, UTC+1 en décembre) :
+//   avant le ven. 18/12 00 h 00     → « cle »    : 79 € seulement avec une clé de 72 h (questionnaire)
+//   du 18/12 00 h 00 au 21/12 23 h 59 → « ouvert » : 79 € pour tout le monde, sans clé ni questionnaire
+//   à partir du mar. 22/12 00 h 00  → « ferme »  : 119 €, paiement unique
+// Le serveur décide seul du prix avec ces dates ; la page /jeu ne fait que les afficher.
+export const OUVERTURE = '2026-12-18T00:00:00+01:00';
+export const FERMETURE = '2026-12-22T00:00:00+01:00';
+const T_OUVERTURE = Date.parse(OUVERTURE);
+const T_FERMETURE = Date.parse(FERMETURE);
+
+// Pur. `grace` prolonge l'ouverture (le temps de passer chez PayPal après un clic à 23 h 59).
+export const periode = (now = Date.now(), grace = 0) => {
+  const n = Number(now);
+  if (n < T_OUVERTURE) return 'cle';
+  if (n < T_FERMETURE + grace) return 'ouvert';
+  return 'ferme';
+};
+export const prixPublic = (now = Date.now(), grace = 0) => (periode(now, grace) === 'ouvert' ? PRIX_CLE : PRIX_PLEIN);
+
 const texte = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-// Pur : le prix au moment `now` pour une clé.
+// Pur : le prix au moment `now` pour une clé. Pendant l'ouverture, 79 € pour tous, clé expirée ou non.
+// Après la fermeture, une clé encore dans ses 72 h garde 79 € jusqu'à sa propre fin (comportement d'avant,
+// inchangé : le sort de ces clés est une décision de Damien, voir la PR).
+const cleVivante = (cle, now, grace) => Boolean(cle) && Number.isFinite(Date.parse(cle.fin)) && Number(now) < Date.parse(cle.fin) + grace;
 export const prixCle = (cle, now = Date.now(), grace = 0) =>
-  cle && Number.isFinite(Date.parse(cle.fin)) && Number(now) < Date.parse(cle.fin) + grace ? PRIX_CLE : PRIX_PLEIN;
+  periode(now, grace) === 'ouvert' || cleVivante(cle, now, grace) ? PRIX_CLE : PRIX_PLEIN;
+
+// Pur : jusqu'à quand cette personne paie 79 € (pour le décompte et le mail). null si c'est déjà 119 €.
+export const finPrixCle = (cle, now = Date.now()) => {
+  if (prixCle(cle, now) !== PRIX_CLE) return null;
+  const finCle = cleVivante(cle, now, 0) ? Date.parse(cle.fin) : 0;
+  const finOuverture = periode(now) === 'ouvert' ? T_FERMETURE : 0;
+  return new Date(Math.max(finCle, finOuverture)).toISOString();
+};
 
 // MC-JEU-79-<uuid>
 export const prixDuCustomId = (customId) => {
@@ -94,9 +125,15 @@ export const inscrire = async (S, { prenom, email, q1, q2, source }, now = Date.
   return { cle, nouvelle: false };
 };
 
+// Minuit pile s'écrit « 23 h 59 » la veille (« jusqu'au lundi 21 décembre à 23 h 59 », jamais « mardi à 00 h 00 »).
+const minuitVeille = (iso) => {
+  const t = Date.parse(iso);
+  const hm = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(t));
+  return hm === '00:00:00' ? t - 60 * 1000 : t;
+};
 const parisFr = (iso) =>
   new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
-    .format(new Date(iso))
+    .format(new Date(minuitVeille(iso)))
     .replace(':', ' h ');
 export const finLisible = parisFr;
 
@@ -106,7 +143,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 // Texte provisoire, à relire par Damien avant l'envoi réel.
 export const mailLien = ({ cle, origine }) => {
   const lien = `${origine}/jeu-cle?t=${cle.jeton}`;
-  const ouverte = prixCle(cle) === PRIX_CLE;
+  const fin = finPrixCle(cle);
+  const ouverte = fin !== null;
   return envoyerEmail({
     to: cle.email,
     replyTo: 'damien@mobilityclub.co',
@@ -116,7 +154,7 @@ export const mailLien = ({ cle, origine }) => {
   ${p(`Salut ${esc(cle.prenom || '')},`.replace(' ,', ','))}
   ${p('Merci pour tes réponses, je lis tout moi-même.')}
   ${ouverte
-    ? p(`Voici ton lien personnel : le jeu + Habitude, à vie, à <b>79 €</b> jusqu'au <b>${esc(parisFr(cle.fin))}</b>. Passé cette date : 119 €, toujours en paiement unique.`)
+    ? p(`Voici ton lien personnel : le jeu + Habitude, à vie, à <b>79 €</b> jusqu'au <b>${esc(parisFr(fin))}</b>. Passé cette date : 119 €, toujours en paiement unique.`)
     : p('Voici ton lien vers le jeu + Habitude, à vie.')}
   <p style="margin:22px 0"><a href="${lien}" style="display:inline-block;background:#3ECFA0;color:#0D0F0E;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:27px">Ouvrir mon lien</a></p>
   ${p('Une fois, ou en 4 fois avec PayPal. Pas d\'abonnement.')}
