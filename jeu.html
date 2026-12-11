@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Le jeu — ta mobilité à vie — Mobility Club</title>
-<meta name="description" content="Ta mobilité à vie, puis ton app à ta façon avec des cartouches. La première : Habitude. Réponds à 2 questions et reçois ton lien à 79 € pendant 72 h." />
+<meta name="description" content="Ta mobilité à vie, puis ton app à ta façon avec des cartouches. La première : Habitude. Paiement unique, pas d'abonnement." />
 <meta name="robots" content="noindex" />
 <meta name="theme-color" content="#0D0F0E" />
 <link rel="canonical" href="https://www.mobilityclub.co/jeu" />
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://www.mobilityclub.co/jeu" />
 <meta property="og:title" content="Ta mobilité à vie. Ton app à ta façon. — Mobility Club" />
-<meta property="og:description" content="Le jeu + la cartouche Habitude. 2 questions, 79 € pendant 72 h." />
+<meta property="og:description" content="Le jeu + la cartouche Habitude, à vie. Paiement unique." />
 <meta property="og:image" content="https://www.mobilityclub.co/sites/mc2/fondateur-damien.webp" />
 <meta property="og:locale" content="fr_FR" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -360,7 +360,28 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
 .merci .titre-jeu{ font-size:15px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
 .merci h3{ margin-top:8px; font-size:20px; font-weight:800; font-style:italic; letter-spacing:-.6px; line-height:1.2; }
 .merci p:last-child{ margin-top:8px; font-size:14px; font-weight:500; color:var(--os-texte-doux); line-height:1.5; }
+/* ── Bascule du lancement (décision Damien 11/12/2026), heure de Paris ────────────
+   cle    : jusqu'au jeu. 17/12 23 h 59, la clé de 72 h à 79 € (questionnaire)
+   ouvert : du ven. 18/12 00 h 00 au lun. 21/12 23 h 59, 79 € pour tous, achat direct
+   ferme  : à partir du mar. 22/12 00 h 00, 119 €, paiement unique
+   data-p liste les périodes où un bloc se voit. Sans JS : période « cle ». Le prix payé est décidé par le serveur. */
+html[data-periode="cle"] [data-p]:not([data-p~="cle"]),
+html[data-periode="ouvert"] [data-p]:not([data-p~="ouvert"]),
+html[data-periode="ferme"] [data-p]:not([data-p~="ferme"]),
+html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important; }
+.achat .renonce{ margin-top:2px; display:grid; grid-template-columns:22px 1fr; gap:10px; align-items:start; font-size:13px; font-weight:500; color:var(--os-texte-doux); line-height:1.45; cursor:pointer; text-align:left; }
+.garantie{ margin:10px 0 0; font-size:13px; font-weight:600; line-height:1.45; color:var(--os-texte-doux); }
+.achat .renonce input{ width:20px; height:20px; margin-top:1px; accent-color:#3ECFA0; }
+.achat .os-bouton{ margin-top:14px; }
+.achat .erreur-form{ margin-top:10px; text-align:center; font-size:14px; font-weight:800; color:#FFB0A6; }
 </style>
+<script>
+/* Période d'abord lue sur l'horloge de l'appareil (pas d'éclair au chargement), puis corrigée par le serveur. */
+(function(){
+  var n=Date.now(), o=Date.parse('2026-12-18T00:00:00+01:00'), f=Date.parse('2026-12-22T00:00:00+01:00');
+  document.documentElement.setAttribute('data-periode', n<o?'cle':(n<f?'ouvert':'ferme'));
+})();
+</script>
 </head>
 <body>
 <div class="col">
@@ -386,7 +407,22 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
       </div>
     </div>
 
-    <div class="h-prix">
+    <div class="h-prix" data-p="ouvert">
+      <div>
+        <p class="palier-nom">Le jeu + Habitude, à vie</p>
+        <p class="prix">79&nbsp;€</p>
+        <p class="semaine">une fois, ou 4&nbsp;×&nbsp;19,75&nbsp;€. Pas d'abonnement.</p>
+        <p class="prix-ensuite"><b>79&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59</b>, puis 119&nbsp;€, paiement unique.</p>
+      </div>
+    </div>
+    <div class="h-prix" data-p="ferme">
+      <div>
+        <p class="palier-nom">Le jeu + Habitude, à vie</p>
+        <p class="prix">119&nbsp;€</p>
+        <p class="semaine">une fois, ou 4&nbsp;×&nbsp;29,75&nbsp;€. Paiement unique, pas d'abonnement.</p>
+      </div>
+    </div>
+    <div class="h-prix" data-p="cle">
       <div>
         <p class="palier-nom">Le jeu + Habitude, à vie</p>
         <p class="prix">119&nbsp;€</p>
@@ -398,7 +434,15 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
       </div>
     </div>
 
-    <div class="h-cta">
+    <div class="h-cta achat" data-p="ouvert ferme">
+      <label class="renonce"><input type="checkbox" id="renonce-achat" />
+        <span>Je veux mon accès tout de suite et je renonce au délai légal de rétractation. La garantie de 14&nbsp;jours reste valable.</span></label>
+      <button class="os-bouton" id="acheter" type="button" disabled>Payer avec PayPal</button>
+      <p class="erreur-form" id="erreur-acheter" role="alert" hidden></p>
+      <p class="garantie">Satisfait ou remboursé 14&nbsp;jours&nbsp;: si le jeu ne te convient pas, écris-moi dans les 14&nbsp;jours après l’achat, je te rembourse intégralement. <a href="/cgv-jeu">Voir les CGV</a>.</p>
+      <p class="note">Une fois, ou en 4 fois avec PayPal. Ton accès s’ouvre dès le paiement, sur l’e-mail de ton compte PayPal.</p>
+    </div>
+    <div class="h-cta" data-p="cle">
       <a class="os-bouton" href="#questions">Répondre aux 2 questions</a>
       <p class="note">Ton lien à 79&nbsp;€ arrive par mail, valable 72&nbsp;h. Passé ce délai&nbsp;: 119&nbsp;€, toujours en paiement unique.</p>
     </div>
@@ -470,7 +514,7 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
   </section>
 
   <!-- 6. Le questionnaire = la clé -->
-  <section class="verre quete" id="questions" aria-labelledby="t-questions">
+  <section class="verre quete" id="questions" aria-labelledby="t-questions" data-p="cle">
     <p class="num jeu">La clé</p>
     <h2 id="t-questions">2 questions. 1 minute.</h2>
     <form id="form-cle" class="form-cle" novalidate>
@@ -503,8 +547,11 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
   <section class="bloc" aria-labelledby="t-comment">
     <h2 id="t-comment">Comment ça se passe</h2>
     <ol class="etapes">
-      <li><span class="n jeu">01</span><span class="quand">Tu réponds aux 2 questions</span><span class="quoi">1&nbsp;minute, depuis ton téléphone.</span></li>
-      <li><span class="n jeu">02</span><span class="quand">Ton lien arrive par mail</span><span class="quoi">79&nbsp;€ pendant 72&nbsp;h. Passé ce délai&nbsp;: 119&nbsp;€, paiement unique.</span></li>
+      <li data-p="cle"><span class="n jeu">01</span><span class="quand">Tu réponds aux 2 questions</span><span class="quoi">1&nbsp;minute, depuis ton téléphone.</span></li>
+      <li data-p="cle"><span class="n jeu">02</span><span class="quand">Ton lien arrive par mail</span><span class="quoi">79&nbsp;€ pendant 72&nbsp;h. Passé ce délai&nbsp;: 119&nbsp;€, paiement unique.</span></li>
+      <li data-p="ouvert"><span class="n jeu">01</span><span class="quand">Tu paies une fois</span><span class="quoi">79&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59, puis 119&nbsp;€, paiement unique.</span></li>
+      <li data-p="ferme"><span class="n jeu">01</span><span class="quand">Tu paies une fois</span><span class="quoi">119&nbsp;€, paiement unique. Pas d'abonnement.</span></li>
+      <li data-p="ouvert ferme"><span class="n jeu">02</span><span class="quand">Ton accès arrive par mail</span><span class="quoi">Sur l’e-mail de ton compte PayPal, dans les minutes qui suivent.</span></li>
       <li><span class="n jeu">03</span><span class="quand">Tu joues</span><span class="quoi">Ton accès au jeu s'ouvre dès le paiement. Habitude arrive en janvier.</span></li>
     </ol>
   </section>
@@ -526,7 +573,7 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
 
   <footer>
     <span>© 2026 Mobility Club</span>
-    <span><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a></span>
+    <span><a href="/cgv-jeu">CGV</a> · <a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a></span>
   </footer>
 </div>
 <script>
@@ -587,6 +634,47 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
       .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
       .then(function(){ f.hidden=true; var m=document.getElementById('merci-cle'); m.hidden=false; m.focus(); })
       .catch(function(){ btn.disabled=false; btn.textContent='Répondre et recevoir mon lien'; dire('Ça n’est pas parti. Réessaie dans une minute.'); });
+  });
+})();
+</script>
+<script>
+/* Bascule du lancement : la période vient du SERVEUR (GET ?etat=1). L'achat direct (dès le 18/12) crée la
+   commande au prix décidé par le serveur ; le retour de PayPal passe par /jeu-cle (capture + bienvenue). */
+(function(){
+  var API='/.netlify/functions/jeu-cle', html=document.documentElement;
+  var $=function(id){ return document.getElementById(id); };
+  var eur=function(n){ return String(n).replace('.',',')+'\u00a0€'; };
+  var prix=null, minuterie=null;
+  function poser(d){
+    if(!d||['cle','ouvert','ferme'].indexOf(d.periode)<0) return;
+    html.setAttribute('data-periode', d.periode); prix=d.prix;
+    $('acheter').textContent='Payer '+eur(prix)+' avec PayPal';
+    // Page restée ouverte au passage de minuit (18/12 ou 22/12) : on relit l'état à l'heure du serveur.
+    clearTimeout(minuterie);
+    var ecart=Date.parse(d.maintenant)-Date.now(); if(isNaN(ecart)) ecart=0;
+    var prochain=[Date.parse(d.ouverture),Date.parse(d.fermeture)].filter(function(t){ return t>Date.now()+ecart; })[0];
+    if(prochain&&prochain-(Date.now()+ecart)<2147483647) minuterie=setTimeout(lire, prochain-(Date.now()+ecart)+1000);
+  }
+  function lire(){
+    return fetch(API+'?etat=1',{ headers:{Accept:'application/json'}, cache:'no-store' })
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(poser).catch(function(){});
+  }
+  var p=html.getAttribute('data-periode'); prix=(p==='ouvert')?79:119; $('acheter').textContent='Payer '+eur(prix)+' avec PayPal';
+  lire();
+  if(new URLSearchParams(location.search).get('paypal')==='cancel') history.replaceState(null,'',location.pathname);
+  $('renonce-achat').addEventListener('change',function(){ $('acheter').disabled=!this.checked; });
+  var occupe=false;
+  $('acheter').addEventListener('click',function(){
+    if(occupe||!$('renonce-achat').checked) return;
+    occupe=true; var b=this, err=$('erreur-acheter'); b.disabled=true; b.textContent='Redirection vers PayPal…'; err.hidden=true;
+    fetch(API,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'acheter', renonciation:true }) })
+      .then(function(r){ return r.json().catch(function(){return{};}).then(function(d){ return {s:r.status,d:d}; }); })
+      .then(function(res){
+        if(res.s===201&&res.d.approve_url){ location.href=res.d.approve_url; return; }
+        if(res.s===409){ lire(); }
+        throw new Error('echec');
+      })
+      .catch(function(){ occupe=false; b.disabled=false; b.textContent='Payer '+eur(prix)+' avec PayPal'; err.textContent='PayPal ne répond pas. Réessaie dans une minute.'; err.hidden=false; });
   });
 })();
 </script>

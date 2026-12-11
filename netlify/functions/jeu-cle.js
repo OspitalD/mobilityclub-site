@@ -2,7 +2,9 @@
 //   POST {action:'inscrire', prenom, email, q1, q2}  → horloge de 72 h posée à la 1re réponse, lien par mail
 //   POST {action:'connexion', email}                  → renvoie le lien si l'e-mail est inscrit (réponse identique sinon)
 //   GET  ?t=<jeton>                                   → { prenom, fin, maintenant, prix } (heure du serveur)
+//   GET  ?etat=1                                      → { periode, prix, ouverture, fermeture, maintenant } (page /jeu)
 //   POST {action:'create', t, renonciation:true}      → commande PayPal au prix décidé ici (79 avant la fin, 119 après)
+//   POST {action:'acheter', renonciation:true}        → achat direct sans clé, dès le 18/12 : 79 € jusqu'au 21/12 23 h 59, puis 119 €
 //   POST {action:'capture', order_id}                 → capture au retour de PayPal + vente enregistrée (+ jeton d'offre Illimité)
 //   POST {action:'illimite', u}                       → ouvre l'offre Illimité (horloge de 10 min posée une seule fois)
 //   POST {action:'create_illimite', u, renonciation}  → commande à 350 € moins le prix payé, lu dans la vente
@@ -26,8 +28,13 @@ import {
   resteIllimite,
   LIBELLE,
   PREFIX_COMMANDE,
+  FERMETURE,
+  OUVERTURE,
   cleDuJeton,
   emailPlausible,
+  finPrixCle,
+  periode,
+  prixPublic,
   enregistrerVenteJeu,
   envoyerLien,
   inscrire,
@@ -90,7 +97,8 @@ const parseBody = (req) => {
 
 const etatPublic = (cle, now = Date.now()) => ({
   prenom: cle.prenom || '',
-  fin: cle.fin,
+  // Clé fermée : jamais une date après la fermeture (« s'est fermée le lundi 21/12 à 23 h 59 », pas le 23/12).
+  fin: finPrixCle(cle, now) || new Date(Math.min(Date.parse(cle.fin), Date.parse(FERMETURE))).toISOString(),
   maintenant: new Date(now).toISOString(),
   prix: prixCle(cle, now),
 });
@@ -114,12 +122,41 @@ const connexion = async (body, S) => {
   return json(200, { ok: true, sent: true });
 };
 
+// État de l'offre pour la page /jeu (heure du serveur).
+const etatOffre = (now = Date.now()) => ({
+  periode: periode(now),
+  prix: prixPublic(now),
+  ouverture: OUVERTURE,
+  fermeture: FERMETURE,
+  maintenant: new Date(now).toISOString(),
+});
+
 const creer = async (body, S) => {
   if (body.renonciation !== true) return json(400, { error: 'renonciation_requise' });
   const cle = await cleDuJeton(S, body.t);
   if (!cle) return json(404, { error: 'cle_inconnue' });
   const prix = prixCle(cle, Date.now(), GRACE_MS);
+  const retour = `${siteOrigin()}/jeu-cle?t=${body.t}`;
+  return commander(S, { prix, email: cle.email, returnUrl: `${retour}&paypal=return`, cancelUrl: `${retour}&paypal=cancel` });
+};
 
+// Achat direct sans clé (à partir du 18/12) : prix décidé ici par la date, jamais par le navigateur.
+// Avant l'ouverture, refusé : le 79 € passe seulement par la clé personnelle.
+const acheter = async (body, S) => {
+  if (body.renonciation !== true) return json(400, { error: 'renonciation_requise' });
+  const now = Date.now();
+  if (periode(now, GRACE_MS) === 'cle') return json(409, { error: 'pas_encore_ouvert', ouverture: OUVERTURE });
+  const prix = prixPublic(now, GRACE_MS);
+  return commander(S, {
+    prix,
+    email: null,
+    returnUrl: `${siteOrigin()}/jeu-cle?paypal=return`,
+    cancelUrl: `${siteOrigin()}/jeu?paypal=cancel`,
+    direct: true,
+  });
+};
+
+const commander = async (S, { prix, email, returnUrl, cancelUrl, direct = false }) => {
   const token = randomUUID();
   const customId = `${CUSTOM_PREFIX}${prix}-${token}`;
   const value = prix.toFixed(2);
@@ -138,15 +175,15 @@ const creer = async (body, S) => {
       ],
       payment_source: {
         paypal: {
-          email_address: cle.email,
+          ...(email ? { email_address: email } : {}),
           experience_context: {
             brand_name: 'Mobility Club',
             locale: 'fr-FR',
             landing_page: 'NO_PREFERENCE',
             shipping_preference: 'NO_SHIPPING',
             user_action: 'PAY_NOW',
-            return_url: `${siteOrigin()}/jeu-cle?t=${body.t}&paypal=return`,
-            cancel_url: `${siteOrigin()}/jeu-cle?t=${body.t}&paypal=cancel`,
+            return_url: returnUrl,
+            cancel_url: cancelUrl,
           },
         },
       },
@@ -161,7 +198,8 @@ const creer = async (body, S) => {
     order_id: data.id,
     custom_id: customId,
     prix: value,
-    email: cle.email,
+    email,
+    ...(direct ? { direct: true } : {}),
     renonciation_at: new Date().toISOString(),
   });
   return json(201, { ok: true, prix, approve_url: approveUrl });
@@ -293,6 +331,7 @@ export const handler = async (req) => {
   const S = store();
   try {
     if (req.httpMethod === 'GET') {
+      if (req.queryStringParameters?.etat) return json(200, etatOffre());
       const cle = await cleDuJeton(S, req.queryStringParameters?.t);
       if (!cle) return json(404, { error: 'cle_inconnue' });
       return json(200, etatPublic(cle));
@@ -303,6 +342,7 @@ export const handler = async (req) => {
     if (body.action === 'connexion') return await connexion(body, S);
     if (!process.env.PAYPAL_CLIENT_ID || !process.env.PAYPAL_CLIENT_SECRET) return json(503, { error: 'paypal_not_configured' });
     if (body.action === 'create') return await creer(body, S);
+    if (body.action === 'acheter') return await acheter(body, S);
     if (body.action === 'capture') return await capturer(body, S);
     if (body.action === 'illimite') return await ouvrirIllim(body, S);
     if (body.action === 'create_illimite') return await creerIllim(body, S);
