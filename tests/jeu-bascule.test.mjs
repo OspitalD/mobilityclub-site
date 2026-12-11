@@ -208,7 +208,7 @@ test('/offrir (carte cadeau) ne dépend pas de la bascule : son module ne lit pa
 });
 
 test('mentions L112-1-1 : jamais « −40 € », jamais de prix barré, jamais « réduction » sur /jeu, /jeu-cle et le mail', async () => {
-  for (const f of ['jeu.html', 'jeu-cle.html', 'netlify/lib/jeu-lancement.js']) {
+  for (const f of ['jeu.html', 'jeu-cle.html', 'cgv-jeu.html', 'netlify/lib/jeu-lancement.js']) {
     // Les commentaires rappellent la règle (« aucun −40 € ») : on lit le texte sans eux.
     const s = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replace(/^\s*\/\/.*$|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/gm, '');
     assert.doesNotMatch(s, /[−-]\s?40\s?€|<s>|<del>|<strike|line-through/i, f);
@@ -233,4 +233,19 @@ test('garantie 14 jours (décision Damien 11/12) : sous le bouton d\'achat du je
   assert.match(payer, GARANTIE);
   // La case de renonciation ne contredit plus la garantie.
   for (const s of [jeu, cle.slice(0, cle.indexOf('id="renonce-illim"'))]) assert.doesNotMatch(s, /achat est définitif/);
+});
+
+test('CGV du jeu : garantie 14 jours, calendrier des prix (option A), renonciation, liées depuis /jeu et /jeu-cle', () => {
+  const cgv = readFileSync(new URL('../cgv-jeu.html', import.meta.url), 'utf8');
+  assert.match(cgv, /Satisfait ou remboursé 14 jours : si le jeu ne te convient pas, écris-moi dans les 14 jours après l'achat, je te rembourse intégralement\./);
+  assert.match(cgv, /jeudi 17 décembre 2026 à 23 h 59/);
+  assert.match(cgv, /lundi 21 décembre 2026 à 23 h 59 : 79 € pour tout le monde/);
+  assert.match(cgv, /mardi 22 décembre 2026 à 0 h 00 : 119 € pour tout le monde, y compris avec un lien personnel/);
+  assert.match(cgv, /L221-28/);
+  assert.match(cgv, /271 €[\s\S]*231 €/);
+  for (const f of ['jeu.html', 'jeu-cle.html']) {
+    const s = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    assert.match(s, /<footer>[\s\S]*href="\/cgv-jeu"/, f);
+    assert.match(s, /class="garantie"[^<]*<a href="\/cgv-jeu">/, f);
+  }
 });
