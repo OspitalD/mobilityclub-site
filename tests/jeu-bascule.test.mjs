@@ -232,7 +232,10 @@ test('garantie 14 jours (décision Damien 11/12) : sous le bouton d\'achat du je
   const payer = cle.slice(cle.indexOf('id="payer"'), cle.indexOf('id="payer"') + 600);
   assert.match(payer, GARANTIE);
   // La case de renonciation ne contredit plus la garantie.
-  for (const s of [jeu, cle.slice(0, cle.indexOf('id="renonce-illim"'))]) assert.doesNotMatch(s, /achat est définitif/);
+  for (const s of [jeu, cle]) assert.doesNotMatch(s, /achat est définitif/);
+  // Illimité aussi couvert (décision Damien 11/12), sous ses boutons.
+  const illim = cle.slice(cle.indexOf('id="payer-illim"'), cle.indexOf('id="payer-illim"') + 900);
+  assert.match(illim, /Satisfait ou remboursé 14&nbsp;jours&nbsp;: si l’Illimité ne te convient pas, écris-moi dans les 14&nbsp;jours après l’achat, je te rembourse intégralement\./);
 });
 
 test('CGV du jeu : garantie 14 jours, calendrier des prix (option A), renonciation, liées depuis /jeu et /jeu-cle', () => {
@@ -242,6 +245,8 @@ test('CGV du jeu : garantie 14 jours, calendrier des prix (option A), renonciati
   assert.match(cgv, /lundi 21 décembre 2026 à 23 h 59 : 79 € pour tout le monde/);
   assert.match(cgv, /mardi 22 décembre 2026 à 0 h 00 : 119 € pour tout le monde, y compris avec un lien personnel/);
   assert.match(cgv, /L221-28/);
+  assert.match(cgv, /si l'Illimité ne te convient pas, écris-moi dans les 14 jours après son achat, je te rembourse intégralement/);
+  assert.doesNotMatch(cgv, /Illimité n'est pas couvert/);
   assert.match(cgv, /271 €[\s\S]*231 €/);
   for (const f of ['jeu.html', 'jeu-cle.html']) {
     const s = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
