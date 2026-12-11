@@ -199,3 +199,18 @@ test('mentions L112-1-1 : jamais « −40 € », jamais de prix barré, jamais 
   assert.match(mails[0].html, /lundi 21 décembre à 23 h 59/);
   assert.doesNotMatch(mails[0].html, /réduction|−|barr/i);
 });
+
+test('garantie 14 jours (décision Damien 11/12) : sous le bouton d\'achat du jeu sur /jeu et /jeu-cle, sans « achat définitif »', () => {
+  const GARANTIE = /Satisfait ou remboursé 14&nbsp;jours&nbsp;: si le jeu ne te convient pas, écris-moi dans les 14&nbsp;jours après l’achat, je te rembourse intégralement\./;
+  const jeu = readFileSync(new URL('../jeu.html', import.meta.url), 'utf8');
+  const cle = readFileSync(new URL('../jeu-cle.html', import.meta.url), 'utf8');
+  // /jeu : dans le bloc d'achat direct (ouverture et après), juste après le bouton.
+  const achat = jeu.slice(jeu.indexOf('class="h-cta achat"'), jeu.indexOf('data-p="cle"', jeu.indexOf('class="h-cta achat"')));
+  assert.match(achat, /id="acheter"[\s\S]*class="garantie"/);
+  assert.match(achat, GARANTIE);
+  // /jeu-cle : sous le bouton « Payer » du jeu.
+  const payer = cle.slice(cle.indexOf('id="payer"'), cle.indexOf('id="payer"') + 600);
+  assert.match(payer, GARANTIE);
+  // La case de renonciation ne contredit plus la garantie.
+  for (const s of [jeu, cle.slice(0, cle.indexOf('id="renonce-illim"'))]) assert.doesNotMatch(s, /achat est définitif/);
+});
