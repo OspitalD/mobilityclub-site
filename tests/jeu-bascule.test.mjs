@@ -181,6 +181,26 @@ test('3 ter. une clé expirée avant le 22/12 est à 119 € après la fermeture
   assert.equal((await poster({ action: 'create', t: jeton, renonciation: true })).d.prix, 119);
 });
 
+test('3 quater. option A (Damien 11/12) : une clé encore dans ses 72 h passe à 119 € le 22/12 00 h 00', async () => {
+  reset(); a(P('2026-12-20T10:00:00+01:00'));
+  await poster({ action: 'inscrire', ...REP });
+  // Le mail et la page annoncent la fermeture, pas la fin des 72 h (mercredi 23/12).
+  assert.match(mails[0].html, /lundi 21 décembre à 23 h 59/);
+  const { jeton } = cleDe(REP.email);
+  const avant = (await lireGet({ t: jeton })).d;
+  assert.equal(avant.prix, 79);
+  assert.equal(Date.parse(avant.fin), Date.parse('2026-12-22T00:00:00+01:00'));
+  // Clic à 23 h 59 30 s : la minute de grâce garde 79 €.
+  a(MAR_22_0000 - 30 * 1000);
+  assert.equal((await poster({ action: 'create', t: jeton, renonciation: true })).d.prix, 79);
+  // Mardi 22/12 : 119 € pour tout le monde, la clé n'y change rien.
+  a(MAR_22_0000 + 2 * 60 * 1000);
+  const apres = (await lireGet({ t: jeton })).d;
+  assert.equal(apres.prix, 119);
+  assert.ok(Date.parse(apres.fin) <= MAR_22_0000, 'la clé ne se dit jamais fermée après le 21/12');
+  assert.equal((await poster({ action: 'create', t: jeton, renonciation: true })).d.prix, 119);
+});
+
 test('/offrir (carte cadeau) ne dépend pas de la bascule : son module ne lit pas jeu-lancement', () => {
   const cadeau = readFileSync(new URL('../netlify/lib/cadeau.js', import.meta.url), 'utf8');
   const offrir = readFileSync(new URL('../netlify/functions/offrir.js', import.meta.url), 'utf8');

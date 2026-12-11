@@ -55,18 +55,22 @@ export const prixPublic = (now = Date.now(), grace = 0) => (periode(now, grace) 
 const texte = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // Pur : le prix au moment `now` pour une clé. Pendant l'ouverture, 79 € pour tous, clé expirée ou non.
-// Après la fermeture, une clé encore dans ses 72 h garde 79 € jusqu'à sa propre fin (comportement d'avant,
-// inchangé : le sort de ces clés est une décision de Damien, voir la PR).
+// À partir de la fermeture (mar. 22/12 00 h 00), 119 € pour TOUS, même une clé encore dans ses 72 h
+// (décision Damien 11/12, option A : la règle publique « puis 119 € » vaut pour tout le monde).
 const cleVivante = (cle, now, grace) => Boolean(cle) && Number.isFinite(Date.parse(cle.fin)) && Number(now) < Date.parse(cle.fin) + grace;
-export const prixCle = (cle, now = Date.now(), grace = 0) =>
-  periode(now, grace) === 'ouvert' || cleVivante(cle, now, grace) ? PRIX_CLE : PRIX_PLEIN;
+export const prixCle = (cle, now = Date.now(), grace = 0) => {
+  const p = periode(now, grace);
+  if (p === 'ferme') return PRIX_PLEIN;
+  return p === 'ouvert' || cleVivante(cle, now, grace) ? PRIX_CLE : PRIX_PLEIN;
+};
 
 // Pur : jusqu'à quand cette personne paie 79 € (pour le décompte et le mail). null si c'est déjà 119 €.
+// Jamais au-delà de la fermeture : une clé posée le 20/12 affiche lundi 21/12 23 h 59, pas sa fin de 72 h.
 export const finPrixCle = (cle, now = Date.now()) => {
   if (prixCle(cle, now) !== PRIX_CLE) return null;
   const finCle = cleVivante(cle, now, 0) ? Date.parse(cle.fin) : 0;
   const finOuverture = periode(now) === 'ouvert' ? T_FERMETURE : 0;
-  return new Date(Math.max(finCle, finOuverture)).toISOString();
+  return new Date(Math.min(Math.max(finCle, finOuverture), T_FERMETURE)).toISOString();
 };
 
 // MC-JEU-79-<uuid>

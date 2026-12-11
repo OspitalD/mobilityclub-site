@@ -97,7 +97,8 @@ const parseBody = (req) => {
 
 const etatPublic = (cle, now = Date.now()) => ({
   prenom: cle.prenom || '',
-  fin: finPrixCle(cle, now) || cle.fin,
+  // Clé fermée : jamais une date après la fermeture (« s'est fermée le lundi 21/12 à 23 h 59 », pas le 23/12).
+  fin: finPrixCle(cle, now) || new Date(Math.min(Date.parse(cle.fin), Date.parse(FERMETURE))).toISOString(),
   maintenant: new Date(now).toISOString(),
   prix: prixCle(cle, now),
 });
