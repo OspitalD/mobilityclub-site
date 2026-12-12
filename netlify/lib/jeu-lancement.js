@@ -195,11 +195,22 @@ export const enregistrerVenteJeu = async ({ captureId, orderId, prix, montant, e
 // à venir) à 350 € MOINS ce qui vient d'être payé (271 € après 79, 231 € après 119). Calque du 2e panier /panier :
 // horloge serveur de 10 min posée une seule fois à la 1re ouverture, prix et crédit lus dans la vente
 // enregistrée (jamais envoyés par le navigateur), un seul Illimité par vente jeu.
-export const PRIX_ILLIMITE = 350;
+// 12/12 (décision Damien) : l'Illimité a aussi sa page /illimite. Prix public : 350 € jusqu'au lun. 21/12 23 h 59,
+// puis 500 €. L'offre de 10 min suit LE MÊME total : prix public de l'Illimité à l'ouverture de l'offre, moins
+// ce qui vient d'être payé (271 € ou 231 € tant que c'est 350 € ; 421 € ou 381 € à partir du 22/12). Ainsi
+// « le jeu puis l'Illimité » ne coûte jamais moins que l'Illimité acheté d'un coup.
+export const PRIX_ILLIMITE = 350; // prix de lancement (et total des offres ouvertes avant ce changement)
+export const PRIX_ILLIMITE_PLEIN = 500;
+export const prixIllimite = (now = Date.now(), grace = 0) => (periode(now, grace) === 'ferme' ? PRIX_ILLIMITE_PLEIN : PRIX_ILLIMITE);
 export const DUREE_ILLIM_MS = 10 * 60 * 1000;
 export const PREFIX_ILLIM = 'illimite/';
 export const CUSTOM_ILLIM = 'MC-JEU-ILLIM-';
-export const PRIX_ILLIM_POSSIBLES = [PRIX_ILLIMITE - PRIX_CLE, PRIX_ILLIMITE - PRIX_PLEIN]; // 271, 231
+const TOTAUX_ILLIM = [PRIX_ILLIMITE, PRIX_ILLIMITE_PLEIN];
+// Montants possibles : le reste après le jeu (271, 231, 421, 381) ou l'Illimité acheté d'un coup (350, 500).
+export const PRIX_ILLIM_POSSIBLES = [
+  ...TOTAUX_ILLIM.flatMap((t) => [t - PRIX_CLE, t - PRIX_PLEIN]),
+  ...TOTAUX_ILLIM,
+];
 export const MONTANTS_ILLIM = PRIX_ILLIM_POSSIBLES.map((p) => p.toFixed(2));
 export const LIBELLE_ILLIM = 'Mobility Club — L’Illimité, à vie (le jeu, Habitude et toutes les cartouches à venir)';
 
@@ -210,7 +221,9 @@ export const prixIllimDuCustomId = (customId) => {
   return PRIX_ILLIM_POSSIBLES.includes(p) ? p : null;
 };
 export const montantIllimValide = (montant, prix) => PRIX_ILLIM_POSSIBLES.includes(prix) && memeMontant(montant, prix);
-export const resteIllimite = (prixPaye) => (prixPaye === PRIX_CLE || prixPaye === PRIX_PLEIN ? PRIX_ILLIMITE - prixPaye : null);
+export const totalIllimOffre = (offre) => (TOTAUX_ILLIM.includes(offre?.total) ? offre.total : PRIX_ILLIMITE);
+export const resteIllimite = (prixPaye, total = PRIX_ILLIMITE) =>
+  (prixPaye === PRIX_CLE || prixPaye === PRIX_PLEIN) && TOTAUX_ILLIM.includes(total) ? total - prixPaye : null;
 
 // Un jeton d'offre par vente jeu (créé à la capture, rendu tel quel ensuite).
 export const jetonIllimite = async (S, captureId) => {
@@ -230,7 +243,8 @@ export const lireOffreIllim = async (S, jeton) =>
 // Pose l'horloge à la 1re ouverture seulement. Renvoie l'offre à jour.
 export const ouvrirOffreIllim = async (S, jeton, offre, now = Date.now()) => {
   if (offre.expire_at) return offre;
-  const o = { ...offre, ouvert_at: new Date(now).toISOString(), expire_at: new Date(now + DUREE_ILLIM_MS).toISOString() };
+  // Le total est figé à l'ouverture : une offre ouverte à 23 h 55 le 21/12 garde 350 € pendant ses 10 min.
+  const o = { ...offre, total: prixIllimite(now), ouvert_at: new Date(now).toISOString(), expire_at: new Date(now + DUREE_ILLIM_MS).toISOString() };
   await S.setJSON(`${PREFIX_ILLIM}${jeton}`, o);
   return o;
 };
@@ -238,11 +252,35 @@ export const offreIllimVivante = (offre, now = Date.now(), grace = 0) =>
   Boolean(offre?.expire_at) && !offre.vendue_at && Number(now) < Date.parse(offre.expire_at) + grace;
 
 // Idempotent par id de capture ; marque l'offre vendue (un seul Illimité par vente jeu).
-export const enregistrerVenteIllim = async ({ captureId, orderId, prix, montant, email = null, jeton = null, source }, S = store()) => {
+// Achat direct de l'Illimité par quelqu'un qui avait déjà acheté le jeu ou l'Illimité ici (même e-mail) :
+// on ne peut pas le savoir avant PayPal (pas de compte), donc on le marque pour que Damien rembourse l'écart.
+export const achatsAnterieurs = async (S, email, sauf) => {
+  const e = normaliserEmail(email);
+  if (!e) return [];
+  const { blobs = [] } = await S.list({ prefix: PREFIX_VENTE }).catch(() => ({}));
+  const out = [];
+  for (const b of blobs) {
+    if (b.key === sauf) continue;
+    const v = await S.get(b.key, { type: 'json' }).catch(() => null);
+    if (v && normaliserEmail(v.email) === e) out.push({ cle: b.key, prix: v.prix, offre: v.offre || 'jeu', paid_at: v.paid_at });
+  }
+  return out;
+};
+
+export const enregistrerVenteIllim = async ({ captureId, orderId, prix, montant, email = null, jeton = null, source, direct = false }, S = store()) => {
   const key = `${PREFIX_VENTE}illimite-${encodeURIComponent(captureId)}`;
   const deja = await S.get(key, { type: 'json' }).catch(() => null);
-  if (!deja) {
-    await S.setJSON(key, { capture_id: captureId, order_id: orderId || null, offre: 'illimite', prix, montant: String(montant), email, jeton, source, paid_at: new Date().toISOString() });
+  // Le webhook peut arriver avant la capture du site (sans e-mail) : la capture complète alors la vente.
+  const aCompleter = deja && direct && email && !deja.email;
+  if (!deja || aCompleter) {
+    const avant = direct && email ? await achatsAnterieurs(S, email, key) : [];
+    if (avant.length) console.warn('[jeu-lancement] Illimité direct par un client déjà acheteur : écart à rembourser', captureId);
+    await S.setJSON(key, {
+      ...(deja || { capture_id: captureId, order_id: orderId || null, offre: 'illimite', prix, montant: String(montant), jeton, source, paid_at: new Date().toISOString() }),
+      email: email || deja?.email || null,
+      ...(direct ? { direct: true } : {}),
+      ...(avant.length ? { deja_client: avant } : {}),
+    });
   }
   if (jeton) {
     const offre = await lireOffreIllim(S, jeton);

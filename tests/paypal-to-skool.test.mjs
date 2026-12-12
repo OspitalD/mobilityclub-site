@@ -873,3 +873,14 @@ test('Illimité MC-JEU-ILLIM-271 → accès à vie (formule vie, comme les achet
   assert.equal(JSON.parse((await appeler(capture('300.00', 'EUR', 'CAP-I3', 'MC-JEU-ILLIM-300-x'))).body).ignore, 'illimite_montant');
   assert.equal(appelsProvision.length, 0);
 });
+
+test('Illimité acheté d\'un coup sur /illimite (MC-JEU-ILLIM-350 et -500) → même accès à vie + même mail de bienvenue', async () => {
+  for (const [p, cap] of [[350, 'CAP-ID350'], [500, 'CAP-ID500']]) {
+    vider();
+    brancherFetch({ email: `direct${p}@example.com` });
+    const rep = await appeler(capture(`${p}.00`, 'EUR', cap, `MC-JEU-ILLIM-${p}-abc`));
+    assert.equal(JSON.parse(rep.body).acces, 'vie');
+    assert.deepEqual(appelsProvision.map((x) => x.body), [{ email: `direct${p}@example.com`, tier: 'programme' }]);
+    assert.equal(emailsResend[0].subject, 'Bienvenue au club, à vie');
+  }
+});
