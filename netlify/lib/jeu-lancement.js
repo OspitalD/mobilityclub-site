@@ -253,7 +253,8 @@ export const offreIllimVivante = (offre, now = Date.now(), grace = 0) =>
 
 // Idempotent par id de capture ; marque l'offre vendue (un seul Illimité par vente jeu).
 // Achat direct de l'Illimité par quelqu'un qui avait déjà acheté le jeu ou l'Illimité ici (même e-mail) :
-// on ne peut pas le savoir avant PayPal (pas de compte), donc on le marque pour que Damien rembourse l'écart.
+// on ne peut pas le savoir avant PayPal (pas de compte), donc on le marque pour que Damien le voie (aucun
+// remboursement promis : décision Damien 12/12).
 export const achatsAnterieurs = async (S, email, sauf) => {
   const e = normaliserEmail(email);
   if (!e) return [];
@@ -274,7 +275,7 @@ export const enregistrerVenteIllim = async ({ captureId, orderId, prix, montant,
   const aCompleter = deja && direct && email && !deja.email;
   if (!deja || aCompleter) {
     const avant = direct && email ? await achatsAnterieurs(S, email, key) : [];
-    if (avant.length) console.warn('[jeu-lancement] Illimité direct par un client déjà acheteur : écart à rembourser', captureId);
+    if (avant.length) console.warn('[jeu-lancement] Illimité direct par un client déjà acheteur', captureId);
     await S.setJSON(key, {
       ...(deja || { capture_id: captureId, order_id: orderId || null, offre: 'illimite', prix, montant: String(montant), jeton, source, paid_at: new Date().toISOString() }),
       email: email || deja?.email || null,

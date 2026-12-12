@@ -203,10 +203,11 @@ test('« déjà dans l\'app » : seulement les morceaux vérifiés, aucune date 
   assert.deepEqual([...new Set(dates.map((d) => d.toLowerCase()))], ['janvier']);
 });
 
-test('CGV : l\'Illimité acheté d\'un coup (350 € puis 500 €), l\'offre après le jeu au même total, et le client déjà acheteur remboursé', () => {
+test('CGV : l\'Illimité acheté d\'un coup (350 € puis 500 €), l\'offre après le jeu au même total, sans promesse de remboursement du jeu', () => {
   const c = lire('cgv-jeu.html');
   assert.match(c, /350 € jusqu'au lundi 21 décembre 2026 à 23 h 59, puis 500 € à partir du mardi 22 décembre 2026 à 0 h 00/);
   assert.match(c, /\(soit 421 € ou 381 €\)/);
-  assert.match(c, /déjà acheté le jeu avec la même adresse e-mail, ce que tu as payé pour le jeu t'est remboursé/);
+  // Décision Damien 12/12 : aucune promesse de remboursement du jeu à qui achète ensuite l'Illimité, ni en CGV ni sur une page.
+  for (const f of ['cgv-jeu.html', 'illimite.html', 'jeu.html', 'jeu-cle.html']) assert.doesNotMatch(lire(f), /payé pour le jeu|rembourse ce que tu as payé/, f);
   assert.match(c, /href="\/illimite"/);
 });
