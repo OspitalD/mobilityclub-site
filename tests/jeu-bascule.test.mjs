@@ -208,7 +208,7 @@ test('/offrir (carte cadeau) ne dépend pas de la bascule : son module ne lit pa
 });
 
 test('mentions L112-1-1 : jamais « −40 € », jamais de prix barré, jamais « réduction » sur /jeu, /jeu-cle et le mail', async () => {
-  for (const f of ['jeu.html', 'jeu-cle.html', 'cgv-jeu.html', 'netlify/lib/jeu-lancement.js']) {
+  for (const f of ['jeu.html', 'jeu-cle.html', 'cgv-jeu.html', 'illimite.html', 'netlify/lib/jeu-lancement.js']) {
     // Les commentaires rappellent la règle (« aucun −40 € ») : on lit le texte sans eux.
     const s = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replace(/^\s*\/\/.*$|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/gm, '');
     assert.doesNotMatch(s, /[−-]\s?40\s?€|<s>|<del>|<strike|line-through/i, f);

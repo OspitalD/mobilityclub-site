@@ -374,6 +374,22 @@ html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important;
 .achat .renonce input{ width:20px; height:20px; margin-top:1px; accent-color:#3ECFA0; }
 .achat .os-bouton{ margin-top:14px; }
 .achat .erreur-form{ margin-top:10px; text-align:center; font-size:14px; font-weight:800; color:#FFB0A6; }
+/* ── Deux marches (le jeu / l'Illimité), côte à côte ─────────────────────────── */
+.marches{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:16px; }
+@media (max-width:520px){ .marches{ grid-template-columns:minmax(0,1fr); } }
+.marche{ display:flex; flex-direction:column; gap:6px; padding:16px; border-radius:20px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03); }
+.marche.or{ border-color:rgba(232,160,32,.38); background:rgba(232,160,32,.06); }
+.marche.ici{ border-width:2px; }
+.m-nom{ font-size:20px; font-weight:800; font-style:italic; letter-spacing:-.5px; }
+.marche.or .m-nom{ color:#FFE08A; }
+.m-quoi{ font-size:14px; line-height:1.45; color:var(--os-texte-2); }
+.m-prix{ font-size:15px; font-weight:800; line-height:1.35; }
+.m-unique{ font-size:12px; color:var(--os-texte-3); line-height:1.4; }
+.m-aller{ margin-top:auto; padding-top:6px; font-size:14px; font-weight:800; color:var(--os-vert); text-decoration:none; }
+.m-aller::after{ content:" →"; }
+.m-ici{ display:none; margin-top:auto; padding-top:6px; font-size:13px; font-weight:800; color:var(--os-texte-3); }
+.marche.ici .m-aller{ display:none; }
+.marche.ici .m-ici{ display:inline; }
 </style>
 <script>
 /* Période d'abord lue sur l'horloge de l'appareil (pas d'éclair au chargement), puis corrigée par le serveur. */
@@ -447,6 +463,30 @@ html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important;
       <p class="note">Ton lien à 79&nbsp;€ arrive par mail, valable 72&nbsp;h. Passé ce délai&nbsp;: 119&nbsp;€, toujours en paiement unique.</p>
     </div>
   </main>
+
+  <!-- Deux marches, une seule offre : le jeu, ou tout pour toujours (décision Damien 12/12). Même bloc sur /jeu et /illimite. -->
+  <section class="bloc marches-bloc" aria-labelledby="t-marches">
+    <h2 id="t-marches">Deux façons de jouer.</h2>
+    <div class="marches">
+      <div class="marche ici">
+        <p class="m-nom">Le jeu</p>
+        <p class="m-quoi">Ta mobilité + la cartouche Habitude, à vie.</p>
+        <p class="m-prix" data-p="cle">119&nbsp;€, ou 79&nbsp;€ avec ta clé</p>
+        <p class="m-prix" data-p="ouvert">79&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59, puis 119&nbsp;€</p>
+        <p class="m-prix" data-p="ferme">119&nbsp;€</p>
+        <p class="m-unique">Paiement unique. Les autres cartouches se paient à part.</p>
+        <a class="m-aller" href="/jeu">Voir le jeu</a><span class="m-ici">Tu es ici</span>
+      </div>
+      <div class="marche or">
+        <p class="m-nom">L’Illimité</p>
+        <p class="m-quoi">Tout, pour toujours&nbsp;: le jeu, Habitude et toutes les cartouches à venir.</p>
+        <p class="m-prix" data-p="cle ouvert">350&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59, puis 500&nbsp;€</p>
+        <p class="m-prix" data-p="ferme">500&nbsp;€</p>
+        <p class="m-unique">Paiement unique. Tu n'achètes plus jamais une cartouche.</p>
+        <a class="m-aller" href="/illimite">Voir l’Illimité</a><span class="m-ici">Tu es ici</span>
+      </div>
+    </div>
+  </section>
 
   <!-- 2. Pour qui -->
   <section class="bloc" aria-labelledby="t-pour-qui">

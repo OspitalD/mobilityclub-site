@@ -167,3 +167,46 @@ test('webhook : un Illimité direct à 350 € et à 500 € ouvre l\'accès à 
   }
   assert.equal(lib.prixIllimDuCustomId('MC-JEU-ILLIM-300-x'), null);
 });
+
+const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+const sansCommentaires = (s) => s.replace(/^\s*\/\/.*$|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/gm, '');
+
+test('page /illimite : prix par dates, achat direct au serveur, garantie, CGV, jamais de réduction ni de prix barré', () => {
+  const s = lire('illimite.html');
+  const t = sansCommentaires(s);
+  assert.match(t, /350&nbsp;€ jusqu'au lundi 21\/12 à 23&nbsp;h&nbsp;59<\/b>, puis 500&nbsp;€, paiement unique\./);
+  assert.match(t, /data-p="ferme"[\s\S]*?<p class="prix">500&nbsp;€<\/p>/);
+  assert.match(t, /action:'acheter_illimite', renonciation:true/);
+  assert.match(t, /d\.prix_illimite/);
+  assert.match(t, /Satisfait ou remboursé 14&nbsp;jours&nbsp;: si l’Illimité ne te convient pas, écris-moi dans les 14&nbsp;jours après l’achat, je te rembourse intégralement\./);
+  assert.match(t, /<footer>[\s\S]*href="\/cgv-jeu"/);
+  assert.doesNotMatch(t, /[−-]\s?\d+\s?€|<s>|<del>|<strike|line-through|réduction|achat est définitif/i);
+});
+
+test('une seule offre : le bloc « Deux façons de jouer » est sur /jeu et /illimite, avec un lien de l\'un à l\'autre', () => {
+  const jeu = lire('jeu.html'); const ill = lire('illimite.html');
+  for (const s of [jeu, ill]) assert.match(s, /Deux façons de jouer\./);
+  assert.match(jeu, /class="m-aller" href="\/illimite"/);
+  assert.match(ill, /class="m-aller" href="\/jeu"/);
+  assert.match(jeu, /<div class="marche ici">/);
+  assert.match(ill, /<div class="marche or ici">/);
+});
+
+test('« déjà dans l\'app » : seulement les morceaux vérifiés, aucune date de sortie sauf Habitude en janvier', () => {
+  const t = sansCommentaires(lire('illimite.html'));
+  const bloc = t.slice(t.indexOf('id="t-deja"'), t.indexOf('id="t-plus"'));
+  for (const m of ['Tes charges et tes records', 'Ton programme dans l\'app', 'Tes sorties et tes pas', 'Ton poids']) assert.ok(bloc.includes(m), m);
+  // Écartés : pilote (compléments, communauté, ligue, preuve), prototype (respiration), Parking (nutrition dis/écris/photo).
+  assert.doesNotMatch(bloc, /compl[ée]ment|communaut|ligue|respiration|photo de ton assiette|frigo|courses/i);
+  // Jamais de date de sortie, sauf Habitude en janvier.
+  const dates = t.match(/(?<!\p{L})(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|2027)(?!\p{L})/giu) || [];
+  assert.deepEqual([...new Set(dates.map((d) => d.toLowerCase()))], ['janvier']);
+});
+
+test('CGV : l\'Illimité acheté d\'un coup (350 € puis 500 €), l\'offre après le jeu au même total, et le client déjà acheteur remboursé', () => {
+  const c = lire('cgv-jeu.html');
+  assert.match(c, /350 € jusqu'au lundi 21 décembre 2026 à 23 h 59, puis 500 € à partir du mardi 22 décembre 2026 à 0 h 00/);
+  assert.match(c, /\(soit 421 € ou 381 €\)/);
+  assert.match(c, /déjà acheté le jeu avec la même adresse e-mail, ce que tu as payé pour le jeu t'est remboursé/);
+  assert.match(c, /href="\/illimite"/);
+});
