@@ -361,9 +361,10 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
 .merci h3{ margin-top:8px; font-size:20px; font-weight:800; font-style:italic; letter-spacing:-.6px; line-height:1.2; }
 .merci p:last-child{ margin-top:8px; font-size:14px; font-weight:500; color:var(--os-texte-doux); line-height:1.5; }
 /* ── Bascule du lancement (décision Damien 11/12/2026), heure de Paris ────────────
-   cle    : jusqu'au jeu. 17/12 23 h 59, la clé de 72 h à 79 € (questionnaire)
-   ouvert : du ven. 18/12 00 h 00 au lun. 21/12 23 h 59, 79 € pour tous, achat direct
-   ferme  : à partir du mar. 22/12 00 h 00, 119 €, paiement unique
+   Illimité (décision Damien 14/12, même calendrier que le jeu) :
+   cle    : avant le lun. 14/12 00 h 00 (plus atteint), achat direct refusé
+   ouvert : du 14/12 00 h 00 au mer. 16/12 23 h 59, 350 €, achat direct
+   ferme  : à partir du jeu. 17/12 00 h 00, 500 €, paiement unique
    data-p liste les périodes où un bloc se voit. Sans JS : période « cle ». Le prix payé est décidé par le serveur. */
 html[data-periode="cle"] [data-p]:not([data-p~="cle"]),
 html[data-periode="ouvert"] [data-p]:not([data-p~="ouvert"]),
@@ -417,7 +418,7 @@ html:not([data-periode-jeu]) [data-pj]:not([data-pj~="ouvert"]){ display:none !i
 <script>
 /* Période d'abord lue sur l'horloge de l'appareil (pas d'éclair au chargement), puis corrigée par le serveur. */
 (function(){
-  var n=Date.now(), o=Date.parse('2026-12-18T00:00:00+01:00'), f=Date.parse('2026-12-22T00:00:00+01:00');
+  var n=Date.now(), o=Date.parse('2026-12-14T00:00:00+01:00'), f=Date.parse('2026-12-17T00:00:00+01:00');
   document.documentElement.setAttribute('data-periode', n<o?'cle':(n<f?'ouvert':'ferme'));
   var oj=Date.parse('2026-12-14T00:00:00+01:00'), fj=Date.parse('2026-12-17T00:00:00+01:00');
   document.documentElement.setAttribute('data-periode-jeu', n<oj?'cle':(n<fj?'ouvert':'ferme'));
@@ -455,7 +456,7 @@ html:not([data-periode-jeu]) [data-pj]:not([data-pj~="ouvert"]){ display:none !i
         <p class="palier-nom">L’Illimité, à vie</p>
         <p class="prix">350&nbsp;€</p>
         <p class="semaine">une fois, ou 4&nbsp;×&nbsp;87,50&nbsp;€. Pas d'abonnement.</p>
-        <p class="prix-ensuite"><b>350&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59</b>, puis 500&nbsp;€, paiement unique.</p>
+        <p class="prix-ensuite"><b>350&nbsp;€ jusqu'au mercredi 16/12 à 23&nbsp;h&nbsp;59</b>, puis 500&nbsp;€, paiement unique.</p>
       </div>
     </div>
     <div class="h-prix" data-p="ferme">
@@ -475,7 +476,7 @@ html:not([data-periode-jeu]) [data-pj]:not([data-pj~="ouvert"]){ display:none !i
       <p class="note">Une fois, ou en 4 fois avec PayPal. Ton accès s’ouvre dès le paiement, sur l’e-mail de ton compte PayPal.</p>
     </div>
     <div class="h-cta" data-p="cle">
-      <p class="avant-ouverture">L’Illimité s’achète ici à partir du <b>vendredi 18/12 à 0&nbsp;h&nbsp;00</b>. D’ici là, prends le jeu&nbsp;: juste après ton achat, tu peux passer à l’Illimité pour 350&nbsp;€ en tout, ce que tu viens de payer compris. <a href="/jeu">Voir le jeu</a></p>
+      <p class="avant-ouverture">L’Illimité s’achète ici à partir du <b>lundi 14/12 à 0&nbsp;h&nbsp;00</b>. D’ici là, prends le jeu&nbsp;: juste après ton achat, tu peux passer à l’Illimité pour 350&nbsp;€ en tout, ce que tu viens de payer compris. <a href="/jeu">Voir le jeu</a></p>
     </div>
   </main>
 
@@ -495,7 +496,7 @@ html:not([data-periode-jeu]) [data-pj]:not([data-pj~="ouvert"]){ display:none !i
       <div class="marche or ici">
         <p class="m-nom">L’Illimité</p>
         <p class="m-quoi">Tout, pour toujours&nbsp;: le jeu, Habitude et toutes les cartouches à venir.</p>
-        <p class="m-prix" data-p="cle ouvert">350&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59, puis 500&nbsp;€</p>
+        <p class="m-prix" data-p="cle ouvert">350&nbsp;€ jusqu'au mercredi 16/12 à 23&nbsp;h&nbsp;59, puis 500&nbsp;€</p>
         <p class="m-prix" data-p="ferme">500&nbsp;€</p>
         <p class="m-unique">Paiement unique. Tu n'achètes plus jamais une cartouche.</p>
         <a class="m-aller" href="/illimite">Voir l’Illimité</a><span class="m-ici">Tu es ici</span>
@@ -536,7 +537,7 @@ html:not([data-periode-jeu]) [data-pj]:not([data-pj~="ouvert"]){ display:none !i
   <section class="bloc" aria-labelledby="t-comment">
     <h2 id="t-comment">Comment ça se passe</h2>
     <ol class="etapes">
-      <li data-p="cle ouvert"><span class="n jeu">01</span><span class="quand">Tu paies une fois</span><span class="quoi">350&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59, puis 500&nbsp;€, paiement unique.</span></li>
+      <li data-p="cle ouvert"><span class="n jeu">01</span><span class="quand">Tu paies une fois</span><span class="quoi">350&nbsp;€ jusqu'au mercredi 16/12 à 23&nbsp;h&nbsp;59, puis 500&nbsp;€, paiement unique.</span></li>
       <li data-p="ferme"><span class="n jeu">01</span><span class="quand">Tu paies une fois</span><span class="quoi">500&nbsp;€, paiement unique. Pas d'abonnement.</span></li>
       <li><span class="n jeu">02</span><span class="quand">Ton accès arrive par mail</span><span class="quoi">Sur l’e-mail de ton compte PayPal, dans les minutes qui suivent.</span></li>
       <li><span class="n jeu">03</span><span class="quand">Tu joues</span><span class="quoi">Le jeu s'ouvre dès le paiement. Habitude arrive en janvier, les autres cartouches à leur sortie.</span></li>
@@ -605,7 +606,7 @@ html:not([data-periode-jeu]) [data-pj]:not([data-pj~="ouvert"]){ display:none !i
 })();
 </script>
 <script>
-/* /illimite : la période et le prix viennent du SERVEUR (GET ?etat=1 → prix_illimite). L'achat direct (dès le 18/12)
+/* /illimite : la période et le prix viennent du SERVEUR (GET ?etat=1 → prix_illimite). L'achat direct (dès le 14/12)
    crée la commande au prix décidé par le serveur ; le retour de PayPal passe par /jeu-cle (capture + bienvenue). */
 (function(){
   var API='/.netlify/functions/jeu-cle', html=document.documentElement;

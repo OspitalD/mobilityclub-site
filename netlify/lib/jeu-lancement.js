@@ -37,13 +37,13 @@ export const nouveauJeton = () => randomBytes(24).toString('base64url');
 //   avant le lun. 14/12 00 h 00       → « cle »    : 79 € seulement avec une clé de 72 h (questionnaire)
 //   du 14/12 00 h 00 au mer. 16/12 23 h 59 → « ouvert » : 79 € pour tout le monde, sans clé ni questionnaire
 //   à partir du jeu. 17/12 00 h 00    → « ferme »  : 119 €, paiement unique
-// L'Illimité garde son calendrier du 11-12/12 (achat direct dès le ven. 18/12, 350 € jusqu'au lun. 21/12
-// 23 h 59, puis 500 €) tant que Damien n'a pas tranché : dates séparées ci-dessous.
+// L'Illimité (décision Damien 14/12 : « Illimité s'arrête aussi le 16/12 à ce prix là ») suit le même calendrier :
+// achat direct dès le 14/12, 350 € jusqu'au mer. 16/12 23 h 59, puis 500 €. Constantes gardées séparées.
 // Le serveur décide seul du prix avec ces dates ; les pages ne font que les afficher.
 export const OUVERTURE = '2026-12-14T00:00:00+01:00';
 export const FERMETURE = '2026-12-17T00:00:00+01:00';
-export const OUVERTURE_ILLIM = '2026-12-18T00:00:00+01:00';
-export const FERMETURE_ILLIM = '2026-12-22T00:00:00+01:00';
+export const OUVERTURE_ILLIM = '2026-12-14T00:00:00+01:00';
+export const FERMETURE_ILLIM = '2026-12-17T00:00:00+01:00';
 const T_OUVERTURE = Date.parse(OUVERTURE);
 const T_FERMETURE = Date.parse(FERMETURE);
 
@@ -201,9 +201,9 @@ export const enregistrerVenteJeu = async ({ captureId, orderId, prix, montant, e
 // à venir) à 350 € MOINS ce qui vient d'être payé (271 € après 79, 231 € après 119). Calque du 2e panier /panier :
 // horloge serveur de 10 min posée une seule fois à la 1re ouverture, prix et crédit lus dans la vente
 // enregistrée (jamais envoyés par le navigateur), un seul Illimité par vente jeu.
-// 12/12 (décision Damien) : l'Illimité a aussi sa page /illimite. Prix public : 350 € jusqu'au lun. 21/12 23 h 59,
+// 12/12 (décision Damien) : l'Illimité a aussi sa page /illimite. Prix public : 350 € jusqu'au mer. 16/12 23 h 59 (décision 14/12),
 // puis 500 €. L'offre de 10 min suit LE MÊME total : prix public de l'Illimité à l'ouverture de l'offre, moins
-// ce qui vient d'être payé (271 € ou 231 € tant que c'est 350 € ; 421 € ou 381 € à partir du 22/12). Ainsi
+// ce qui vient d'être payé (271 € ou 231 € tant que c'est 350 € ; 421 € ou 381 € à partir du 17/12). Ainsi
 // « le jeu puis l'Illimité » ne coûte jamais moins que l'Illimité acheté d'un coup.
 export const PRIX_ILLIMITE = 350; // prix de lancement (et total des offres ouvertes avant ce changement)
 export const PRIX_ILLIMITE_PLEIN = 500;
@@ -249,7 +249,7 @@ export const lireOffreIllim = async (S, jeton) =>
 // Pose l'horloge à la 1re ouverture seulement. Renvoie l'offre à jour.
 export const ouvrirOffreIllim = async (S, jeton, offre, now = Date.now()) => {
   if (offre.expire_at) return offre;
-  // Le total est figé à l'ouverture : une offre ouverte à 23 h 55 le 21/12 garde 350 € pendant ses 10 min.
+  // Le total est figé à l'ouverture : une offre ouverte à 23 h 55 le 16/12 garde 350 € pendant ses 10 min.
   const o = { ...offre, total: prixIllimite(now), ouvert_at: new Date(now).toISOString(), expire_at: new Date(now + DUREE_ILLIM_MS).toISOString() };
   await S.setJSON(`${PREFIX_ILLIM}${jeton}`, o);
   return o;

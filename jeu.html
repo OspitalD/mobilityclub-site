@@ -365,7 +365,7 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
    ferme  : à partir du jeu. 17/12 00 h 00, 119 €, paiement unique
    cle    : avant le 14/12 (plus atteint) ; la clé de 72 h reste lisible sur /jeu-cle.
    data-p liste les périodes du JEU où un bloc se voit ; data-pi celles de l'ILLIMITÉ (carte « L'Illimité »,
-   calendrier inchangé : 350 € jusqu'au lun. 21/12 23 h 59, puis 500 €). Sans JS : « ouvert ». Le prix payé
+   même calendrier depuis le 14/12 : 350 € jusqu'au mer. 16/12 23 h 59, puis 500 €). Sans JS : « ouvert ». Le prix payé
    est décidé par le serveur. */
 html[data-periode="cle"] [data-p]:not([data-p~="cle"]),
 html[data-periode="ouvert"] [data-p]:not([data-p~="ouvert"]),
@@ -401,7 +401,7 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
 /* Période d'abord lue sur l'horloge de l'appareil (pas d'éclair au chargement), puis corrigée par le serveur. */
 (function(){
   var n=Date.now(), o=Date.parse('2026-12-14T00:00:00+01:00'), f=Date.parse('2026-12-17T00:00:00+01:00');
-  var oi=Date.parse('2026-12-18T00:00:00+01:00'), fi=Date.parse('2026-12-22T00:00:00+01:00');
+  var oi=Date.parse('2026-12-14T00:00:00+01:00'), fi=Date.parse('2026-12-17T00:00:00+01:00');
   document.documentElement.setAttribute('data-periode', n<o?'cle':(n<f?'ouvert':'ferme'));
   document.documentElement.setAttribute('data-periode-illimite', n<oi?'cle':(n<fi?'ouvert':'ferme'));
 })();
@@ -488,7 +488,7 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
       <div class="marche or">
         <p class="m-nom">L’Illimité</p>
         <p class="m-quoi">Tout, pour toujours&nbsp;: le jeu, Habitude et toutes les cartouches à venir.</p>
-        <p class="m-prix" data-pi="cle ouvert">350&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59, puis 500&nbsp;€</p>
+        <p class="m-prix" data-pi="cle ouvert">350&nbsp;€ jusqu'au mercredi 16/12 à 23&nbsp;h&nbsp;59, puis 500&nbsp;€</p>
         <p class="m-prix" data-pi="ferme">500&nbsp;€</p>
         <p class="m-unique">Paiement unique. Tu n'achètes plus jamais une cartouche.</p>
         <a class="m-aller" href="/illimite">Voir l’Illimité</a><span class="m-ici">Tu es ici</span>
@@ -698,7 +698,7 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
     html.setAttribute('data-periode', d.periode); prix=d.prix;
     if(['cle','ouvert','ferme'].indexOf(d.periode_illimite)>=0) html.setAttribute('data-periode-illimite', d.periode_illimite);
     $('acheter').textContent='Payer '+eur(prix)+' avec PayPal';
-    // Page restée ouverte au passage de minuit (17/12, 18/12 ou 22/12) : on relit l'état à l'heure du serveur.
+    // Page restée ouverte au passage de minuit (17/12) : on relit l'état à l'heure du serveur.
     clearTimeout(minuterie);
     var ecart=Date.parse(d.maintenant)-Date.now(); if(isNaN(ecart)) ecart=0;
     var prochain=[d.ouverture,d.fermeture,d.ouverture_illimite,d.fermeture_illimite].map(Date.parse).filter(function(t){ return t>Date.now()+ecart; }).sort(function(a,b){ return a-b; })[0];

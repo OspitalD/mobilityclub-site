@@ -8,7 +8,7 @@
 //   POST {action:'capture', order_id}                 → capture au retour de PayPal + vente enregistrée (+ jeton d'offre Illimité)
 //   POST {action:'illimite', u}                       → ouvre l'offre Illimité (horloge de 10 min posée une seule fois)
 //   POST {action:'create_illimite', u, renonciation}  → commande au total de l'Illimité (figé à l'ouverture) moins le prix payé
-//   POST {action:'acheter_illimite', renonciation}    → page /illimite, dès le 18/12 : 350 € jusqu'au 21/12 23 h 59, puis 500 €
+//   POST {action:'acheter_illimite', renonciation}    → page /illimite, dès le 14/12 : 350 € jusqu'au 16/12 23 h 59, puis 500 €
 // L'accès à l'app s'ouvre dans le webhook paypal-to-skool (custom_id MC-JEU-…), jamais ici.
 import { randomUUID } from 'node:crypto';
 import { connectLambda } from '@netlify/blobs';
@@ -299,7 +299,7 @@ const creerIllim = async (body, S) => {
   });
 };
 
-// Achat direct de l'Illimité depuis /illimite (dès le 18/12) : prix décidé ici par la date. Pas d'offre
+// Achat direct de l'Illimité depuis /illimite (dès le 14/12) : prix décidé ici par la date. Pas d'offre
 // de 10 min ensuite (on est déjà Illimité). Avant l'ouverture, refusé comme l'achat direct du jeu.
 const acheterIllim = async (body, S) => {
   if (body.renonciation !== true) return json(400, { error: 'renonciation_requise' });
