@@ -66,10 +66,10 @@ test('période : bornes exactes à l\'heure de Paris', () => {
   assert.equal(lib.prixPublic(JEU_17_0000 + 61 * 1000, lib.GRACE_MS), 119);
 });
 
-test('GET ?etat=1 : la page /jeu lit la période et le prix à l\'heure du serveur ; l\'Illimité garde ses dates', async () => {
+test('GET ?etat=1 : la page /jeu lit la période et le prix à l\'heure du serveur ; l\'Illimité suit les mêmes dates (14/12 → 16/12 23 h 59)', async () => {
   reset();
-  for (const [t, periode, prix, pi] of [[MAR_15_1200, 'ouvert', 79, 'cle'], [MER_16_2358, 'ouvert', 79, 'cle'], [JEU_17_0001, 'ferme', 119, 'cle'],
-    [P('2026-12-19T10:00:00+01:00'), 'ferme', 119, 'ouvert'], [P('2026-12-22T00:00:00+01:00'), 'ferme', 119, 'ferme']]) {
+  for (const [t, periode, prix, pi] of [[DIM_13_2359, 'cle', 119, 'cle'], [MAR_15_1200, 'ouvert', 79, 'ouvert'], [MER_16_2358, 'ouvert', 79, 'ouvert'], [JEU_17_0001, 'ferme', 119, 'ferme'],
+    [P('2026-12-19T10:00:00+01:00'), 'ferme', 119, 'ferme']]) {
     a(t);
     const r = await lireGet({ etat: '1' });
     assert.equal(r.status, 200);
@@ -77,8 +77,9 @@ test('GET ?etat=1 : la page /jeu lit la période et le prix à l\'heure du serve
     assert.equal(r.d.prix, prix);
     assert.equal(r.d.fermeture, '2026-12-17T00:00:00+01:00');
     assert.equal(r.d.periode_illimite, pi);
-    assert.equal(r.d.ouverture_illimite, '2026-12-18T00:00:00+01:00');
-    assert.equal(r.d.fermeture_illimite, '2026-12-22T00:00:00+01:00');
+    assert.equal(r.d.ouverture_illimite, '2026-12-14T00:00:00+01:00');
+    assert.equal(r.d.fermeture_illimite, '2026-12-17T00:00:00+01:00');
+    assert.equal(r.d.prix_illimite, pi === 'ferme' ? 500 : 350);
   }
 });
 
@@ -182,12 +183,13 @@ test('2 quater. option A : une clé encore dans ses 72 h passe à 119 € le 17/
   assert.equal((await poster({ action: 'create', t: jeton, renonciation: true })).d.prix, 119);
 });
 
-test('textes : plus aucun « 21/12 » pour le jeu sur /jeu ; la carte Illimité suit son propre calendrier', () => {
+test('textes : plus aucun « 21/12 » sur /jeu ni /illimite ; jeu et Illimité finissent le mercredi 16/12', () => {
   const jeu = readFileSync(new URL('../jeu.html', import.meta.url), 'utf8');
   const illim = readFileSync(new URL('../illimite.html', import.meta.url), 'utf8');
   assert.equal((jeu.match(/79&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59/g) || []).length, 3);
-  assert.doesNotMatch(jeu.replace(/data-pi="cle ouvert">350[^<]*<\/p>/, '').replace(/\/\*[\s\S]*?\*\//g, ''), /21\/12|lundi 21/);
-  assert.match(jeu, /data-pi="cle ouvert">350&nbsp;€ jusqu'au lundi 21\/12/);
+  for (const [f, s] of [['jeu', jeu], ['illimite', illim]]) assert.doesNotMatch(s, /21\/12|lundi 21|22\/12|18\/12/, f);
+  assert.match(jeu, /data-pi="cle ouvert">350&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59, puis 500&nbsp;€/);
+  assert.equal((illim.match(/350&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59/g) || []).length, 3);
   assert.match(illim, /data-pj="ouvert">79&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59, puis 119&nbsp;€/);
   assert.doesNotMatch(illim, /jeu#questions/);
 });

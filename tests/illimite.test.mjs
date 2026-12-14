@@ -1,7 +1,7 @@
-// Page /illimite (décision Damien 12/12/2026), horloge simulée, heure de Paris :
-//   avant le ven. 18/12 00 h 00  → achat direct refusé (comme le jeu)
-//   18/12 → lun. 21/12 23 h 59    → 350 €, paiement unique
-//   à partir du mar. 22/12 00 h 00 → 500 €
+// Page /illimite (décision Damien 12/12, dates du 14/12 : « Illimité s'arrête aussi le 16/12 »), heure de Paris :
+//   avant le lun. 14/12 00 h 00   → achat direct refusé (comme le jeu)
+//   14/12 → mer. 16/12 23 h 59    → 350 €, paiement unique
+//   à partir du jeu. 17/12 00 h 00 → 500 €
 // L'offre de 10 min après le jeu suit le même total (prix de l'Illimité à son ouverture − prix payé).
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,10 +15,10 @@ const lib = await import('../netlify/lib/jeu-lancement.js');
 const { handler } = await import('../netlify/functions/jeu-cle.js');
 
 const P = (iso) => Date.parse(iso); // dates écrites à l'heure de Paris (+01:00)
-const JEU_17_2359 = P('2026-12-17T23:59:59+01:00');
-const VEN_18_0000 = P('2026-12-18T00:00:00+01:00');
-const LUN_21_2359 = P('2026-12-21T23:59:59+01:00');
-const MAR_22_0000 = P('2026-12-22T00:00:00+01:00');
+const DIM_13_2359 = P('2026-12-13T23:59:59+01:00');
+const LUN_14_0000 = P('2026-12-14T00:00:00+01:00');
+const MER_16_2359 = P('2026-12-16T23:59:59+01:00');
+const JEU_17_0000 = P('2026-12-17T00:00:00+01:00');
 const H = 60 * 60 * 1000;
 
 const commandes = [];
@@ -51,25 +51,25 @@ const REP = { prenom: 'Léa', email: 'lea@example.com', q1: 'Je zappe', q2: 'Un 
 const unite = () => commandes.at(-1).purchase_units[0];
 
 
-const SAM_19 = P('2026-12-19T10:00:00+01:00');
+const MAR_15 = P('2026-12-15T12:00:00+01:00');
 const venteIllim = (id) => magasin(lib.STORE).get(`${lib.PREFIX_VENTE}illimite-${id}`).v;
 
-test('prix de l\'Illimité : 350 € jusqu\'au 21/12 23 h 59 (+ minute de grâce), puis 500 €', () => {
-  assert.equal(lib.prixIllimite(JEU_17_2359), 350);
-  assert.equal(lib.prixIllimite(VEN_18_0000), 350);
-  assert.equal(lib.prixIllimite(LUN_21_2359), 350);
-  assert.equal(lib.prixIllimite(MAR_22_0000 + 30_000, lib.GRACE_MS), 350);
-  assert.equal(lib.prixIllimite(MAR_22_0000), 500);
+test('prix de l\'Illimité : 350 € jusqu\'au 16/12 23 h 59 (+ minute de grâce), puis 500 €', () => {
+  assert.equal(lib.prixIllimite(DIM_13_2359), 350);
+  assert.equal(lib.prixIllimite(LUN_14_0000), 350);
+  assert.equal(lib.prixIllimite(MER_16_2359), 350);
+  assert.equal(lib.prixIllimite(JEU_17_0000 + 30_000, lib.GRACE_MS), 350);
+  assert.equal(lib.prixIllimite(JEU_17_0000), 500);
   assert.deepEqual([...lib.PRIX_ILLIM_POSSIBLES].sort((x, y) => x - y), [231, 271, 350, 381, 421, 500]);
 });
 
 test('GET ?etat=1 donne aussi le prix de l\'Illimité', async () => {
-  reset(); a(SAM_19); assert.equal((await lireGet({ etat: '1' })).d.prix_illimite, 350);
-  a(MAR_22_0000); assert.equal((await lireGet({ etat: '1' })).d.prix_illimite, 500);
+  reset(); a(MAR_15); assert.equal((await lireGet({ etat: '1' })).d.prix_illimite, 350);
+  a(JEU_17_0000); assert.equal((await lireGet({ etat: '1' })).d.prix_illimite, 500);
 });
 
-test('achat direct avant le 18/12 : refusé (409), rien chez PayPal', async () => {
-  reset(); a(JEU_17_2359);
+test('achat direct avant le 14/12 : refusé (409), rien chez PayPal', async () => {
+  reset(); a(DIM_13_2359);
   const r = await poster({ action: 'acheter_illimite', renonciation: true });
   assert.equal(r.status, 409);
   assert.equal(r.d.error, 'pas_encore_ouvert');
@@ -77,13 +77,13 @@ test('achat direct avant le 18/12 : refusé (409), rien chez PayPal', async () =
 });
 
 test('achat direct exige la renonciation (L221-28)', async () => {
-  reset(); a(SAM_19);
+  reset(); a(MAR_15);
   assert.equal((await poster({ action: 'acheter_illimite' })).status, 400);
   assert.equal(commandes.length, 0);
 });
 
-test('achat direct du 18/12 au 21/12 : 350 €, custom_id MC-JEU-ILLIM-350, retour /jeu-cle, annulation /illimite', async () => {
-  reset(); a(SAM_19);
+test('achat direct du 14/12 au 16/12 : 350 €, custom_id MC-JEU-ILLIM-350, retour /jeu-cle, annulation /illimite', async () => {
+  reset(); a(MAR_15);
   const r = await poster({ action: 'acheter_illimite', renonciation: true });
   assert.equal(r.status, 201);
   assert.equal(r.d.prix, 350);
@@ -98,17 +98,17 @@ test('achat direct du 18/12 au 21/12 : 350 €, custom_id MC-JEU-ILLIM-350, reto
   assert.ok(trace.renonciation_at);
 });
 
-test('clic à 23 h 59 du 21/12 : 350 € (minute de grâce) ; à partir du 22/12 : 500 €', async () => {
-  reset(); a(MAR_22_0000 - 20_000);
+test('clic à 23 h 59 du 16/12 : 350 € (minute de grâce) ; à partir du 17/12 : 500 €', async () => {
+  reset(); a(JEU_17_0000 - 20_000);
   assert.equal((await poster({ action: 'acheter_illimite', renonciation: true })).d.prix, 350);
-  a(MAR_22_0000 + 2 * 60_000);
+  a(JEU_17_0000 + 2 * 60_000);
   const r = await poster({ action: 'acheter_illimite', renonciation: true });
   assert.equal(r.d.prix, 500);
   assert.match(unite().custom_id, /^MC-JEU-ILLIM-500-/);
 });
 
 test('capture d\'un achat direct : vente Illimité enregistrée, PAS d\'offre de 10 min ensuite', async () => {
-  reset(); a(SAM_19);
+  reset(); a(MAR_15);
   await poster({ action: 'acheter_illimite', renonciation: true });
   captureCustom = unite().custom_id; captureMontant = '350.00'; captureId = 'CAP-I350';
   const c = await poster({ action: 'capture', order_id: 'ORDERDIRECT1' });
@@ -121,38 +121,38 @@ test('capture d\'un achat direct : vente Illimité enregistrée, PAS d\'offre de
 });
 
 test('montant capturé différent du prix : refusé', async () => {
-  reset(); a(SAM_19);
+  reset(); a(MAR_15);
   await poster({ action: 'acheter_illimite', renonciation: true });
   captureCustom = unite().custom_id; captureMontant = '271.00'; captureId = 'CAP-IFAUX';
   assert.equal((await poster({ action: 'capture', order_id: 'ORDERDIRECT1' })).status, 409);
 });
 
 test('client qui avait déjà le jeu et achète l\'Illimité en direct : vente marquée « deja_client » (écart à rembourser)', async () => {
-  reset(); a(SAM_19);
-  // Le 19/12, le jeu est à 119 € (fin du prix de lancement le 16/12).
+  reset(); a(MAR_15);
+  // Le 15/12, le jeu est à 79 € pour tout le monde.
   await poster({ action: 'acheter', renonciation: true });
-  captureCustom = unite().custom_id; captureMontant = '119.00'; captureId = 'CAP-JEU1';
+  captureCustom = unite().custom_id; captureMontant = '79.00'; captureId = 'CAP-JEU1';
   await poster({ action: 'capture', order_id: 'ORDERDIRECT1' });
   await poster({ action: 'acheter_illimite', renonciation: true });
   captureCustom = unite().custom_id; captureMontant = '350.00'; captureId = 'CAP-I2';
   await poster({ action: 'capture', order_id: 'ORDERDIRECT1' });
   const v = venteIllim('CAP-I2');
   assert.equal(v.deja_client.length, 1);
-  assert.equal(v.deja_client[0].prix, 119);
+  assert.equal(v.deja_client[0].prix, 79);
 });
 
 test('offre de 10 min : même total que l\'Illimité au moment où elle s\'ouvre (350 € puis 500 €), figé pendant ses 10 min', async () => {
-  // Jeu à 119 € (depuis le 17/12) le 21/12 à 23 h 55 : offre ouverte avant minuit → 350 − 119 = 231 €,
+  // Jeu à 79 € le 16/12 à 23 h 55 : offre ouverte avant minuit → 350 − 79 = 271 €,
   // même si on paie à 00 h 03.
-  reset(); a(MAR_22_0000 - 5 * 60_000);
+  reset(); a(JEU_17_0000 - 5 * 60_000);
   await poster({ action: 'acheter', renonciation: true });
-  captureCustom = unite().custom_id; captureMontant = '119.00'; captureId = 'CAP-J2355';
+  captureCustom = unite().custom_id; captureMontant = '79.00'; captureId = 'CAP-J2355';
   const c = await poster({ action: 'capture', order_id: 'ORDERDIRECT1' });
-  assert.equal((await poster({ action: 'illimite', u: c.d.illimite })).d.reste, 231);
-  a(MAR_22_0000 + 3 * 60_000);
-  assert.equal((await poster({ action: 'create_illimite', u: c.d.illimite, renonciation: true })).d.prix, 231);
-  // Jeu à 119 € le 22/12 : offre ouverte après minuit → 500 − 119 = 381 €, total 500 € comme en direct.
-  a(MAR_22_0000 + 60 * 60_000);
+  assert.equal((await poster({ action: 'illimite', u: c.d.illimite })).d.reste, 271);
+  a(JEU_17_0000 + 3 * 60_000);
+  assert.equal((await poster({ action: 'create_illimite', u: c.d.illimite, renonciation: true })).d.prix, 271);
+  // Jeu à 119 € le 17/12 : offre ouverte après minuit → 500 − 119 = 381 €, total 500 € comme en direct.
+  a(JEU_17_0000 + 60 * 60_000);
   await poster({ action: 'acheter', renonciation: true });
   captureCustom = unite().custom_id; captureMontant = '119.00'; captureId = 'CAP-J119';
   const c2 = await poster({ action: 'capture', order_id: 'ORDERDIRECT1' });
@@ -176,7 +176,7 @@ const sansCommentaires = (s) => s.replace(/^\s*\/\/.*$|\/\*[\s\S]*?\*\/|<!--[\s\
 test('page /illimite : prix par dates, achat direct au serveur, garantie, CGV, jamais de réduction ni de prix barré', () => {
   const s = lire('illimite.html');
   const t = sansCommentaires(s);
-  assert.match(t, /350&nbsp;€ jusqu'au lundi 21\/12 à 23&nbsp;h&nbsp;59<\/b>, puis 500&nbsp;€, paiement unique\./);
+  assert.match(t, /350&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59<\/b>, puis 500&nbsp;€, paiement unique\./);
   assert.match(t, /data-p="ferme"[\s\S]*?<p class="prix">500&nbsp;€<\/p>/);
   assert.match(t, /action:'acheter_illimite', renonciation:true/);
   assert.match(t, /d\.prix_illimite/);
@@ -207,7 +207,8 @@ test('« déjà dans l\'app » : seulement les morceaux vérifiés, aucune date 
 
 test('CGV : l\'Illimité acheté d\'un coup (350 € puis 500 €), l\'offre après le jeu au même total, sans promesse de remboursement du jeu', () => {
   const c = lire('cgv-jeu.html');
-  assert.match(c, /350 € jusqu'au lundi 21 décembre 2026 à 23 h 59, puis 500 € à partir du mardi 22 décembre 2026 à 0 h 00/);
+  assert.match(c, /350 € jusqu'au mercredi 16 décembre 2026 à 23 h 59, puis 500 € à partir du jeudi 17 décembre 2026 à 0 h 00/);
+  assert.doesNotMatch(c, /21 décembre|22 décembre|18 décembre/);
   assert.match(c, /\(soit 421 € ou 381 €\)/);
   // Décision Damien 12/12 : aucune promesse de remboursement du jeu à qui achète ensuite l'Illimité, ni en CGV ni sur une page.
   for (const f of ['cgv-jeu.html', 'illimite.html', 'jeu.html', 'jeu-cle.html']) assert.doesNotMatch(lire(f), /payé pour le jeu|rembourse ce que tu as payé/, f);
