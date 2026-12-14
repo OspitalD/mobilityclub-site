@@ -360,15 +360,21 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
 .merci .titre-jeu{ font-size:15px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
 .merci h3{ margin-top:8px; font-size:20px; font-weight:800; font-style:italic; letter-spacing:-.6px; line-height:1.2; }
 .merci p:last-child{ margin-top:8px; font-size:14px; font-weight:500; color:var(--os-texte-doux); line-height:1.5; }
-/* ── Bascule du lancement (décision Damien 11/12/2026), heure de Paris ────────────
-   cle    : jusqu'au jeu. 17/12 23 h 59, la clé de 72 h à 79 € (questionnaire)
-   ouvert : du ven. 18/12 00 h 00 au lun. 21/12 23 h 59, 79 € pour tous, achat direct
-   ferme  : à partir du mar. 22/12 00 h 00, 119 €, paiement unique
-   data-p liste les périodes où un bloc se voit. Sans JS : période « cle ». Le prix payé est décidé par le serveur. */
+/* ── Bascule du lancement (décision Damien 14/12/2026 : fin le 16/12), heure de Paris ──
+   ouvert : jusqu'au mer. 16/12 23 h 59, 79 € pour tous, achat direct (sans clé ni questionnaire)
+   ferme  : à partir du jeu. 17/12 00 h 00, 119 €, paiement unique
+   cle    : avant le 14/12 (plus atteint) ; la clé de 72 h reste lisible sur /jeu-cle.
+   data-p liste les périodes du JEU où un bloc se voit ; data-pi celles de l'ILLIMITÉ (carte « L'Illimité »,
+   calendrier inchangé : 350 € jusqu'au lun. 21/12 23 h 59, puis 500 €). Sans JS : « ouvert ». Le prix payé
+   est décidé par le serveur. */
 html[data-periode="cle"] [data-p]:not([data-p~="cle"]),
 html[data-periode="ouvert"] [data-p]:not([data-p~="ouvert"]),
 html[data-periode="ferme"] [data-p]:not([data-p~="ferme"]),
-html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important; }
+html:not([data-periode]) [data-p]:not([data-p~="ouvert"]){ display:none !important; }
+html[data-periode-illimite="cle"] [data-pi]:not([data-pi~="cle"]),
+html[data-periode-illimite="ouvert"] [data-pi]:not([data-pi~="ouvert"]),
+html[data-periode-illimite="ferme"] [data-pi]:not([data-pi~="ferme"]),
+html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none !important; }
 .achat .renonce{ margin-top:2px; display:grid; grid-template-columns:22px 1fr; gap:10px; align-items:start; font-size:13px; font-weight:500; color:var(--os-texte-doux); line-height:1.45; cursor:pointer; text-align:left; }
 .garantie{ margin:10px 0 0; font-size:13px; font-weight:600; line-height:1.45; color:var(--os-texte-doux); }
 .achat .renonce input{ width:20px; height:20px; margin-top:1px; accent-color:#3ECFA0; }
@@ -394,8 +400,10 @@ html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important;
 <script>
 /* Période d'abord lue sur l'horloge de l'appareil (pas d'éclair au chargement), puis corrigée par le serveur. */
 (function(){
-  var n=Date.now(), o=Date.parse('2026-12-18T00:00:00+01:00'), f=Date.parse('2026-12-22T00:00:00+01:00');
+  var n=Date.now(), o=Date.parse('2026-12-14T00:00:00+01:00'), f=Date.parse('2026-12-17T00:00:00+01:00');
+  var oi=Date.parse('2026-12-18T00:00:00+01:00'), fi=Date.parse('2026-12-22T00:00:00+01:00');
   document.documentElement.setAttribute('data-periode', n<o?'cle':(n<f?'ouvert':'ferme'));
+  document.documentElement.setAttribute('data-periode-illimite', n<oi?'cle':(n<fi?'ouvert':'ferme'));
 })();
 </script>
 </head>
@@ -428,7 +436,7 @@ html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important;
         <p class="palier-nom">Le jeu + Habitude, à vie</p>
         <p class="prix">79&nbsp;€</p>
         <p class="semaine">une fois, ou 4&nbsp;×&nbsp;19,75&nbsp;€. Pas d'abonnement.</p>
-        <p class="prix-ensuite"><b>79&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59</b>, puis 119&nbsp;€, paiement unique.</p>
+        <p class="prix-ensuite"><b>79&nbsp;€ jusqu'au mercredi 16/12 à 23&nbsp;h&nbsp;59</b>, puis 119&nbsp;€, paiement unique.</p>
       </div>
     </div>
     <div class="h-prix" data-p="ferme">
@@ -472,7 +480,7 @@ html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important;
         <p class="m-nom">Le jeu</p>
         <p class="m-quoi">Ta mobilité + la cartouche Habitude, à vie.</p>
         <p class="m-prix" data-p="cle">119&nbsp;€, ou 79&nbsp;€ avec ta clé</p>
-        <p class="m-prix" data-p="ouvert">79&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59, puis 119&nbsp;€</p>
+        <p class="m-prix" data-p="ouvert">79&nbsp;€ jusqu'au mercredi 16/12 à 23&nbsp;h&nbsp;59, puis 119&nbsp;€</p>
         <p class="m-prix" data-p="ferme">119&nbsp;€</p>
         <p class="m-unique">Paiement unique. Les autres cartouches se paient à part.</p>
         <a class="m-aller" href="/jeu">Voir le jeu</a><span class="m-ici">Tu es ici</span>
@@ -480,8 +488,8 @@ html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important;
       <div class="marche or">
         <p class="m-nom">L’Illimité</p>
         <p class="m-quoi">Tout, pour toujours&nbsp;: le jeu, Habitude et toutes les cartouches à venir.</p>
-        <p class="m-prix" data-p="cle ouvert">350&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59, puis 500&nbsp;€</p>
-        <p class="m-prix" data-p="ferme">500&nbsp;€</p>
+        <p class="m-prix" data-pi="cle ouvert">350&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59, puis 500&nbsp;€</p>
+        <p class="m-prix" data-pi="ferme">500&nbsp;€</p>
         <p class="m-unique">Paiement unique. Tu n'achètes plus jamais une cartouche.</p>
         <a class="m-aller" href="/illimite">Voir l’Illimité</a><span class="m-ici">Tu es ici</span>
       </div>
@@ -589,7 +597,7 @@ html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important;
     <ol class="etapes">
       <li data-p="cle"><span class="n jeu">01</span><span class="quand">Tu réponds aux 2 questions</span><span class="quoi">1&nbsp;minute, depuis ton téléphone.</span></li>
       <li data-p="cle"><span class="n jeu">02</span><span class="quand">Ton lien arrive par mail</span><span class="quoi">79&nbsp;€ pendant 72&nbsp;h. Passé ce délai&nbsp;: 119&nbsp;€, paiement unique.</span></li>
-      <li data-p="ouvert"><span class="n jeu">01</span><span class="quand">Tu paies une fois</span><span class="quoi">79&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59, puis 119&nbsp;€, paiement unique.</span></li>
+      <li data-p="ouvert"><span class="n jeu">01</span><span class="quand">Tu paies une fois</span><span class="quoi">79&nbsp;€ jusqu'au mercredi 16/12 à 23&nbsp;h&nbsp;59, puis 119&nbsp;€, paiement unique.</span></li>
       <li data-p="ferme"><span class="n jeu">01</span><span class="quand">Tu paies une fois</span><span class="quoi">119&nbsp;€, paiement unique. Pas d'abonnement.</span></li>
       <li data-p="ouvert ferme"><span class="n jeu">02</span><span class="quand">Ton accès arrive par mail</span><span class="quoi">Sur l’e-mail de ton compte PayPal, dans les minutes qui suivent.</span></li>
       <li><span class="n jeu">03</span><span class="quand">Tu joues</span><span class="quoi">Ton accès au jeu s'ouvre dès le paiement. Habitude arrive en janvier.</span></li>
@@ -678,7 +686,7 @@ html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important;
 })();
 </script>
 <script>
-/* Bascule du lancement : la période vient du SERVEUR (GET ?etat=1). L'achat direct (dès le 18/12) crée la
+/* Bascule du lancement : la période vient du SERVEUR (GET ?etat=1). L'achat direct (dès le 14/12) crée la
    commande au prix décidé par le serveur ; le retour de PayPal passe par /jeu-cle (capture + bienvenue). */
 (function(){
   var API='/.netlify/functions/jeu-cle', html=document.documentElement;
@@ -688,11 +696,12 @@ html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important;
   function poser(d){
     if(!d||['cle','ouvert','ferme'].indexOf(d.periode)<0) return;
     html.setAttribute('data-periode', d.periode); prix=d.prix;
+    if(['cle','ouvert','ferme'].indexOf(d.periode_illimite)>=0) html.setAttribute('data-periode-illimite', d.periode_illimite);
     $('acheter').textContent='Payer '+eur(prix)+' avec PayPal';
-    // Page restée ouverte au passage de minuit (18/12 ou 22/12) : on relit l'état à l'heure du serveur.
+    // Page restée ouverte au passage de minuit (17/12, 18/12 ou 22/12) : on relit l'état à l'heure du serveur.
     clearTimeout(minuterie);
     var ecart=Date.parse(d.maintenant)-Date.now(); if(isNaN(ecart)) ecart=0;
-    var prochain=[Date.parse(d.ouverture),Date.parse(d.fermeture)].filter(function(t){ return t>Date.now()+ecart; })[0];
+    var prochain=[d.ouverture,d.fermeture,d.ouverture_illimite,d.fermeture_illimite].map(Date.parse).filter(function(t){ return t>Date.now()+ecart; }).sort(function(a,b){ return a-b; })[0];
     if(prochain&&prochain-(Date.now()+ecart)<2147483647) minuterie=setTimeout(lire, prochain-(Date.now()+ecart)+1000);
   }
   function lire(){
