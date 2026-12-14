@@ -1,0 +1,108 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFileSync, existsSync } from 'node:fs';
+import { join, extname } from 'node:path';
+const ROOT = '/Users/damienospital/Projects/mobilityclub-site/.claude/worktrees/methode-ikea-paywall-318841';
+await import(ROOT + '/tests/_kit-blobs-mock.mjs');
+process.env.PAYPAL_CLIENT_ID = 'id'; process.env.PAYPAL_CLIENT_SECRET = 'secret'; process.env.RESEND_API_KEY = 're_test';
+const { handler } = await import(ROOT + '/netlify/functions/jeu-cle.js');
+const { chromium } = await import('playwright');
+
+const commandes = [];
+const vraiFetch = globalThis.fetch;
+globalThis.fetch = async (url, opts = {}) => {
+  const u = String(url);
+  if (u.endsWith('/v1/oauth2/token')) return new Response(JSON.stringify({ access_token: 't' }), { status: 200 });
+  if (u.includes('paypal')) { commandes.push(JSON.parse(opts.body || '{}')); return new Response(JSON.stringify({ id: 'O1', links: [{ rel: 'payer-action', href: 'https://paypal.test/ok' }] }), { status: 201 }); }
+  return vraiFetch(url, opts);
+};
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const srv = createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (p === '/') p = '/index.html';
+  let f = join(ROOT, p); if (!extname(f) && existsSync(f + '.html')) f += '.html';
+  if (!existsSync(f)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f));
+}).listen(0);
+const BASE = `http://localhost:${srv.address().port}`;
+
+const enHeure = async (t, fn) => { const r = Date.now; Date.now = () => t; try { return await fn(); } finally { Date.now = r; } };
+const CAS = [
+  ['15-12', '2026-12-15T12:00:00+01:00', 79],
+  ['16-12-2358', '2026-12-16T23:58:00+01:00', 79],
+  ['17-12-0001', '2026-12-17T00:01:00+01:00', 119],
+];
+const browser = await chromium.launch({ executablePath: '/Users/damienospital/Library/Caches/ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+for (const [nom, iso, prix] of CAS) {
+  test(`/jeu le ${iso}`, async () => {
+    const T = Date.parse(iso);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const page = await ctx.newPage();
+    await page.clock.install({ time: T });
+    await page.route('**/.netlify/functions/jeu-cle**', async (route) => {
+      const rq = route.request(); const u = new URL(rq.url());
+      const r = await enHeure(T, () => handler({ httpMethod: rq.method(), queryStringParameters: Object.fromEntries(u.searchParams), body: rq.postData() || '' }));
+      await route.fulfill({ status: r.statusCode, contentType: 'application/json', body: r.body });
+    });
+    await page.route('https://paypal.test/**', (r) => r.fulfill({ contentType: 'text/html', body: '<h1>PayPal (simulé)</h1>' }));
+    await page.goto(BASE + '/jeu'); await page.waitForTimeout(500);
+    const vis = async (sel) => page.locator(sel).filter({ visible: true }).allInnerTexts();
+    const heros = (await vis('.h-prix')).join(' | ');
+    const marches = (await vis('.marche .m-prix')).join(' | ');
+    const etapes = (await vis('.etapes li')).join(' | ');
+    const bouton = await page.locator('#acheter').innerText();
+    console.log(`\n[${nom}] HÉROS: ${heros}\n[${nom}] CARTES: ${marches}\n[${nom}] ÉTAPES: ${etapes}\n[${nom}] BOUTON: ${bouton}`);
+    assert.equal(await page.locator('#questions').isVisible(), false, 'questionnaire caché');
+    assert.match(bouton, new RegExp(`Payer ${prix}\\s€`));
+    assert.doesNotMatch(heros + marches + etapes, /lundi 21\/12 à 23.h.59, puis 119/);
+    if (prix === 79) assert.match(heros, /79 € jusqu'au mercredi 16\/12 à 23 h 59, puis 119 €/);
+    else assert.doesNotMatch(heros, /79/);
+    assert.match(marches, /350 € jusqu'au lundi 21\/12 à 23 h 59, puis 500 €/, "carte Illimité inchangée");
+    await page.screenshot({ path: `out/jeu-${nom}.png` });
+    await page.locator('.marches-bloc').screenshot({ path: `out/jeu-${nom}-cartes.png` });
+    // Achat : montant envoyé à PayPal
+    commandes.length = 0;
+    await page.check('#renonce-achat'); await page.click('#acheter');
+    await page.waitForURL('https://paypal.test/**');
+    const pu = commandes.at(-1).purchase_units[0];
+    console.log(`[${nom}] PAYPAL: ${pu.amount.value} ${pu.amount.currency_code} custom_id=${pu.custom_id.slice(0, 14)}…`);
+    assert.equal(pu.amount.value, prix.toFixed(2));
+    await ctx.close();
+  });
+}
+test('/illimite le 15/12 : achat Illimité pas encore ouvert, carte jeu à 79 € jusqu\'au 16/12', async () => {
+  const T = Date.parse('2026-12-15T12:00:00+01:00');
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage(); await page.clock.install({ time: T });
+  await page.route('**/.netlify/functions/jeu-cle**', async (route) => {
+    const rq = route.request(); const u = new URL(rq.url());
+    const r = await enHeure(T, () => handler({ httpMethod: rq.method(), queryStringParameters: Object.fromEntries(u.searchParams), body: rq.postData() || '' }));
+    await route.fulfill({ status: r.statusCode, contentType: 'application/json', body: r.body });
+  });
+  await page.goto(BASE + '/illimite'); await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.periode), 'cle');
+  const cartes = (await page.locator('.marche .m-prix').filter({ visible: true }).allInnerTexts()).join(' | ');
+  console.log('\n[illimite 15-12] CARTES: ' + cartes);
+  assert.match(cartes, /79 € jusqu'au mercredi 16\/12/);
+  await page.locator('.marches-bloc').screenshot({ path: 'out/illimite-15-12-cartes.png' });
+  await ctx.close();
+});
+test('/jeu ouverte à 23 h 59 le 16/12 : passe seule à 119 € à minuit', async () => {
+  let T = Date.parse('2026-12-16T23:59:30+01:00');
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage(); await page.clock.install({ time: T });
+  await page.route('**/.netlify/functions/jeu-cle**', async (route) => {
+    const rq = route.request(); const u = new URL(rq.url());
+    const r = await enHeure(T, () => handler({ httpMethod: rq.method(), queryStringParameters: Object.fromEntries(u.searchParams), body: rq.postData() || '' }));
+    await route.fulfill({ status: r.statusCode, contentType: 'application/json', body: r.body });
+  });
+  await page.goto(BASE + '/jeu'); await page.waitForTimeout(300);
+  assert.match(await page.locator('#acheter').innerText(), /79/);
+  T += 2 * 60 * 1000; await page.clock.fastForward('02:00'); await page.waitForTimeout(500);
+  const b = await page.locator('#acheter').innerText();
+  console.log('[minuit] BOUTON après 00 h 00 : ' + b);
+  assert.match(b, /119/);
+  await ctx.close();
+});
+test('fin', async () => { await browser.close(); srv.close(); });

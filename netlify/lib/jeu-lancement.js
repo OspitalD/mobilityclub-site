@@ -32,30 +32,36 @@ export const emailPlausible = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normal
 export const JETON_RE = /^[A-Za-z0-9_-]{32}$/;
 export const nouveauJeton = () => randomBytes(24).toString('base64url');
 
-// ── Ouverture du lancement (décision Damien 11/12/2026) ──────────────────────────────────────────
-// Heure de Paris (CET, UTC+1 en décembre) :
-//   avant le ven. 18/12 00 h 00     → « cle »    : 79 € seulement avec une clé de 72 h (questionnaire)
-//   du 18/12 00 h 00 au 21/12 23 h 59 → « ouvert » : 79 € pour tout le monde, sans clé ni questionnaire
-//   à partir du mar. 22/12 00 h 00  → « ferme »  : 119 €, paiement unique
-// Le serveur décide seul du prix avec ces dates ; la page /jeu ne fait que les afficher.
-export const OUVERTURE = '2026-12-18T00:00:00+01:00';
-export const FERMETURE = '2026-12-22T00:00:00+01:00';
+// ── Ouverture du lancement ────────────────────────────────────────────────────────────────────────
+// Le jeu (décision Damien 14/12/2026 : « on se cale sur le skill lancement avec fin le 16/12 »), heure de Paris :
+//   avant le lun. 14/12 00 h 00       → « cle »    : 79 € seulement avec une clé de 72 h (questionnaire)
+//   du 14/12 00 h 00 au mer. 16/12 23 h 59 → « ouvert » : 79 € pour tout le monde, sans clé ni questionnaire
+//   à partir du jeu. 17/12 00 h 00    → « ferme »  : 119 €, paiement unique
+// L'Illimité garde son calendrier du 11-12/12 (achat direct dès le ven. 18/12, 350 € jusqu'au lun. 21/12
+// 23 h 59, puis 500 €) tant que Damien n'a pas tranché : dates séparées ci-dessous.
+// Le serveur décide seul du prix avec ces dates ; les pages ne font que les afficher.
+export const OUVERTURE = '2026-12-14T00:00:00+01:00';
+export const FERMETURE = '2026-12-17T00:00:00+01:00';
+export const OUVERTURE_ILLIM = '2026-12-18T00:00:00+01:00';
+export const FERMETURE_ILLIM = '2026-12-22T00:00:00+01:00';
 const T_OUVERTURE = Date.parse(OUVERTURE);
 const T_FERMETURE = Date.parse(FERMETURE);
 
-// Pur. `grace` prolonge l'ouverture (le temps de passer chez PayPal après un clic à 23 h 59).
-export const periode = (now = Date.now(), grace = 0) => {
+const periodeEntre = (debut, fin) => (now = Date.now(), grace = 0) => {
   const n = Number(now);
-  if (n < T_OUVERTURE) return 'cle';
-  if (n < T_FERMETURE + grace) return 'ouvert';
+  if (n < debut) return 'cle';
+  if (n < fin + grace) return 'ouvert';
   return 'ferme';
 };
+// Pur. `grace` prolonge l'ouverture (le temps de passer chez PayPal après un clic à 23 h 59).
+export const periode = periodeEntre(T_OUVERTURE, T_FERMETURE);
+export const periodeIllim = periodeEntre(Date.parse(OUVERTURE_ILLIM), Date.parse(FERMETURE_ILLIM));
 export const prixPublic = (now = Date.now(), grace = 0) => (periode(now, grace) === 'ouvert' ? PRIX_CLE : PRIX_PLEIN);
 
 const texte = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // Pur : le prix au moment `now` pour une clé. Pendant l'ouverture, 79 € pour tous, clé expirée ou non.
-// À partir de la fermeture (mar. 22/12 00 h 00), 119 € pour TOUS, même une clé encore dans ses 72 h
+// À partir de la fermeture (jeu. 17/12 00 h 00), 119 € pour TOUS, même une clé encore dans ses 72 h
 // (décision Damien 11/12, option A : la règle publique « puis 119 € » vaut pour tout le monde).
 const cleVivante = (cle, now, grace) => Boolean(cle) && Number.isFinite(Date.parse(cle.fin)) && Number(now) < Date.parse(cle.fin) + grace;
 export const prixCle = (cle, now = Date.now(), grace = 0) => {
@@ -65,7 +71,7 @@ export const prixCle = (cle, now = Date.now(), grace = 0) => {
 };
 
 // Pur : jusqu'à quand cette personne paie 79 € (pour le décompte et le mail). null si c'est déjà 119 €.
-// Jamais au-delà de la fermeture : une clé posée le 20/12 affiche lundi 21/12 23 h 59, pas sa fin de 72 h.
+// Jamais au-delà de la fermeture : une clé posée le 15/12 affiche mercredi 16/12 23 h 59, pas sa fin de 72 h.
 export const finPrixCle = (cle, now = Date.now()) => {
   if (prixCle(cle, now) !== PRIX_CLE) return null;
   const finCle = cleVivante(cle, now, 0) ? Date.parse(cle.fin) : 0;
@@ -129,7 +135,7 @@ export const inscrire = async (S, { prenom, email, q1, q2, source }, now = Date.
   return { cle, nouvelle: false };
 };
 
-// Minuit pile s'écrit « 23 h 59 » la veille (« jusqu'au lundi 21 décembre à 23 h 59 », jamais « mardi à 00 h 00 »).
+// Minuit pile s'écrit « 23 h 59 » la veille (« jusqu'au mercredi 16 décembre à 23 h 59 », jamais « jeudi à 00 h 00 »).
 const minuitVeille = (iso) => {
   const t = Date.parse(iso);
   const hm = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(t));
@@ -201,7 +207,7 @@ export const enregistrerVenteJeu = async ({ captureId, orderId, prix, montant, e
 // « le jeu puis l'Illimité » ne coûte jamais moins que l'Illimité acheté d'un coup.
 export const PRIX_ILLIMITE = 350; // prix de lancement (et total des offres ouvertes avant ce changement)
 export const PRIX_ILLIMITE_PLEIN = 500;
-export const prixIllimite = (now = Date.now(), grace = 0) => (periode(now, grace) === 'ferme' ? PRIX_ILLIMITE_PLEIN : PRIX_ILLIMITE);
+export const prixIllimite = (now = Date.now(), grace = 0) => (periodeIllim(now, grace) === 'ferme' ? PRIX_ILLIMITE_PLEIN : PRIX_ILLIMITE);
 export const DUREE_ILLIM_MS = 10 * 60 * 1000;
 export const PREFIX_ILLIM = 'illimite/';
 export const CUSTOM_ILLIM = 'MC-JEU-ILLIM-';

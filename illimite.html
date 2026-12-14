@@ -369,6 +369,11 @@ html[data-periode="cle"] [data-p]:not([data-p~="cle"]),
 html[data-periode="ouvert"] [data-p]:not([data-p~="ouvert"]),
 html[data-periode="ferme"] [data-p]:not([data-p~="ferme"]),
 html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important; }
+/* data-pj : périodes du JEU (carte « Le jeu »), calendrier du 14/12 : 79 € jusqu'au mer. 16/12 23 h 59, puis 119 €. */
+html[data-periode-jeu="cle"] [data-pj]:not([data-pj~="cle"]),
+html[data-periode-jeu="ouvert"] [data-pj]:not([data-pj~="ouvert"]),
+html[data-periode-jeu="ferme"] [data-pj]:not([data-pj~="ferme"]),
+html:not([data-periode-jeu]) [data-pj]:not([data-pj~="ouvert"]){ display:none !important; }
 .achat .renonce{ margin-top:2px; display:grid; grid-template-columns:22px 1fr; gap:10px; align-items:start; font-size:13px; font-weight:500; color:var(--os-texte-doux); line-height:1.45; cursor:pointer; text-align:left; }
 .garantie{ margin:10px 0 0; font-size:13px; font-weight:600; line-height:1.45; color:var(--os-texte-doux); }
 .achat .renonce input{ width:20px; height:20px; margin-top:1px; accent-color:#3ECFA0; }
@@ -414,6 +419,8 @@ html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important;
 (function(){
   var n=Date.now(), o=Date.parse('2026-12-18T00:00:00+01:00'), f=Date.parse('2026-12-22T00:00:00+01:00');
   document.documentElement.setAttribute('data-periode', n<o?'cle':(n<f?'ouvert':'ferme'));
+  var oj=Date.parse('2026-12-14T00:00:00+01:00'), fj=Date.parse('2026-12-17T00:00:00+01:00');
+  document.documentElement.setAttribute('data-periode-jeu', n<oj?'cle':(n<fj?'ouvert':'ferme'));
 })();
 </script>
 </head>
@@ -468,7 +475,7 @@ html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important;
       <p class="note">Une fois, ou en 4 fois avec PayPal. Ton accès s’ouvre dès le paiement, sur l’e-mail de ton compte PayPal.</p>
     </div>
     <div class="h-cta" data-p="cle">
-      <p class="avant-ouverture">L’Illimité s’achète ici à partir du <b>vendredi 18/12 à 0&nbsp;h&nbsp;00</b>. D’ici là, prends le jeu avec ta clé à 79&nbsp;€&nbsp;: juste après ton achat, tu peux passer à l’Illimité pour 271&nbsp;€, soit 350&nbsp;€ en tout. <a href="/jeu#questions">Recevoir ma clé</a></p>
+      <p class="avant-ouverture">L’Illimité s’achète ici à partir du <b>vendredi 18/12 à 0&nbsp;h&nbsp;00</b>. D’ici là, prends le jeu&nbsp;: juste après ton achat, tu peux passer à l’Illimité pour 350&nbsp;€ en tout, ce que tu viens de payer compris. <a href="/jeu">Voir le jeu</a></p>
     </div>
   </main>
 
@@ -479,9 +486,9 @@ html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important;
       <div class="marche">
         <p class="m-nom">Le jeu</p>
         <p class="m-quoi">Ta mobilité + la cartouche Habitude, à vie.</p>
-        <p class="m-prix" data-p="cle">119&nbsp;€, ou 79&nbsp;€ avec ta clé</p>
-        <p class="m-prix" data-p="ouvert">79&nbsp;€ jusqu'au lundi 21/12 à 23&nbsp;h&nbsp;59, puis 119&nbsp;€</p>
-        <p class="m-prix" data-p="ferme">119&nbsp;€</p>
+        <p class="m-prix" data-pj="cle">119&nbsp;€, ou 79&nbsp;€ avec ta clé</p>
+        <p class="m-prix" data-pj="ouvert">79&nbsp;€ jusqu'au mercredi 16/12 à 23&nbsp;h&nbsp;59, puis 119&nbsp;€</p>
+        <p class="m-prix" data-pj="ferme">119&nbsp;€</p>
         <p class="m-unique">Paiement unique. Les autres cartouches se paient à part.</p>
         <a class="m-aller" href="/jeu">Voir le jeu</a><span class="m-ici">Tu es ici</span>
       </div>
@@ -607,11 +614,14 @@ html:not([data-periode]) [data-p]:not([data-p~="cle"]){ display:none !important;
   var prix=null, minuterie=null;
   function bouton(){ $('acheter').textContent='Payer '+eur(prix)+' avec PayPal'; }
   function poser(d){
-    if(!d||['cle','ouvert','ferme'].indexOf(d.periode)<0||!d.prix_illimite) return;
-    html.setAttribute('data-periode', d.periode); prix=d.prix_illimite; bouton();
+    // L'Illimité a son calendrier (periode_illimite) ; « periode » est celle du jeu (carte « Le jeu »).
+    var pi=d&&(d.periode_illimite||d.periode);
+    if(!d||['cle','ouvert','ferme'].indexOf(pi)<0||!d.prix_illimite) return;
+    html.setAttribute('data-periode', pi); prix=d.prix_illimite; bouton();
+    if(['cle','ouvert','ferme'].indexOf(d.periode)>=0&&d.periode_illimite) html.setAttribute('data-periode-jeu', d.periode);
     clearTimeout(minuterie);
     var ecart=Date.parse(d.maintenant)-Date.now(); if(isNaN(ecart)) ecart=0;
-    var prochain=[Date.parse(d.ouverture),Date.parse(d.fermeture)].filter(function(t){ return t>Date.now()+ecart; })[0];
+    var prochain=[d.ouverture,d.fermeture,d.ouverture_illimite,d.fermeture_illimite].map(Date.parse).filter(function(t){ return t>Date.now()+ecart; }).sort(function(a,b){ return a-b; })[0];
     if(prochain&&prochain-(Date.now()+ecart)<2147483647) minuterie=setTimeout(lire, prochain-(Date.now()+ecart)+1000);
   }
   function lire(){

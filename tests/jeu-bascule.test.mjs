@@ -1,7 +1,7 @@
-// Bascule de prix du lancement du jeu (décision Damien 11/12/2026), horloge simulée, heure de Paris :
-//   jusqu'au jeu. 17/12 23 h 59      → clé personnelle de 72 h à 79 € (questionnaire), sinon 119 €
-//   ven. 18/12 00 h 00 → lun. 21/12 23 h 59 → 79 € pour tout le monde, achat direct sans clé
-//   à partir du mar. 22/12 00 h 00   → 119 €, paiement unique
+// Bascule de prix du lancement du jeu (décision Damien 14/12/2026 : fin le 16/12), horloge simulée, heure de Paris :
+//   jusqu'au mer. 16/12 23 h 59      → 79 € pour tout le monde, achat direct sans clé ni questionnaire
+//   à partir du jeu. 17/12 00 h 00   → 119 €, paiement unique (même avec une clé encore dans ses 72 h)
+// L'Illimité garde son calendrier (tests/illimite.test.mjs).
 // Le prix vérifié côté serveur suit ces dates : c'est ce qu'on teste ici, pas l'affichage.
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,10 +15,13 @@ const lib = await import('../netlify/lib/jeu-lancement.js');
 const { handler } = await import('../netlify/functions/jeu-cle.js');
 
 const P = (iso) => Date.parse(iso); // dates écrites à l'heure de Paris (+01:00)
-const JEU_17_2359 = P('2026-12-17T23:59:59+01:00');
-const VEN_18_0000 = P('2026-12-18T00:00:00+01:00');
-const LUN_21_2359 = P('2026-12-21T23:59:59+01:00');
-const MAR_22_0000 = P('2026-12-22T00:00:00+01:00');
+const DIM_13_2359 = P('2026-12-13T23:59:59+01:00');
+const LUN_14_0000 = P('2026-12-14T00:00:00+01:00');
+const MAR_15_1200 = P('2026-12-15T12:00:00+01:00');
+const MER_16_2358 = P('2026-12-16T23:58:00+01:00');
+const MER_16_2359 = P('2026-12-16T23:59:59+01:00');
+const JEU_17_0000 = P('2026-12-17T00:00:00+01:00');
+const JEU_17_0001 = P('2026-12-17T00:01:00+01:00');
 const H = 60 * 60 * 1000;
 
 const commandes = [];
@@ -50,62 +53,37 @@ const REP = { prenom: 'Léa', email: 'lea@example.com', q1: 'Je zappe', q2: 'Un 
 const unite = () => commandes.at(-1).purchase_units[0];
 
 test('période : bornes exactes à l\'heure de Paris', () => {
-  assert.equal(lib.periode(JEU_17_2359), 'cle');
-  assert.equal(lib.periode(VEN_18_0000), 'ouvert');
-  assert.equal(lib.periode(LUN_21_2359), 'ouvert');
-  assert.equal(lib.periode(MAR_22_0000), 'ferme');
-  assert.equal(lib.prixPublic(JEU_17_2359), 119);
-  assert.equal(lib.prixPublic(VEN_18_0000), 79);
-  assert.equal(lib.prixPublic(LUN_21_2359), 79);
-  assert.equal(lib.prixPublic(MAR_22_0000), 119);
+  assert.equal(lib.periode(DIM_13_2359), 'cle');
+  for (const t of [LUN_14_0000, MAR_15_1200, MER_16_2358, MER_16_2359]) {
+    assert.equal(lib.periode(t), 'ouvert');
+    assert.equal(lib.prixPublic(t), 79);
+  }
+  assert.equal(lib.periode(JEU_17_0000), 'ferme');
+  assert.equal(lib.prixPublic(JEU_17_0000), 119);
+  assert.equal(lib.prixPublic(JEU_17_0001), 119);
   // 60 s de grâce pour un clic à 23 h 59 : la commande reste à 79 €, jamais au-delà.
-  assert.equal(lib.prixPublic(MAR_22_0000 + 30 * 1000, lib.GRACE_MS), 79);
-  assert.equal(lib.prixPublic(MAR_22_0000 + 61 * 1000, lib.GRACE_MS), 119);
+  assert.equal(lib.prixPublic(JEU_17_0000 + 30 * 1000, lib.GRACE_MS), 79);
+  assert.equal(lib.prixPublic(JEU_17_0000 + 61 * 1000, lib.GRACE_MS), 119);
 });
 
-test('GET ?etat=1 : la page /jeu lit la période et le prix à l\'heure du serveur', async () => {
+test('GET ?etat=1 : la page /jeu lit la période et le prix à l\'heure du serveur ; l\'Illimité garde ses dates', async () => {
   reset();
-  for (const [t, periode, prix] of [[JEU_17_2359, 'cle', 119], [VEN_18_0000, 'ouvert', 79], [MAR_22_0000, 'ferme', 119]]) {
+  for (const [t, periode, prix, pi] of [[MAR_15_1200, 'ouvert', 79, 'cle'], [MER_16_2358, 'ouvert', 79, 'cle'], [JEU_17_0001, 'ferme', 119, 'cle'],
+    [P('2026-12-19T10:00:00+01:00'), 'ferme', 119, 'ouvert'], [P('2026-12-22T00:00:00+01:00'), 'ferme', 119, 'ferme']]) {
     a(t);
     const r = await lireGet({ etat: '1' });
     assert.equal(r.status, 200);
     assert.equal(r.d.periode, periode);
     assert.equal(r.d.prix, prix);
-    assert.equal(r.d.fermeture, '2026-12-22T00:00:00+01:00');
+    assert.equal(r.d.fermeture, '2026-12-17T00:00:00+01:00');
+    assert.equal(r.d.periode_illimite, pi);
+    assert.equal(r.d.ouverture_illimite, '2026-12-18T00:00:00+01:00');
+    assert.equal(r.d.fermeture_illimite, '2026-12-22T00:00:00+01:00');
   }
 });
 
-test('1. jusqu\'au 17/12 23 h 59 : rien ne change, clé de 72 h à 79 €, achat direct refusé', async () => {
-  reset(); a(JEU_17_2359 - 24 * H);
-  await poster({ action: 'inscrire', ...REP });
-  const cle = cleDe(REP.email);
-  assert.equal(Date.parse(cle.fin) - Date.now(), 72 * H);
-  assert.equal(cle.reponses[0].source, 'avent');
-  assert.equal(cle.source, 'avent');
-  assert.match(mails[0].html, /79 €<\/b> jusqu'au <b>/);
-
-  const direct = await poster({ action: 'acheter', renonciation: true });
-  assert.equal(direct.status, 409);
-  assert.equal(direct.d.error, 'pas_encore_ouvert');
-  assert.equal(commandes.length, 0);
-
-  a(JEU_17_2359);
-  const r = await poster({ action: 'create', t: cle.jeton, renonciation: true });
-  assert.equal(r.d.prix, 79);
-  assert.match(unite().custom_id, /^MC-JEU-79-/);
-});
-
-test('1 bis. avant le 18/12, une clé expirée retombe à 119 € (comportement d\'avant)', async () => {
-  reset(); a(P('2026-12-10T10:00:00+01:00'));
-  await poster({ action: 'inscrire', ...REP });
-  const { jeton } = cleDe(REP.email);
-  a(JEU_17_2359);
-  assert.equal((await lireGet({ t: jeton })).d.prix, 119);
-  assert.equal((await poster({ action: 'create', t: jeton, renonciation: true })).d.prix, 119);
-});
-
-test('2. du 18/12 00 h 00 au 21/12 23 h 59 : 79 € pour tout le monde, sans clé ni questionnaire', async () => {
-  for (const t of [VEN_18_0000, P('2026-12-20T15:00:00+01:00'), LUN_21_2359]) {
+test('1. 15/12 et 16/12 23 h 58 : 79 € pour tout le monde, sans clé ni questionnaire (montant PayPal = 79.00)', async () => {
+  for (const t of [LUN_14_0000, MAR_15_1200, MER_16_2358, MER_16_2359]) {
     reset(); a(t);
     const r = await poster({ action: 'acheter', renonciation: true });
     assert.equal(r.status, 201);
@@ -123,27 +101,34 @@ test('2. du 18/12 00 h 00 au 21/12 23 h 59 : 79 € pour tout le monde, sans cl�
   }
 });
 
-test('2 bis. pendant l\'ouverture, une clé expirée remonte à 79 €, fin affichée = lundi 21/12 23 h 59', async () => {
-  reset(); a(P('2026-12-14T09:00:00+01:00'));
+test('1 bis. avant le 14/12 (ancien plan), l\'achat direct était refusé', async () => {
+  reset(); a(DIM_13_2359);
+  const direct = await poster({ action: 'acheter', renonciation: true });
+  assert.equal(direct.status, 409);
+  assert.equal(commandes.length, 0);
+});
+
+test('1 ter. clé posée avant : 79 € jusqu\'au 16/12, fin affichée = mercredi 16 décembre à 23 h 59', async () => {
+  reset(); a(P('2026-12-10T10:00:00+01:00'));
   await poster({ action: 'inscrire', ...REP });
   const { jeton } = cleDe(REP.email);
-  a(P('2026-12-19T12:00:00+01:00')); // clé finie le 17/12 à 9 h
+  a(MAR_15_1200); // clé finie le 13/12 : l'ouverture la remonte à 79 €
   const g = await lireGet({ t: jeton });
   assert.equal(g.d.prix, 79);
-  assert.equal(g.d.fin, new Date(MAR_22_0000).toISOString());
-  assert.equal(lib.finLisible(g.d.fin), 'lundi 21 décembre à 23 h 59');
+  assert.equal(g.d.fin, new Date(JEU_17_0000).toISOString());
+  assert.equal(lib.finLisible(g.d.fin), 'mercredi 16 décembre à 23 h 59');
   assert.equal((await poster({ action: 'create', t: jeton, renonciation: true })).d.prix, 79);
 });
 
-test('2 ter. l\'achat direct exige la renonciation (L221-28), sans rien créer chez PayPal', async () => {
-  reset(); a(VEN_18_0000);
+test('1 quater. l\'achat direct exige la renonciation (L221-28), sans rien créer chez PayPal', async () => {
+  reset(); a(MAR_15_1200);
   const r = await poster({ action: 'acheter' });
   assert.equal(r.status, 400);
   assert.equal(commandes.length, 0);
 });
 
-test('2 quater. capture d\'un achat direct : vente enregistrée à 79 €, offre Illimité à 271 €', async () => {
-  reset(); a(VEN_18_0000);
+test('1 quinquies. capture d\'un achat direct : vente enregistrée à 79 €, offre Illimité à 271 €', async () => {
+  reset(); a(MAR_15_1200);
   await poster({ action: 'acheter', renonciation: true });
   captureCustom = unite().custom_id; captureMontant = '79.00';
   const c = await poster({ action: 'capture', order_id: 'ORDERDIRECT1' });
@@ -156,8 +141,8 @@ test('2 quater. capture d\'un achat direct : vente enregistrée à 79 €, offre
   assert.equal(o.d.reste, 271);
 });
 
-test('3. à partir du 22/12 00 h 00 : 119 €, paiement unique (achat direct et GET)', async () => {
-  for (const t of [MAR_22_0000 + 61 * 1000, P('2026-12-28T10:00:00+01:00')]) {
+test('2. à partir du 17/12 00 h 00 : 119 €, paiement unique (montant PayPal = 119.00)', async () => {
+  for (const t of [JEU_17_0001, P('2026-12-20T10:00:00+01:00'), P('2026-12-28T10:00:00+01:00')]) {
     reset(); a(t);
     const r = await poster({ action: 'acheter', renonciation: true });
     assert.equal(r.status, 201);
@@ -167,38 +152,44 @@ test('3. à partir du 22/12 00 h 00 : 119 €, paiement unique (achat direct et 
   }
 });
 
-test('3 bis. clic à 23 h 59 du 21/12 : la commande créée dans la minute de grâce reste à 79 €', async () => {
-  reset(); a(MAR_22_0000 + 30 * 1000);
+test('2 bis. clic à 23 h 59 du 16/12 : la commande créée dans la minute de grâce reste à 79 €', async () => {
+  reset(); a(JEU_17_0000 + 30 * 1000);
   assert.equal((await poster({ action: 'acheter', renonciation: true })).d.prix, 79);
 });
 
-test('3 ter. une clé expirée avant le 22/12 est à 119 € après la fermeture', async () => {
-  reset(); a(P('2026-12-15T10:00:00+01:00'));
-  await poster({ action: 'inscrire', ...REP });
-  const { jeton } = cleDe(REP.email);
-  a(MAR_22_0000 + 2 * 60 * 1000);
-  assert.equal((await lireGet({ t: jeton })).d.prix, 119);
-  assert.equal((await poster({ action: 'create', t: jeton, renonciation: true })).d.prix, 119);
+test('2 ter. une capture de 79 € sur une commande à 119 € est refusée', async () => {
+  reset(); a(JEU_17_0001);
+  await poster({ action: 'acheter', renonciation: true });
+  captureCustom = unite().custom_id; captureMontant = '79.00';
+  assert.equal((await poster({ action: 'capture', order_id: 'ORDERDIRECT1' })).status, 409);
 });
 
-test('3 quater. option A (Damien 11/12) : une clé encore dans ses 72 h passe à 119 € le 22/12 00 h 00', async () => {
-  reset(); a(P('2026-12-20T10:00:00+01:00'));
+test('2 quater. option A : une clé encore dans ses 72 h passe à 119 € le 17/12 00 h 00', async () => {
+  reset(); a(MAR_15_1200);
   await poster({ action: 'inscrire', ...REP });
-  // Le mail et la page annoncent la fermeture, pas la fin des 72 h (mercredi 23/12).
-  assert.match(mails[0].html, /lundi 21 décembre à 23 h 59/);
+  // Le mail et la page annoncent la fermeture, pas la fin des 72 h (vendredi 18/12).
+  assert.match(mails[0].html, /mercredi 16 décembre à 23 h 59/);
   const { jeton } = cleDe(REP.email);
   const avant = (await lireGet({ t: jeton })).d;
   assert.equal(avant.prix, 79);
-  assert.equal(Date.parse(avant.fin), Date.parse('2026-12-22T00:00:00+01:00'));
-  // Clic à 23 h 59 30 s : la minute de grâce garde 79 €.
-  a(MAR_22_0000 - 30 * 1000);
+  assert.equal(Date.parse(avant.fin), JEU_17_0000);
+  a(JEU_17_0000 - 30 * 1000);
   assert.equal((await poster({ action: 'create', t: jeton, renonciation: true })).d.prix, 79);
-  // Mardi 22/12 : 119 € pour tout le monde, la clé n'y change rien.
-  a(MAR_22_0000 + 2 * 60 * 1000);
+  a(JEU_17_0000 + 2 * 60 * 1000);
   const apres = (await lireGet({ t: jeton })).d;
   assert.equal(apres.prix, 119);
-  assert.ok(Date.parse(apres.fin) <= MAR_22_0000, 'la clé ne se dit jamais fermée après le 21/12');
+  assert.ok(Date.parse(apres.fin) <= JEU_17_0000, 'la clé ne se dit jamais fermée après le 16/12');
   assert.equal((await poster({ action: 'create', t: jeton, renonciation: true })).d.prix, 119);
+});
+
+test('textes : plus aucun « 21/12 » pour le jeu sur /jeu ; la carte Illimité suit son propre calendrier', () => {
+  const jeu = readFileSync(new URL('../jeu.html', import.meta.url), 'utf8');
+  const illim = readFileSync(new URL('../illimite.html', import.meta.url), 'utf8');
+  assert.equal((jeu.match(/79&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59/g) || []).length, 3);
+  assert.doesNotMatch(jeu.replace(/data-pi="cle ouvert">350[^<]*<\/p>/, '').replace(/\/\*[\s\S]*?\*\//g, ''), /21\/12|lundi 21/);
+  assert.match(jeu, /data-pi="cle ouvert">350&nbsp;€ jusqu'au lundi 21\/12/);
+  assert.match(illim, /data-pj="ouvert">79&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59, puis 119&nbsp;€/);
+  assert.doesNotMatch(illim, /jeu#questions/);
 });
 
 test('/offrir (carte cadeau) ne dépend pas de la bascule : son module ne lit pas jeu-lancement', () => {
@@ -214,9 +205,9 @@ test('mentions L112-1-1 : jamais « −40 € », jamais de prix barré, jamais 
     assert.doesNotMatch(s, /[−-]\s?40\s?€|<s>|<del>|<strike|line-through/i, f);
     assert.doesNotMatch(s, /réduction/i, f);
   }
-  reset(); a(VEN_18_0000);
+  reset(); a(MAR_15_1200);
   await poster({ action: 'inscrire', ...REP });
-  assert.match(mails[0].html, /lundi 21 décembre à 23 h 59/);
+  assert.match(mails[0].html, /mercredi 16 décembre à 23 h 59/);
   assert.doesNotMatch(mails[0].html, /réduction|−|barr/i);
 });
 
@@ -241,9 +232,9 @@ test('garantie 14 jours (décision Damien 11/12) : sous le bouton d\'achat du je
 test('CGV du jeu : garantie 14 jours, calendrier des prix (option A), renonciation, liées depuis /jeu et /jeu-cle', () => {
   const cgv = readFileSync(new URL('../cgv-jeu.html', import.meta.url), 'utf8');
   assert.match(cgv, /Satisfait ou remboursé 14 jours : si le jeu ne te convient pas, écris-moi dans les 14 jours après l'achat, je te rembourse intégralement\./);
-  assert.match(cgv, /jeudi 17 décembre 2026 à 23 h 59/);
-  assert.match(cgv, /lundi 21 décembre 2026 à 23 h 59 : 79 € pour tout le monde/);
-  assert.match(cgv, /mardi 22 décembre 2026 à 0 h 00 : 119 € pour tout le monde, y compris avec un lien personnel/);
+  assert.match(cgv, /jusqu'au mercredi 16 décembre 2026 à 23 h 59 : 79 € pour tout le monde/);
+  assert.match(cgv, /à partir du jeudi 17 décembre 2026 à 0 h 00 : 119 € pour tout le monde, y compris avec un lien personnel/);
+  assert.doesNotMatch(cgv, /lundi 21 décembre 2026 à 23 h 59 : 79 €/);
   assert.match(cgv, /L221-28/);
   assert.match(cgv, /si l'Illimité ne te convient pas, écris-moi dans les 14 jours après son achat, je te rembourse intégralement/);
   assert.doesNotMatch(cgv, /Illimité n'est pas couvert/);

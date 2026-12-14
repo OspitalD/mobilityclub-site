@@ -129,26 +129,28 @@ test('montant capturé différent du prix : refusé', async () => {
 
 test('client qui avait déjà le jeu et achète l\'Illimité en direct : vente marquée « deja_client » (écart à rembourser)', async () => {
   reset(); a(SAM_19);
+  // Le 19/12, le jeu est à 119 € (fin du prix de lancement le 16/12).
   await poster({ action: 'acheter', renonciation: true });
-  captureCustom = unite().custom_id; captureMontant = '79.00'; captureId = 'CAP-JEU1';
+  captureCustom = unite().custom_id; captureMontant = '119.00'; captureId = 'CAP-JEU1';
   await poster({ action: 'capture', order_id: 'ORDERDIRECT1' });
   await poster({ action: 'acheter_illimite', renonciation: true });
   captureCustom = unite().custom_id; captureMontant = '350.00'; captureId = 'CAP-I2';
   await poster({ action: 'capture', order_id: 'ORDERDIRECT1' });
   const v = venteIllim('CAP-I2');
   assert.equal(v.deja_client.length, 1);
-  assert.equal(v.deja_client[0].prix, 79);
+  assert.equal(v.deja_client[0].prix, 119);
 });
 
 test('offre de 10 min : même total que l\'Illimité au moment où elle s\'ouvre (350 € puis 500 €), figé pendant ses 10 min', async () => {
-  // Jeu à 79 € le 21/12 à 23 h 55 : offre ouverte avant minuit → 271 €, même si on paie à 00 h 03.
+  // Jeu à 119 € (depuis le 17/12) le 21/12 à 23 h 55 : offre ouverte avant minuit → 350 − 119 = 231 €,
+  // même si on paie à 00 h 03.
   reset(); a(MAR_22_0000 - 5 * 60_000);
   await poster({ action: 'acheter', renonciation: true });
-  captureCustom = unite().custom_id; captureMontant = '79.00'; captureId = 'CAP-J2355';
+  captureCustom = unite().custom_id; captureMontant = '119.00'; captureId = 'CAP-J2355';
   const c = await poster({ action: 'capture', order_id: 'ORDERDIRECT1' });
-  assert.equal((await poster({ action: 'illimite', u: c.d.illimite })).d.reste, 271);
+  assert.equal((await poster({ action: 'illimite', u: c.d.illimite })).d.reste, 231);
   a(MAR_22_0000 + 3 * 60_000);
-  assert.equal((await poster({ action: 'create_illimite', u: c.d.illimite, renonciation: true })).d.prix, 271);
+  assert.equal((await poster({ action: 'create_illimite', u: c.d.illimite, renonciation: true })).d.prix, 231);
   // Jeu à 119 € le 22/12 : offre ouverte après minuit → 500 − 119 = 381 €, total 500 € comme en direct.
   a(MAR_22_0000 + 60 * 60_000);
   await poster({ action: 'acheter', renonciation: true });
