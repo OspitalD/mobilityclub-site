@@ -208,6 +208,7 @@ section.bloc{ margin-top:64px; }
 .faq{ list-style:none; margin-top:14px; }
 .faq li{ padding:13px 0; border-top:1px solid var(--os-filet); font-size:15px; font-weight:500; line-height:1.5; color:var(--os-texte-doux); }
 .faq b{ display:block; color:var(--os-texte); font-weight:800; letter-spacing:-.2px; }
+.faq strong{ color:var(--os-texte); font-weight:800; }
 
 /* ── Bloc final : case + bouton ────────────────────────────────────────────────── */
 .final{ margin-top:64px; padding:24px 20px 22px; scroll-margin-top:16px; }
@@ -316,6 +317,25 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
 .cart.eteinte .sprite{ opacity:.8; }
 .cart.eteinte .nom{ color:var(--os-texte-3); }
 .cart.habitude .etat{ color:#FFE08A; font-weight:800; }
+
+/* ── Retouches du 15/12 (méthode Lancement) : bloc problème (B) et dernier appel (A) ── */
+.probleme .corps{ margin-top:10px; font-size:15px; font-weight:500; line-height:1.5; color:var(--os-texte-doux); text-wrap:pretty; }
+.probleme .corps b{ color:var(--os-texte); font-weight:800; }
+.dernier-appel .citation{ margin-top:14px; padding:12px 14px; border-radius:18px; background:rgba(232,160,32,.08); border:1px solid rgba(232,160,32,.28); font-size:15px; font-weight:500; line-height:1.45; color:var(--os-texte-2); }
+.dernier-appel .citation q{ quotes:none; color:#FFE08A; font-weight:800; }
+.probleme .supprime{ margin-top:16px; font-size:15px; font-weight:800; color:var(--os-texte); }
+.probleme .puces{ margin-top:8px; }
+.probleme .chute{ margin-top:12px; font-size:15px; font-weight:800; color:var(--os-vert); }
+.dernier-appel{ margin-top:64px; padding:24px 20px 22px; }
+.dernier-appel h2{ margin-top:0; }
+.dernier-appel .corps{ margin-top:10px; font-size:15px; font-weight:500; line-height:1.5; color:var(--os-texte-doux); text-wrap:pretty; }
+.dernier-appel .h-prix{ margin-top:14px; }
+.dernier-appel .achat{ margin-top:14px; }
+.dernier-appel .garantie{ text-align:center; }
+.dernier-appel .signature{ margin-top:18px; font-size:15px; font-weight:800; font-style:italic; color:var(--os-texte); }
+.dernier-appel .ps{ margin-top:8px; font-size:13px; font-weight:500; line-height:1.5; color:var(--os-texte-3); }
+@media (min-width:900px){ .dernier-appel{ padding:30px 34px 28px; } }
+@media (max-width:480px){ .dernier-appel .h-prix{ flex-direction:column; align-items:flex-start; } }
 
 /* Le questionnaire : le seul geste de la page. */
 .quete{ margin-top:64px; padding:24px 20px 22px; scroll-margin-top:16px; }
@@ -472,6 +492,20 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
     </div>
   </main>
 
+  <!-- B. Bloc problème (retouches 15/12, corrigé par Damien : la citation « 1000 € » est dans le dernier appel). À valider par Damien avant publication. -->
+  <section class="bloc probleme" aria-labelledby="t-probleme">
+    <h2 id="t-probleme">Ce qui fait lâcher la mobilité, c'est une décision de trop.</h2>
+    <p class="corps">Ce qui fait vraiment lâcher la mobilité, ce n'est pas la motivation.</p>
+    <p class="corps">C'est une décision de trop. Quoi faire. Et quand le caser. Tous les jours, en plus du boulot et de tout le reste.</p>
+    <p class="supprime">Le jeu supprime ces deux décisions&nbsp;:</p>
+    <ul class="puces">
+      <li>Ta séance du jour est prête quand tu ouvres l'app.</li>
+      <li>Elle tient dans le temps que tu as, avec une version courte si la journée déborde.</li>
+      <li>Ta semaine bouge, ton programme bouge avec.</li>
+    </ul>
+    <p class="chute">Tu n'as plus qu'à appliquer.</p>
+  </section>
+
   <!-- Deux marches, une seule offre : le jeu, ou tout pour toujours (décision Damien 12/12). Même bloc sur /jeu et /illimite. -->
   <section class="bloc marches-bloc" aria-labelledby="t-marches">
     <h2 id="t-marches">Deux façons de jouer.</h2>
@@ -606,17 +640,54 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
 
   <!-- 8. FAQ -->
   <section class="bloc" aria-labelledby="t-faq">
-    <h2 id="t-faq">Questions</h2>
+    <h2 id="t-faq">Tu hésites encore&nbsp;? Voilà ce qu'on me demande.</h2>
     <ul class="faq">
+      <!-- C. 4 questions en tête (retouches 15/12) ; la 4e remplace l'ancienne « Je n'ai pas le temps. » -->
+      <li><b>J'ai déjà essayé la mobilité, et j'ai lâché au bout de 15&nbsp;jours.</b><strong>Normal&nbsp;: tu devais décider tous les jours quoi faire.</strong> Ici, ta séance t'attend quand tu ouvres l'app, calée sur ton sport et tes zones. Il n'y a plus de décision à prendre, donc plus de raison de lâcher.</li>
+      <li><b>Je ne suis pas souple du tout. C'est pour moi&nbsp;?</b><strong>Oui.</strong> Tu commences par un bilan articulaire, et tes séances partent de ce qu'il mesure. Ensuite, les retests te montrent ce qui bouge.</li>
+      <li><b>Est-ce que ça marchera pour mon sport&nbsp;?</b><strong>Ta mobilité est faite pour ton sport</strong>&nbsp;: salle, CrossFit, course, combat, sport co. Et si ça ne te convient pas, tu as 14&nbsp;jours pour te faire rembourser intégralement.</li>
+      <li><b>Je n'ai pas le temps.</b><strong>Ta mobilité se cale au début de ta séance, à la place de ton échauffement.</strong> Et les jours où ça déborde, tu as une version courte.</li>
       <li><b>C'est un abonnement&nbsp;?</b>Non. Tu paies une fois, c'est à vie.</li>
       <li><b>C'est quoi une cartouche&nbsp;?</b>Un gros morceau d'app que tu ajoutes quand tu veux&nbsp;: Salle, Nutrition, Endurance, Skills… Chacune sort à son tour, avec un prix d'ouverture.</li>
-      <li><b>Je n'ai pas le temps.</b>Ta mobilité se cale au début de ta séance, à la place de ton échauffement.</li>
-      <li><b>J'ai déjà acheté l'accès à vie.</b>Tu passes Illimité&nbsp;: le jeu, Habitude et toutes les cartouches à venir, sans rien payer de plus. Tu les reçois avant tout le monde et tu votes pour la suivante. Rien à faire de ton côté.</li>
-      <li><b>J'ai pris l'Édition 1.</b>Tu as le jeu et Habitude à vie. Rien à faire.</li>
       <!-- brouillon Claude -->
       <li><b>Je peux l’offrir&nbsp;?</b>Oui, jusqu’au 24 décembre&nbsp;: 79&nbsp;€, avec ton mot et une carte à imprimer. <a class="lien" href="/offrir">Offrir le jeu</a>.</li>
       <li><b>L'app est sur l'App Store&nbsp;?</b>Non, c'est une web app&nbsp;: tu l'ouvres depuis le lien reçu par mail et tu l'ajoutes à ton écran d'accueil.</li>
+      <li><b>J'ai déjà acheté l'accès à vie.</b>Tu passes Illimité&nbsp;: le jeu, Habitude et toutes les cartouches à venir, sans rien payer de plus. Tu les reçois avant tout le monde et tu votes pour la suivante. Rien à faire de ton côté.</li>
+      <li><b>J'ai pris l'Édition 1.</b>Tu as le jeu et Habitude à vie. Rien à faire.</li>
     </ul>
+  </section>
+
+  <!-- A. Dernier appel (retouches 15/12) : même bouton PayPal et même case de rétractation que l'en-tête.
+       Suit la bascule de l'en-tête : après le 16/12 23 h 59, 119 €, 4 × 29,75 €, titre sans date. -->
+  <section class="verre dernier-appel" aria-labelledby="t-dernier" data-p="ouvert ferme">
+    <h2 id="t-dernier"><span data-p="ouvert">Mercredi 16/12 à 23&nbsp;h&nbsp;59, le prix de lancement s'arrête.</span><span data-p="ferme">Ta séance prête, demain matin.</span></h2>
+    <p class="corps">Tu peux continuer comme avant&nbsp;: chercher tes exos sur Insta, et lâcher au bout de 15&nbsp;jours.</p>
+    <p class="corps">Ou ouvrir l'app demain matin, et trouver ta séance prête.</p>
+    <p class="citation">Un abonné m'a écrit&nbsp;: <q>«&nbsp;Je vois bien ça à partir de 1000&nbsp;€&nbsp;»</q>.</p>
+    <div class="h-prix" data-p="ouvert">
+      <div>
+        <p class="palier-nom">Le jeu + Habitude, à vie</p>
+        <p class="prix">79&nbsp;€</p>
+        <p class="semaine">une fois, ou en 4&nbsp;×&nbsp;19,75&nbsp;€. Pas d'abonnement.</p>
+        <p class="prix-ensuite"><b>79&nbsp;€ jusqu'au mercredi 16/12 à 23&nbsp;h&nbsp;59</b>, puis 119&nbsp;€, paiement unique.</p>
+      </div>
+    </div>
+    <div class="h-prix" data-p="ferme">
+      <div>
+        <p class="palier-nom">Le jeu + Habitude, à vie</p>
+        <p class="prix">119&nbsp;€</p>
+        <p class="semaine">une fois, ou en 4&nbsp;×&nbsp;29,75&nbsp;€. Paiement unique, pas d'abonnement.</p>
+      </div>
+    </div>
+    <div class="achat">
+      <label class="renonce"><input type="checkbox" id="renonce-achat-2" />
+        <span>Je veux mon accès tout de suite et je renonce au délai légal de rétractation. La garantie de 14&nbsp;jours reste valable.</span></label>
+      <button class="os-bouton" id="acheter-2" type="button" disabled>Payer avec PayPal</button>
+      <p class="erreur-form" id="erreur-acheter-2" role="alert" hidden></p>
+      <p class="garantie">Satisfait ou remboursé 14&nbsp;jours. <a href="/cgv-jeu">Voir les CGV</a>.</p>
+    </div>
+    <p class="signature">Damien</p>
+    <p class="ps">PS&nbsp;: Si le jeu ne te convient pas, écris-moi dans les 14&nbsp;jours après l'achat, je te rembourse intégralement.</p>
   </section>
 
   <footer>
@@ -697,7 +768,7 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
     if(!d||['cle','ouvert','ferme'].indexOf(d.periode)<0) return;
     html.setAttribute('data-periode', d.periode); prix=d.prix;
     if(['cle','ouvert','ferme'].indexOf(d.periode_illimite)>=0) html.setAttribute('data-periode-illimite', d.periode_illimite);
-    $('acheter').textContent='Payer '+eur(prix)+' avec PayPal';
+    libelle();
     // Page restée ouverte au passage de minuit (17/12) : on relit l'état à l'heure du serveur.
     clearTimeout(minuterie);
     var ecart=Date.parse(d.maintenant)-Date.now(); if(isNaN(ecart)) ecart=0;
@@ -708,14 +779,18 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
     return fetch(API+'?etat=1',{ headers:{Accept:'application/json'}, cache:'no-store' })
       .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(poser).catch(function(){});
   }
-  var p=html.getAttribute('data-periode'); prix=(p==='ouvert')?79:119; $('acheter').textContent='Payer '+eur(prix)+' avec PayPal';
+  // Deux boutons identiques : l'en-tête et le dernier appel (retouches 15/12). Chacun a sa case de rétractation.
+  var ACHATS=[['acheter','renonce-achat','erreur-acheter'],['acheter-2','renonce-achat-2','erreur-acheter-2']].filter(function(a){ return $(a[0]); });
+  var occupe=false;
+  function libelle(){ ACHATS.forEach(function(a){ if(!occupe) $(a[0]).textContent='Payer '+eur(prix)+' avec PayPal'; }); }
+  var p=html.getAttribute('data-periode'); prix=(p==='ouvert')?79:119; libelle();
   lire();
   if(new URLSearchParams(location.search).get('paypal')==='cancel') history.replaceState(null,'',location.pathname);
-  $('renonce-achat').addEventListener('change',function(){ $('acheter').disabled=!this.checked; });
-  var occupe=false;
-  $('acheter').addEventListener('click',function(){
-    if(occupe||!$('renonce-achat').checked) return;
-    occupe=true; var b=this, err=$('erreur-acheter'); b.disabled=true; b.textContent='Redirection vers PayPal…'; err.hidden=true;
+  ACHATS.forEach(function(a){
+  $(a[1]).addEventListener('change',function(){ $(a[0]).disabled=!this.checked; });
+  $(a[0]).addEventListener('click',function(){
+    if(occupe||!$(a[1]).checked) return;
+    occupe=true; var b=this, err=$(a[2]); b.disabled=true; b.textContent='Redirection vers PayPal…'; err.hidden=true;
     fetch(API,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'acheter', renonciation:true }) })
       .then(function(r){ return r.json().catch(function(){return{};}).then(function(d){ return {s:r.status,d:d}; }); })
       .then(function(res){
@@ -724,6 +799,7 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
         throw new Error('echec');
       })
       .catch(function(){ occupe=false; b.disabled=false; b.textContent='Payer '+eur(prix)+' avec PayPal'; err.textContent='PayPal ne répond pas. Réessaie dans une minute.'; err.hidden=false; });
+  });
   });
 })();
 </script>

@@ -186,7 +186,7 @@ test('2 quater. option A : une clé encore dans ses 72 h passe à 119 € le 17/
 test('textes : plus aucun « 21/12 » sur /jeu ni /illimite ; jeu et Illimité finissent le mercredi 16/12', () => {
   const jeu = readFileSync(new URL('../jeu.html', import.meta.url), 'utf8');
   const illim = readFileSync(new URL('../illimite.html', import.meta.url), 'utf8');
-  assert.equal((jeu.match(/79&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59/g) || []).length, 3);
+  assert.equal((jeu.match(/79&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59/g) || []).length, 4);
   for (const [f, s] of [['jeu', jeu], ['illimite', illim]]) assert.doesNotMatch(s, /21\/12|lundi 21|22\/12|18\/12/, f);
   assert.match(jeu, /data-pi="cle ouvert">350&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59, puis 500&nbsp;€/);
   assert.equal((illim.match(/350&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59/g) || []).length, 3);
@@ -246,4 +246,28 @@ test('CGV du jeu : garantie 14 jours, calendrier des prix (option A), renonciati
     assert.match(s, /<footer>[\s\S]*href="\/cgv-jeu"/, f);
     assert.match(s, /class="garantie"[^<]*<a href="\/cgv-jeu">/, f);
   }
+});
+
+test('retouches 15/12 : bloc problème, FAQ en tête, dernier appel avec le même achat et la même bascule', () => {
+  const jeu = readFileSync(new URL('../jeu.html', import.meta.url), 'utf8');
+  assert.ok(jeu.indexOf('id="t-probleme"') < jeu.indexOf('id="t-marches"'), 'B avant « Deux façons de jouer »');
+  assert.match(jeu, /<h2 id="t-faq">Tu hésites encore&nbsp;\? Voilà ce qu'on me demande\.<\/h2>/);
+  assert.equal((jeu.match(/<b>Je n'ai pas le temps\.<\/b>/g) || []).length, 1, 'pas de question en double');
+  const faq = jeu.slice(jeu.indexOf('id="t-faq"'), jeu.indexOf('id="t-dernier"'));
+  assert.ok(faq.indexOf("J'ai déjà essayé la mobilité") < faq.indexOf("C'est un abonnement"));
+  assert.ok(faq.indexOf("J'ai pris l'Édition 1") > faq.indexOf("L'app est sur l'App Store"), 'Édition 1 en bas');
+  const a = jeu.slice(jeu.indexOf('id="t-dernier"'), jeu.indexOf('<footer>'));
+  assert.ok(jeu.indexOf('id="t-faq"') < jeu.indexOf('id="t-dernier"'), 'A après la FAQ');
+  assert.match(a, /data-p="ouvert">Mercredi 16\/12 à 23&nbsp;h&nbsp;59, le prix de lancement s'arrête\./);
+  assert.match(a, /data-p="ferme">[^<]*<\/span><\/h2>/);
+  assert.doesNotMatch(a.match(/data-p="ferme">([^<]*)<\/span><\/h2>/)[1], /\d/, 'titre sans date après le 16/12');
+  assert.match(a, /4&nbsp;×&nbsp;19,75&nbsp;€/); assert.match(a, /4&nbsp;×&nbsp;29,75&nbsp;€/);
+  assert.match(a, /id="renonce-achat-2"/); assert.match(a, /id="acheter-2" type="button" disabled/);
+  assert.match(jeu, /\['acheter-2','renonce-achat-2','erreur-acheter-2'\]/);
+  // Correction Damien 15/12 : la citation « 1000 € » est seulement dans le dernier appel, juste avant le prix.
+  assert.equal((jeu.match(/1000&nbsp;€/g) || []).length, 1);
+  assert.ok(a.indexOf('class="citation"') > 0 && a.indexOf('class="citation"') < a.indexOf('class="h-prix"'), 'citation avant le prix');
+  const b = jeu.slice(jeu.indexOf('id="t-probleme"'), jeu.indexOf('id="t-marches"'));
+  assert.match(b, /<\/h2>\s*<p class="corps">Ce qui fait vraiment lâcher la mobilité, ce n'est pas la motivation\.<\/p>/);
+  assert.doesNotMatch(b, /citation|surprise|C'est 79/);
 });
