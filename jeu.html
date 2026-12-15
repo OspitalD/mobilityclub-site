@@ -416,6 +416,8 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
 .m-ici{ display:none; margin-top:auto; padding-top:6px; font-size:13px; font-weight:800; color:var(--os-texte-3); }
 .marche.ici .m-aller{ display:none; }
 .marche.ici .m-ici{ display:inline; }
+/* Objet héros de la refonte (?dir=) : absent de la page par défaut. */
+.objet{ display:none; }
 </style>
 <script>
 /* Période d'abord lue sur l'horloge de l'appareil (pas d'éclair au chargement), puis corrigée par le serveur. */
@@ -425,7 +427,15 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
   document.documentElement.setAttribute('data-periode', n<o?'cle':(n<f?'ouvert':'ferme'));
   document.documentElement.setAttribute('data-periode-illimite', n<oi?'cle':(n<fi?'ouvert':'ferme'));
 })();
+/* Refonte du 15/12 : 3 directions à comparer (?dir=a|b|c). Sans paramètre : la page de la PR 62, inchangée. */
+(function(){
+  var d=new URLSearchParams(location.search).get('dir');
+  if(d==='a'||d==='b'||d==='c'){ document.documentElement.setAttribute('data-dir', d);
+    var l=document.createElement('link'); l.rel='stylesheet'; l.href='/assets/jeu/dir-'+d+'.css'; document.head.appendChild(l);
+    var m=document.createElement('script'); m.type='module'; m.src='/assets/jeu/objets3d.js'; document.head.appendChild(m); }
+})();
 </script>
+<link rel="stylesheet" href="/assets/jeu/refonte.css" />
 </head>
 <body>
 <div class="col">
@@ -436,8 +446,9 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
   <main class="verre heros heros-jeu">
     <div class="h-titre">
       <p class="sous-titre">Mobility Club · le jeu</p>
-      <h1>Ta mobilité à vie. Ton app à ta façon.</h1>
+      <h1>Ta mobilité à vie. <span class="mot">Ton app à ta façon.</span></h1>
     </div>
+    <div class="objet" data-ecran="/sites/mc2/hero-aujourdhui.webp" aria-hidden="true"><canvas class="objet3d"></canvas><div class="telephone repli"><img src="/sites/mc2/hero-aujourdhui.webp" width="1170" height="2391" alt="" /></div></div>
     <p class="h-quoi">Tu achètes <b>le jeu une fois</b>&nbsp;: ta mobilité, faite pour toi et pour ton sport, à vie. Puis tu façonnes ton app avec des <b>cartouches</b>. La première&nbsp;: <b>Habitude</b>, pour la faire vraiment, toutes les semaines.</p>
 
     <div class="h-carts" aria-label="Le jeu et ses cartouches">
@@ -560,7 +571,7 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
       <p>Tu ouvres l'app, ta séance t'attend, calée sur ton sport et tes zones. Tu n'as rien à choisir.</p>
       <p>Tes montres connectées, les conseils compléments. À vie, avec les mises à jour.</p>
     </div>
-    <div class="telephone-halo"><div class="telephone"><img src="/sites/mc2/hero-aujourdhui.webp" width="1170" height="2391" loading="lazy" alt="Écran Aujourd'hui de l'app : la séance du jour, prête à commencer." /></div></div>
+    <div class="telephone-halo"><div class="telephone" data-ecran="/sites/mc2/hero-aujourdhui.webp"><img src="/sites/mc2/hero-aujourdhui.webp" width="1170" height="2391" loading="lazy" alt="Écran Aujourd'hui de l'app : la séance du jour, prête à commencer." /></div></div>
   </section>
 
   <section class="offre inverse" aria-labelledby="t-mesure">
@@ -569,7 +580,7 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
       <h2 id="t-mesure">Tu vois ce qui bouge.</h2>
       <p>Un bilan articulaire au départ, des retests ensuite. Ta zone la plus raide, mesurée, pas devinée.</p>
     </div>
-    <div class="telephone-halo violet"><div class="telephone"><img src="/sites/mc2/mesure-bilan.webp" width="1170" height="2391" loading="lazy" alt="Écran Ton bilan : score articulaire et zones mesurées." /></div></div>
+    <div class="telephone-halo violet"><div class="telephone" data-ecran="/sites/mc2/mesure-bilan.webp"><img src="/sites/mc2/mesure-bilan.webp" width="1170" height="2391" loading="lazy" alt="Écran Ton bilan : score articulaire et zones mesurées." /></div></div>
   </section>
 
   <!-- 4. La cartouche Habitude -->
@@ -585,7 +596,7 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
         <li>Les leçons pour comprendre pourquoi on lâche, et comment tenir.</li>
       </ul>
     </div>
-    <div class="telephone-halo or"><div class="telephone"><img src="/sites/mc2/tapes-7-serie.webp" width="1170" height="2391" loading="lazy" alt="Écran de fin de séance : la série de jours qui se remplit." /></div></div>
+    <div class="telephone-halo or"><div class="telephone" data-ecran="/sites/mc2/tapes-7-serie.webp"><img src="/sites/mc2/tapes-7-serie.webp" width="1170" height="2391" loading="lazy" alt="Écran de fin de séance : la série de jours qui se remplit." /></div></div>
   </section>
 
   <!-- 5. Construite avec toi -->
