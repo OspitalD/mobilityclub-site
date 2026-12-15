@@ -427,10 +427,10 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
   document.documentElement.setAttribute('data-periode', n<o?'cle':(n<f?'ouvert':'ferme'));
   document.documentElement.setAttribute('data-periode-illimite', n<oi?'cle':(n<fi?'ouvert':'ferme'));
 })();
-/* Refonte du 15/12 : 3 directions à comparer (?dir=a|b|c). Sans paramètre : la page de la PR 62, inchangée. */
+/* Refonte du 15/12 : directions à comparer (?dir=a|b|c|d). Sans paramètre : la page de la PR 62, inchangée. */
 (function(){
   var d=new URLSearchParams(location.search).get('dir');
-  if(d==='a'||d==='b'||d==='c'){ document.documentElement.setAttribute('data-dir', d);
+  if(d==='a'||d==='b'||d==='c'||d==='d'){ document.documentElement.setAttribute('data-dir', d);
     var l=document.createElement('link'); l.rel='stylesheet'; l.href='/assets/jeu/dir-'+d+'.css'; document.head.appendChild(l);
     var m=document.createElement('script'); m.type='module'; m.src='/assets/jeu/objets3d.js'; document.head.appendChild(m); }
 })();
