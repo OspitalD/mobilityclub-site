@@ -1,0 +1,83 @@
+/* ───────────── c · Console (jeu franc) ─────────────
+   La console du Mobility Club est le héros ; la page prolonge son univers avec retenue :
+   la typo et les boutons restent V2, seuls les objets de jeu sont pixel (puces-gemmes, repères, numéros),
+   et les plaques ont une ombre dure, comme des pièces de jouet posées sur la table.
+   Préfixe html[data-dir="c"]:root : ce fichier est chargé AVANT refonte.css, il lui faut une marche de spécificité. */
+
+/* Fond : la nuit V2, et un sol de points sous la scène du héros seulement */
+html[data-dir="c"]:root body{ background:
+  radial-gradient(900px 640px at 78% 4%, rgba(62,207,160,.12), transparent 62%), var(--os-fond); }
+html[data-dir="c"]:root body::before{ content:""; position:absolute; left:0; right:0; top:0; height:980px; pointer-events:none; z-index:0;
+  background:radial-gradient(rgba(62,207,160,.30) 1px, transparent 1.7px) 0 0/18px 18px;
+  -webkit-mask-image:radial-gradient(ellipse 78% 46% at 50% 36%, #000 0%, transparent 74%);
+          mask-image:radial-gradient(ellipse 78% 46% at 50% 36%, #000 0%, transparent 74%); }
+html[data-dir="c"]:root .col{ z-index:1; }
+html[data-dir="c"]:root .halo .v{ opacity:.12; }
+html[data-dir="c"]:root .halo .p{ opacity:.12; }
+
+/* Héros : la console */
+html[data-dir="c"]:root .heros-jeu .sous-titre{ font-family:'Pixelify Sans', monospace; font-weight:600; font-size:13px; letter-spacing:1px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
+html[data-dir="c"]:root .objet{ height:clamp(350px,108vw,440px); margin-top:12px; }
+html[data-dir="c"]:root .objet::before{ content:""; position:absolute; left:50%; top:52%; width:min(520px,120%); aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(62,207,160,.26), rgba(62,207,160,.08) 55%, transparent 72%); opacity:0; }
+html[data-dir="c"].gl-ok:root .objet::before{ opacity:1; animation:c-allume 1.4s .8s both; }
+html[data-dir="c"]:root .objet canvas{ opacity:0; transition:opacity .3s; -webkit-tap-highlight-color:transparent; }
+html[data-dir="c"].gl-ok:root .objet canvas{ opacity:1; }
+@keyframes c-allume{ 0%{ opacity:.2; transform:translate(-50%,-50%) scale(.86); } 22%{ opacity:1; transform:translate(-50%,-50%) scale(1.06); } 100%{ opacity:.8; transform:translate(-50%,-50%) scale(1); } }
+html[data-dir="c"]:root .num.jeu{ font-size:17px !important; }
+
+/* Objets de jeu : puces-gemmes 3 tons, repère pixel sous les titres qui n'ont pas déjà leur sur-titre de jeu */
+html[data-dir="c"]:root .puces li::before{ width:8px; height:8px; top:19px; left:1px; background:#3ECFA0; box-shadow:inset 2px 2px 0 #A8F2D6, inset -2px -2px 0 #1D5C49; }
+html[data-dir="c"]:root section.bloc > h2::after{ content:""; display:block; width:48px; height:6px; margin-top:18px;
+  background:
+    linear-gradient(#A8F2D6, #A8F2D6) 0 0/18px 2px no-repeat, linear-gradient(#A8F2D6, #A8F2D6) 24px 0/12px 2px no-repeat, linear-gradient(#A8F2D6, #A8F2D6) 42px 0/6px 2px no-repeat,
+    linear-gradient(#3ECFA0, #3ECFA0) 0 0/18px 6px no-repeat, linear-gradient(#3ECFA0, #3ECFA0) 24px 0/12px 6px no-repeat, linear-gradient(#3ECFA0, #3ECFA0) 42px 0/6px 6px no-repeat;
+  filter:drop-shadow(0 2px 0 #1D5C49); }
+html[data-dir="c"]:root section.bloc > .num + h2::after,
+html[data-dir="c"]:root section[aria-labelledby="t-faq"] > h2::after{ display:none; }
+html[data-dir="c"]:root section.bloc > .num.jeu{ color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
+html[data-dir="c"]:root section[aria-labelledby="t-habitude"] .num{ color:#FFE08A; text-shadow:0 2px 0 #3A2A14; }
+
+/* Deux façons de jouer : deux plaques franches, ombre dure, aucun halo */
+html[data-dir="c"]:root .marches{ gap:22px; margin-top:28px; }
+html[data-dir="c"]:root .marche{ border-radius:16px; padding:22px 22px 20px; background:#141716; border:2px solid #2B302E; box-shadow:7px 7px 0 #050606;
+  transition:transform .28s cubic-bezier(.3,1.5,.5,1), box-shadow .28s cubic-bezier(.3,1.5,.5,1); }
+html[data-dir="c"]:root .marche.ici{ border-color:#3ECFA0; box-shadow:7px 7px 0 #155644; }
+html[data-dir="c"]:root .marche.or{ background:#17140E; border-color:#E8A020; box-shadow:7px 7px 0 #5C3F0D; }
+@media (hover:hover){
+  html[data-dir="c"]:root .marche.or:has(.m-aller:hover){ transform:translate(-3px,-3px); box-shadow:10px 10px 0 #5C3F0D; }
+}
+
+/* Écrans de l'app : le téléphone V2, posé avec la même ombre dure, à la teinte de sa section */
+html[data-dir="c"]:root .telephone{ box-shadow:0 0 0 1px #3a3f3d, 0 0 0 2px #0b0c0c, inset 0 1px rgba(255,255,255,.08), 12px 12px 0 #123F33; }
+html[data-dir="c"]:root .telephone-halo.violet .telephone{ box-shadow:0 0 0 1px #3a3f3d, 0 0 0 2px #0b0c0c, inset 0 1px rgba(255,255,255,.08), 12px 12px 0 #3A2B52; }
+html[data-dir="c"]:root .telephone-halo.or .telephone{ box-shadow:0 0 0 1px #3a3f3d, 0 0 0 2px #0b0c0c, inset 0 1px rgba(255,255,255,.08), 12px 12px 0 #5C3F0D; }
+html[data-dir="c"]:root .telephone-halo::before{ opacity:.10; }
+
+/* Dernier appel : la plaque de fin, même famille ; la citation n'est plus une carte dans la carte */
+html[data-dir="c"]:root .dernier-appel{ border-radius:20px; background:#131615; -webkit-backdrop-filter:none; backdrop-filter:none;
+  border:2px solid #3ECFA0; box-shadow:10px 10px 0 #155644; }
+html[data-dir="c"]:root .dernier-appel::before, html[data-dir="c"]:root .dernier-appel::after{ display:none; }
+html[data-dir="c"]:root .dernier-appel .citation{ margin-top:20px; padding:2px 0 2px 16px; border:0; border-radius:0; background:none; border-left:4px solid #E8A020; font-size:16px; }
+
+@media (min-width:900px){
+  html[data-dir="c"]:root body::before{ height:860px;
+    -webkit-mask-image:radial-gradient(ellipse 34% 62% at 73% 40%, #000 0%, transparent 76%);
+            mask-image:radial-gradient(ellipse 34% 62% at 73% 40%, #000 0%, transparent 76%); }
+  html[data-dir="c"]:root .objet{ height:auto; margin-top:0; }
+  html[data-dir="c"]:root .objet canvas{ inset:auto; top:-80px; left:0; width:100%; height:calc(100% + 80px); }
+  html[data-dir="c"]:root .objet::before{ top:44%; width:560px; }
+  html[data-dir="c"]:root .marche{ padding:26px 26px 22px; }
+  html[data-dir="c"]:root .telephone{ box-shadow:0 0 0 1px #3a3f3d, 0 0 0 2px #0b0c0c, inset 0 1px rgba(255,255,255,.08), 16px 16px 0 #123F33; }
+  html[data-dir="c"]:root .telephone-halo.violet .telephone{ box-shadow:0 0 0 1px #3a3f3d, 0 0 0 2px #0b0c0c, inset 0 1px rgba(255,255,255,.08), 16px 16px 0 #3A2B52; }
+  html[data-dir="c"]:root .telephone-halo.or .telephone{ box-shadow:0 0 0 1px #3a3f3d, 0 0 0 2px #0b0c0c, inset 0 1px rgba(255,255,255,.08), 16px 16px 0 #5C3F0D; }
+  html[data-dir="c"]:root .dernier-appel{ box-shadow:14px 14px 0 #155644;
+    background:var(--c-console, none) right 36px bottom 40px/auto 344px no-repeat, #131615; }
+  html[data-dir="c"]:root .dernier-appel .ps{ max-width:520px; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-dir="c"].gl-ok:root .objet::before{ animation:none; opacity:.8; }
+  html[data-dir="c"]:root .objet canvas, html[data-dir="c"]:root .marche{ transition:none; }
+  html[data-dir="c"]:root .marche.or:has(.m-aller:hover){ transform:none; }
+}
