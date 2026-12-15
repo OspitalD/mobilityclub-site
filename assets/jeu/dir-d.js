@@ -185,6 +185,36 @@ function poses() {
   return { bureau, mobile, marquer };
 }
 
+// ---------- Lecture : dans les suites (les 3 décisions du problème, les étapes numérotées), la ligne qu'on lit s'allume ----------
+// Même geste que la liste du problème sur ordinateur et que la liste active de /app. Jamais en mouvement réduit : tout reste allumé.
+// Posé au chargement du module, avant la 3D : si la capture du téléphone ne se charge pas, les listes vivent quand même.
+function lecture() {
+  if (reduit) return;
+  const large = matchMedia('(min-width:900px)');
+  const listes = [...document.querySelectorAll('section.bloc.probleme .puces, section.bloc .etapes')].map((ul) => ({ ul, pb: !!ul.closest('.probleme') }));
+  if (!listes.length) return;
+  let raf = 0;
+  const maj = () => {
+    raf = 0;
+    const vh = innerHeight, repere = vh * 0.46;
+    for (const L of listes) {
+      const lis = [...L.ul.children].filter((li) => li.getClientRects().length);
+      const b = L.ul.getBoundingClientRect();
+      // la liste du problème est déjà pilotée par le téléphone sur ordinateur
+      const dedans = !(L.pb && large.matches) && lis.length > 1 && b.top < vh * 0.66 && b.bottom > vh * 0.3;
+      let ici = -1, mieux = Infinity;
+      if (dedans) lis.forEach((li, k) => { const r = li.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - repere); if (d < mieux) { mieux = d; ici = k; } });
+      L.ul.classList.toggle('d-lu', ici >= 0);
+      for (const li of L.ul.children) li.classList.toggle('d-ici', ici >= 0 && li === lis[ici]);
+    }
+  };
+  const demander = () => { if (!raf) raf = requestAnimationFrame(maj); };
+  addEventListener('scroll', demander, { passive: true });
+  addEventListener('resize', demander);
+  maj();
+}
+try { lecture(); } catch (e) { /* la page reste entière sans ce geste */ }
+
 export default async function voyageur(canvas) {
   const racine = document.documentElement;
   if (!q('.objet[data-ecran]')) return;

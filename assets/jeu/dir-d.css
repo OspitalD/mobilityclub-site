@@ -231,3 +231,135 @@ html[data-dir="d"] body .dernier-appel .h-prix::before{
 @media (prefers-reduced-motion:reduce){
   html[data-dir="d"] body .heros-jeu .cart::before{ animation:none; transition:none; }
 }
+
+/* ═════════════ Seconde passe de rendu (15/12, après-midi) ═════════════
+   Cinq écarts avec l'app relevés sur captures (1366 Chromium, 390 WebKit tactile), corrigés ici sans toucher un mot :
+     1. téléphone : l'étagère était sous le pli → elle monte juste sous le téléphone, le premier écran montre le jeu ;
+     2. les blocs « texte brut » (pour qui, pourquoi, comment, construite avec toi) ressemblaient à un document :
+        filets partout, corps 16 px gris → des affirmations en 800, le pixel 3 tons de l'app en repère, la ligne lue allumée ;
+     3. le rythme : des vides de 104 px entre de petits blocs sur téléphone → 76 px, une lueur par bloc pour les relier ;
+     4. les avis : photo petite et orpheline, six filets identiques → la photo en objet (verre, lueur, épinglée sur ordinateur),
+        chaque retour écrit comme un bloc de la carte de séance de l'app (aujourdhui.css, .os-bloc--mobilite : nom en vert, texte dessous) ;
+     5. FAQ : question et réponse se confondaient → la question en 18 px serrée, la réponse aérée, plus de filet orphelin en tête.
+   Sélecteurs en « html[data-dir="d"]:root body » : ils passent devant refonte.css et devant la première passe. */
+
+/* ── 1. Premier écran sur téléphone : titre, téléphone, puis le jeu et Habitude posés sur leur planche ── */
+@media (max-width:899px){
+  html[data-dir="d"]:root body main.heros-jeu{ grid-template-areas:"titre" "objet" "carts" "quoi" "prix" "cta"; }
+  html[data-dir="d"]:root body .objet{ height:clamp(236px,46svh,400px); margin-top:8px; }
+  html[data-dir="d"]:root body .heros-jeu .h-carts{ margin-top:12px; }
+  html[data-dir="d"]:root body .heros-jeu .h-quoi{ margin-top:30px; }
+  html[data-dir="d"]:root body .heros-jeu .h-prix{ margin-top:26px; }
+}
+
+/* Petit téléphone (iPhone SE, 568 px de haut) : le téléphone cède de la place pour que les deux objets restent au premier écran. */
+@media (max-width:899px) and (max-height:600px){
+  html[data-dir="d"]:root body .objet{ height:clamp(200px,38svh,400px); }
+}
+
+/* ── 3. Rythme sur téléphone ── */
+@media (max-width:899px){
+  html[data-dir="d"]:root body section.bloc{ margin-top:76px; }
+  html[data-dir="d"]:root body section.bloc.probleme{ margin-top:88px; }
+  html[data-dir="d"]:root body .offre{ margin-top:92px; }
+  html[data-dir="d"]:root body .dernier-appel{ margin-top:96px; }
+}
+
+/* Une lueur par bloc de texte, comme les halos derrière le verre de l'app (primitives.css, .os-halo) : très basse, jamais un aplat. */
+html[data-dir="d"]:root body section.bloc:not(.probleme):not(.marches-bloc)::before{
+  content:""; position:absolute; z-index:-1; pointer-events:none; left:50%; width:100vw; margin-left:-50vw; top:-90px; bottom:-90px;
+  background:radial-gradient(520px 320px at var(--d-lx, 78%) 46%, var(--d-lueur, rgba(62,207,160,.075)), transparent 72%);
+}
+html[data-dir="d"]:root body section.bloc.pourquoi{ --d-lueur:rgba(232,160,32,.07); --d-lx:22%; }
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-avec-toi"]{ --d-lueur:rgba(232,160,32,.06); }
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-comment"]{ --d-lx:24%; }
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-faq"]{ --d-lueur:rgba(185,144,224,.06); --d-lx:20%; }
+html[data-dir="d"]:root body section.bloc.avis{ --d-lueur:rgba(62,207,160,.06); --d-lx:30%; }
+
+/* ── 2. Les listes deviennent des affirmations ──
+   Le repère : un pixel 3 tons sur la grille de 3 px (éclat, teinte, ombre), le même ombrage que les gemmes de l'app. */
+html[data-dir="d"]:root body section.bloc .puces li::before,
+html[data-dir="d"]:root body .offre .puces li::before{
+  width:9px; height:9px; left:1px; box-shadow:none;
+  background:linear-gradient(#A8F2D6 0 3px, #3ECFA0 3px 6px, #1D5C49 6px 9px);
+}
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-pour-qui"] .puces{ margin-top:16px; }
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-pour-qui"] .puces li{
+  border-top:0; padding:11px 0 11px 28px; font-size:18px; font-weight:800; line-height:1.3; letter-spacing:-.015em; color:var(--os-texte); text-wrap:pretty;
+}
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-pour-qui"] .puces li::before{ top:18px; }
+html[data-dir="d"]:root body section.bloc .etapes{ margin-top:16px; }
+html[data-dir="d"]:root body section.bloc .etapes li{ border-top:0; grid-template-columns:44px minmax(0,1fr); gap:4px 8px; padding:13px 0; }
+html[data-dir="d"]:root body section.bloc .etapes .n{ line-height:24px; transition:opacity .35s ease; }
+html[data-dir="d"]:root body section.bloc .etapes .quand{ font-size:19px; line-height:1.26; letter-spacing:-.02em; text-wrap:balance; transition:color .35s ease; }
+html[data-dir="d"]:root body section.bloc .etapes .quoi{ font-size:15px; line-height:1.5; transition:color .35s ease; }
+html[data-dir="d"]:root body section.bloc.pourquoi .chapeau{ margin-top:12px; font-size:17px; color:var(--os-texte-doux); }
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-avec-toi"] > p.corps{ margin-top:14px; font-size:17px; line-height:1.55; }
+@media (max-width:899px){
+  /* le problème, sur téléphone : mêmes affirmations que sur ordinateur */
+  html[data-dir="d"]:root body .probleme .puces li{ border-top:0; padding:10px 0 10px 28px; font-size:17px; font-weight:800; line-height:1.32; letter-spacing:-.01em; color:var(--os-texte); transition:color .35s ease; }
+  html[data-dir="d"]:root body .probleme .puces li::before{ top:17px; transition:opacity .35s ease; }
+  html[data-dir="d"]:root body .probleme .supprime{ margin-top:26px; font-size:13px; color:var(--os-texte-3); }
+  html[data-dir="d"]:root body .probleme .chute{ margin-top:14px; }
+}
+/* La ligne qu'on lit s'allume, les autres attendent (classes posées par dir-d.js sur les suites : les 3 décisions du problème,
+   les étapes numérotées ; sans script ou en mouvement réduit, tout est allumé). « C'est pour toi si… » reste entièrement allumé :
+   ce n'est pas une suite, chaque ligne vaut pour elle-même. */
+html[data-dir="d"]:root body section.bloc .puces.d-lu li{ color:var(--os-texte-3); }
+html[data-dir="d"]:root body section.bloc .puces.d-lu li::before{ opacity:.35; }
+html[data-dir="d"]:root body section.bloc .puces.d-lu li.d-ici{ color:var(--os-texte); }
+html[data-dir="d"]:root body section.bloc .puces.d-lu li.d-ici::before{ opacity:1; }
+html[data-dir="d"]:root body section.bloc .etapes.d-lu li .n{ opacity:.35; }
+html[data-dir="d"]:root body section.bloc .etapes.d-lu li .quand{ color:var(--os-texte-3); }
+html[data-dir="d"]:root body section.bloc .etapes.d-lu li .quoi{ color:var(--os-texte-4); }
+html[data-dir="d"]:root body section.bloc .etapes.d-lu li.d-ici .n{ opacity:1; }
+html[data-dir="d"]:root body section.bloc .etapes.d-lu li.d-ici .quand{ color:var(--os-texte); }
+html[data-dir="d"]:root body section.bloc .etapes.d-lu li.d-ici .quoi{ color:var(--os-texte-doux); }
+
+/* ── 4. Les avis ── */
+html[data-dir="d"]:root body .avis-grille{ gap:34px; margin-top:24px; }
+html[data-dir="d"]:root body .avis-photo{ position:relative; max-width:420px; }
+html[data-dir="d"]:root body .avis-photo::before{ content:""; position:absolute; z-index:-1; inset:10% -8% 26%; border-radius:50%; background:var(--os-vert); opacity:.16; filter:blur(50px); pointer-events:none; }
+html[data-dir="d"]:root body .avis-photo img{ max-width:none; border-radius:26px; border:1px solid rgba(255,255,255,.14); box-shadow:0 20px 50px rgba(0,0,0,.45); }
+html[data-dir="d"]:root body .avis-photo figcaption{ margin-top:14px; max-width:none; font-size:15px; line-height:1.5; }
+html[data-dir="d"]:root body .avis-photo figcaption a{ text-underline-offset:3px; }
+/* Chaque retour = un bloc de la carte de séance : filet vert, le prénom en vert au-dessus, le texte dessous. */
+html[data-dir="d"]:root body .avis-liste{ gap:24px; }
+html[data-dir="d"]:root body .avis-liste li{ display:flex; flex-direction:column-reverse; gap:5px; border-left:2px solid var(--os-vert); padding:1px 0 2px 12px; }
+html[data-dir="d"]:root body .avis-liste .qui{ margin:0; font-size:13px; font-weight:800; color:var(--os-vert); }
+html[data-dir="d"]:root body .avis-liste blockquote{ font-size:16px; font-weight:500; line-height:1.5; color:var(--os-texte); text-wrap:pretty; }
+
+/* ── 5. FAQ ── */
+html[data-dir="d"]:root body .faq{ margin-top:18px; }
+html[data-dir="d"]:root body .faq li{ padding:20px 0; line-height:1.55; }
+html[data-dir="d"]:root body .faq b{ margin-bottom:6px; font-size:18px; line-height:1.28; letter-spacing:-.02em; text-wrap:balance; }
+html[data-dir="d"]:root body .faq li:first-child{ border-top:0; padding-top:6px; }
+
+@media (min-width:900px){
+  html[data-dir="d"]:root body section.bloc{ margin-top:150px; }
+  html[data-dir="d"]:root body section.bloc[aria-labelledby="t-pour-qui"] .puces li{ padding:13px 0 13px 30px; font-size:23px; line-height:1.24; letter-spacing:-.02em; }
+  html[data-dir="d"]:root body section.bloc[aria-labelledby="t-pour-qui"] .puces li::before{ top:21px; width:12px; height:12px; background:linear-gradient(#A8F2D6 0 4px, #3ECFA0 4px 8px, #1D5C49 8px 12px); }
+  html[data-dir="d"]:root body section.bloc .etapes li{ grid-template-columns:52px minmax(0,1fr); padding:15px 0; }
+  html[data-dir="d"]:root body section.bloc .etapes .n{ line-height:30px; }
+  html[data-dir="d"]:root body section.bloc .etapes .quand{ font-size:23px; line-height:1.24; }
+  html[data-dir="d"]:root body section.bloc .etapes .quoi{ font-size:17px; max-width:560px; }
+  html[data-dir="d"]:root body section.bloc.pourquoi .chapeau{ font-size:19px; max-width:600px; }
+  html[data-dir="d"]:root body section.bloc[aria-labelledby="t-avec-toi"] > p.corps{ font-size:21px; line-height:1.5; max-width:640px; color:var(--os-texte-doux); }
+  html[data-dir="d"]:root body .faq b{ font-size:19px; }
+  html[data-dir="d"]:root body .faq li{ font-size:16px; }
+
+  /* Avis : le titre puis la photo, épinglée à gauche ; les six retours défilent à droite, en grand. */
+  html[data-dir="d"]:root body section.bloc.avis{ grid-template-rows:auto 1fr; }
+  html[data-dir="d"]:root body section.bloc.avis > .avis-grille{ display:contents; }
+  html[data-dir="d"]:root body section.bloc.avis > h2{ grid-column:1; grid-row:1; }
+  html[data-dir="d"]:root body section.bloc.avis .avis-photo{ grid-column:1; grid-row:2; align-self:start; position:sticky; top:28px; margin-top:26px; max-width:400px; }
+  html[data-dir="d"]:root body section.bloc.avis .avis-liste{ grid-column:2; grid-row:1 / span 2; grid-template-columns:minmax(0,1fr); gap:34px; margin-top:8px; align-content:start; }
+  html[data-dir="d"]:root body .avis-liste li{ gap:7px; padding-left:16px; }
+  html[data-dir="d"]:root body .avis-liste blockquote{ font-size:20px; line-height:1.42; letter-spacing:-.012em; max-width:640px; }
+  html[data-dir="d"]:root body .avis-liste .qui{ font-size:14px; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-dir="d"]:root body .puces li, html[data-dir="d"]:root body .puces li::before,
+  html[data-dir="d"]:root body .etapes .n, html[data-dir="d"]:root body .etapes .quand, html[data-dir="d"]:root body .etapes .quoi{ transition:none !important; }
+}
