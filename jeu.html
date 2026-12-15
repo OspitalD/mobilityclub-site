@@ -321,15 +321,15 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
 /* ── Retouches du 15/12 (méthode Lancement) : bloc problème (B) et dernier appel (A) ── */
 .probleme .corps{ margin-top:10px; font-size:15px; font-weight:500; line-height:1.5; color:var(--os-texte-doux); text-wrap:pretty; }
 .probleme .corps b{ color:var(--os-texte); font-weight:800; }
-.probleme .citation{ margin-top:14px; padding:12px 14px; border-radius:18px; background:rgba(232,160,32,.08); border:1px solid rgba(232,160,32,.28); font-size:15px; font-weight:500; line-height:1.45; color:var(--os-texte-2); }
-.probleme .citation q{ quotes:none; color:#FFE08A; font-weight:800; }
+.dernier-appel .citation{ margin-top:14px; padding:12px 14px; border-radius:18px; background:rgba(232,160,32,.08); border:1px solid rgba(232,160,32,.28); font-size:15px; font-weight:500; line-height:1.45; color:var(--os-texte-2); }
+.dernier-appel .citation q{ quotes:none; color:#FFE08A; font-weight:800; }
 .probleme .supprime{ margin-top:16px; font-size:15px; font-weight:800; color:var(--os-texte); }
 .probleme .puces{ margin-top:8px; }
 .probleme .chute{ margin-top:12px; font-size:15px; font-weight:800; color:var(--os-vert); }
 .dernier-appel{ margin-top:64px; padding:24px 20px 22px; }
 .dernier-appel h2{ margin-top:0; }
 .dernier-appel .corps{ margin-top:10px; font-size:15px; font-weight:500; line-height:1.5; color:var(--os-texte-doux); text-wrap:pretty; }
-.dernier-appel .h-prix{ margin-top:18px; }
+.dernier-appel .h-prix{ margin-top:14px; }
 .dernier-appel .achat{ margin-top:14px; }
 .dernier-appel .garantie{ text-align:center; }
 .dernier-appel .signature{ margin-top:18px; font-size:15px; font-weight:800; font-style:italic; color:var(--os-texte); }
@@ -492,11 +492,10 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
     </div>
   </main>
 
-  <!-- B. Bloc problème (retouches 15/12, textes du mail « Une décision de trop. »). À valider par Damien avant publication. -->
+  <!-- B. Bloc problème (retouches 15/12, corrigé par Damien : la citation « 1000 € » est dans le dernier appel). À valider par Damien avant publication. -->
   <section class="bloc probleme" aria-labelledby="t-probleme">
     <h2 id="t-probleme">Ce qui fait lâcher la mobilité, c'est une décision de trop.</h2>
-    <p class="citation">Cette semaine, un abonné m'a écrit&nbsp;: <q>«&nbsp;Je vois bien ça à partir de 1000&nbsp;€&nbsp;»</q>.</p>
-    <p class="corps">C'est 79&nbsp;€. Et je comprends sa surprise. Parce que ce qui fait vraiment lâcher la mobilité, ce n'est pas le prix. Ni la motivation.</p>
+    <p class="corps">Ce qui fait vraiment lâcher la mobilité, ce n'est pas la motivation.</p>
     <p class="corps">C'est une décision de trop. Quoi faire. Et quand le caser. Tous les jours, en plus du boulot et de tout le reste.</p>
     <p class="supprime">Le jeu supprime ces deux décisions&nbsp;:</p>
     <ul class="puces">
@@ -664,6 +663,7 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
     <h2 id="t-dernier"><span data-p="ouvert">Mercredi 16/12 à 23&nbsp;h&nbsp;59, le prix de lancement s'arrête.</span><span data-p="ferme">Ta séance prête, demain matin.</span></h2>
     <p class="corps">Tu peux continuer comme avant&nbsp;: chercher tes exos sur Insta, et lâcher au bout de 15&nbsp;jours.</p>
     <p class="corps">Ou ouvrir l'app demain matin, et trouver ta séance prête.</p>
+    <p class="citation">Un abonné m'a écrit&nbsp;: <q>«&nbsp;Je vois bien ça à partir de 1000&nbsp;€&nbsp;»</q>.</p>
     <div class="h-prix" data-p="ouvert">
       <div>
         <p class="palier-nom">Le jeu + Habitude, à vie</p>

@@ -264,4 +264,10 @@ test('retouches 15/12 : bloc problème, FAQ en tête, dernier appel avec le mêm
   assert.match(a, /4&nbsp;×&nbsp;19,75&nbsp;€/); assert.match(a, /4&nbsp;×&nbsp;29,75&nbsp;€/);
   assert.match(a, /id="renonce-achat-2"/); assert.match(a, /id="acheter-2" type="button" disabled/);
   assert.match(jeu, /\['acheter-2','renonce-achat-2','erreur-acheter-2'\]/);
+  // Correction Damien 15/12 : la citation « 1000 € » est seulement dans le dernier appel, juste avant le prix.
+  assert.equal((jeu.match(/1000&nbsp;€/g) || []).length, 1);
+  assert.ok(a.indexOf('class="citation"') > 0 && a.indexOf('class="citation"') < a.indexOf('class="h-prix"'), 'citation avant le prix');
+  const b = jeu.slice(jeu.indexOf('id="t-probleme"'), jeu.indexOf('id="t-marches"'));
+  assert.match(b, /<\/h2>\s*<p class="corps">Ce qui fait vraiment lâcher la mobilité, ce n'est pas la motivation\.<\/p>/);
+  assert.doesNotMatch(b, /citation|surprise|C'est 79/);
 });
