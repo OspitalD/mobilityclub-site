@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-dir="d">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -416,6 +416,8 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
 .m-ici{ display:none; margin-top:auto; padding-top:6px; font-size:13px; font-weight:800; color:var(--os-texte-3); }
 .marche.ici .m-aller{ display:none; }
 .marche.ici .m-ici{ display:inline; }
+/* Objet héros de la refonte (?dir=) : absent de la page par défaut. */
+.objet{ display:none; }
 </style>
 <script>
 /* Période d'abord lue sur l'horloge de l'appareil (pas d'éclair au chargement), puis corrigée par le serveur. */
@@ -426,6 +428,10 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
   document.documentElement.setAttribute('data-periode-illimite', n<oi?'cle':(n<fi?'ouvert':'ferme'));
 })();
 </script>
+<!-- Refonte du 15/12, direction d « Fidèle » choisie par Damien : téléphone aux vraies captures + étagère de l'app. -->
+<link rel="stylesheet" href="/assets/jeu/dir-d.css" />
+<link rel="stylesheet" href="/assets/jeu/refonte.css" />
+<script type="module" src="/assets/jeu/objets3d.js"></script>
 </head>
 <body>
 <div class="col">
@@ -436,8 +442,9 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
   <main class="verre heros heros-jeu">
     <div class="h-titre">
       <p class="sous-titre">Mobility Club · le jeu</p>
-      <h1>Ta mobilité à vie. Ton app à ta façon.</h1>
+      <h1>Ta mobilité à vie. <span class="mot">Ton app à ta façon.</span></h1>
     </div>
+    <div class="objet" data-ecran="/sites/mc2/hero-aujourdhui.webp" aria-hidden="true"><canvas class="objet3d"></canvas><div class="telephone repli"><img src="/sites/mc2/hero-aujourdhui.webp" width="1170" height="2391" alt="" /></div></div>
     <p class="h-quoi">Tu achètes <b>le jeu une fois</b>&nbsp;: ta mobilité, faite pour toi et pour ton sport, à vie. Puis tu façonnes ton app avec des <b>cartouches</b>. La première&nbsp;: <b>Habitude</b>, pour la faire vraiment, toutes les semaines.</p>
 
     <div class="h-carts" aria-label="Le jeu et ses cartouches">
@@ -560,7 +567,7 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
       <p>Tu ouvres l'app, ta séance t'attend, calée sur ton sport et tes zones. Tu n'as rien à choisir.</p>
       <p>Tes montres connectées, les conseils compléments. À vie, avec les mises à jour.</p>
     </div>
-    <div class="telephone-halo"><div class="telephone"><img src="/sites/mc2/hero-aujourdhui.webp" width="1170" height="2391" loading="lazy" alt="Écran Aujourd'hui de l'app : la séance du jour, prête à commencer." /></div></div>
+    <div class="telephone-halo"><div class="telephone" data-ecran="/sites/mc2/hero-aujourdhui.webp"><img src="/sites/mc2/hero-aujourdhui.webp" width="1170" height="2391" loading="lazy" alt="Écran Aujourd'hui de l'app : la séance du jour, prête à commencer." /></div></div>
   </section>
 
   <section class="offre inverse" aria-labelledby="t-mesure">
@@ -569,7 +576,7 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
       <h2 id="t-mesure">Tu vois ce qui bouge.</h2>
       <p>Un bilan articulaire au départ, des retests ensuite. Ta zone la plus raide, mesurée, pas devinée.</p>
     </div>
-    <div class="telephone-halo violet"><div class="telephone"><img src="/sites/mc2/mesure-bilan.webp" width="1170" height="2391" loading="lazy" alt="Écran Ton bilan : score articulaire et zones mesurées." /></div></div>
+    <div class="telephone-halo violet"><div class="telephone" data-ecran="/sites/mc2/mesure-bilan.webp"><img src="/sites/mc2/mesure-bilan.webp" width="1170" height="2391" loading="lazy" alt="Écran Ton bilan : score articulaire et zones mesurées." /></div></div>
   </section>
 
   <!-- 4. La cartouche Habitude -->
@@ -585,7 +592,7 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
         <li>Les leçons pour comprendre pourquoi on lâche, et comment tenir.</li>
       </ul>
     </div>
-    <div class="telephone-halo or"><div class="telephone"><img src="/sites/mc2/tapes-7-serie.webp" width="1170" height="2391" loading="lazy" alt="Écran de fin de séance : la série de jours qui se remplit." /></div></div>
+    <div class="telephone-halo or"><div class="telephone" data-ecran="/sites/mc2/tapes-7-serie.webp"><img src="/sites/mc2/tapes-7-serie.webp" width="1170" height="2391" loading="lazy" alt="Écran de fin de séance : la série de jours qui se remplit." /></div></div>
   </section>
 
   <!-- 5. Construite avec toi -->
@@ -638,6 +645,27 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
     </ol>
   </section>
 
+  <!-- 7 bis. Les avis (15/12, demande de Damien, méthode Lancement en temps réel bloc 19).
+       Photo + texte de Jonathan : repris tels quels de /squat (déjà publiés). Citations : copiées mot pour mot de la banque
+       de témoignages de mobilityclub.co (index.html, TESTIMONIALS), prénoms seuls. Rien d'inventé, aucun chiffre agrégé. -->
+  <section class="bloc avis" aria-labelledby="t-avis">
+    <h2 id="t-avis">Ce qu'en disent les membres du club.</h2>
+    <div class="avis-grille">
+      <figure class="avis-photo">
+        <img src="/mail/john-avant-apres-v3.jpg" width="928" height="1040" loading="lazy" decoding="async" alt="Le squat de Jonathan : avant, et un mois après, hanches nettement plus basses" />
+        <figcaption><b>Jonathan, pompier.</b> Avant, il squattait en chaussures d'haltéro, toujours à la limite. Un mois plus tard, sans chaussures compensées, et plus bas. <a href="/squat">Voir le plan que l'app a construit pour lui</a>.</figcaption>
+      </figure>
+      <ul class="avis-liste">
+        <li><blockquote>«&nbsp;15-20 min de mobilité avant ma séance, ça a vraiment tout changé dans mes entraînements.&nbsp;»</blockquote><span class="qui">Émilie</span></li>
+        <li><blockquote>«&nbsp;En plein WOD : «&nbsp;tiens, je n'ai même pas mis mes genouillères&nbsp;». Depuis des mois je les mettais par peur que mes genoux lâchent. Là, sans y penser, je les ai laissées. Et ça ne fait qu'un mois.&nbsp;»</blockquote><span class="qui">Henry</span></li>
+        <li><blockquote>«&nbsp;En 3 mois : je progresse sans me blesser, mes lombalgies et mes genoux sont gérés, et mon deadlift est passé de 70 à 95 kg.&nbsp;»</blockquote><span class="qui">Guillaume</span></li>
+        <li><blockquote>«&nbsp;En 1 mois : gain de mobilité et moins de douleurs aux hanches. Là où j'avais mal après chaque squat, je sors d'une compétition de CrossFit tout neuf.&nbsp;»</blockquote><span class="qui">Rémi</span></li>
+        <li><blockquote>«&nbsp;Format parfait : c'est quasiment tout ce que j'utilise, parce que sinon «&nbsp;pas le temps&nbsp;». Et toutes les articulations y passent.&nbsp;»</blockquote><span class="qui">Céline</span></li>
+        <li><blockquote>«&nbsp;J'arrive presque à m'accroupir jusqu'au sol et à tenir la position. Il y a un mois, c'était impossible.&nbsp;»</blockquote><span class="qui">Maxime</span></li>
+      </ul>
+    </div>
+  </section>
+
   <!-- 8. FAQ -->
   <section class="bloc" aria-labelledby="t-faq">
     <h2 id="t-faq">Tu hésites encore&nbsp;? Voilà ce qu'on me demande.</h2>
@@ -647,6 +675,9 @@ html:not([data-periode-illimite]) [data-pi]:not([data-pi~="cle"]){ display:none 
       <li><b>Je ne suis pas souple du tout. C'est pour moi&nbsp;?</b><strong>Oui.</strong> Tu commences par un bilan articulaire, et tes séances partent de ce qu'il mesure. Ensuite, les retests te montrent ce qui bouge.</li>
       <li><b>Est-ce que ça marchera pour mon sport&nbsp;?</b><strong>Ta mobilité est faite pour ton sport</strong>&nbsp;: salle, CrossFit, course, combat, sport co. Et si ça ne te convient pas, tu as 14&nbsp;jours pour te faire rembourser intégralement.</li>
       <li><b>Je n'ai pas le temps.</b><strong>Ta mobilité se cale au début de ta séance, à la place de ton échauffement.</strong> Et les jours où ça déborde, tu as une version courte.</li>
+      <!-- 2 questions ajoutées le 15/12 (première réponse au mail du matin). « Matériel » : mots de Damien (mail à Valérie) ; « durée » : chiffres de Damien. -->
+      <li><b>Il me faut du matériel&nbsp;?</b><strong>Non, pas besoin de salle.</strong> La plupart des exercices se font au poids du corps, avec un mur et un tapis. Des élastiques suffisent pour le reste.</li>
+      <li><b>Une séance dure combien de temps&nbsp;? Il faut la faire tous les jours&nbsp;?</b><strong>3 exercices, 15 à 20&nbsp;min en général.</strong> Ils sont choisis à partir de ton bilan articulaire, de ton sport et de tes besoins. Les jours où ça déborde, tu as une version courte. Tu choisis tes jours&nbsp;; je conseille 3 fois par semaine, au début de ta séance de sport, à la place de l'échauffement.</li>
       <li><b>C'est un abonnement&nbsp;?</b>Non. Tu paies une fois, c'est à vie.</li>
       <li><b>C'est quoi une cartouche&nbsp;?</b>Un gros morceau d'app que tu ajoutes quand tu veux&nbsp;: Salle, Nutrition, Endurance, Skills… Chacune sort à son tour, avec un prix d'ouverture.</li>
       <!-- brouillon Claude -->

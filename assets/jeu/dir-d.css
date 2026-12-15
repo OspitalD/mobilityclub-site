@@ -1,0 +1,365 @@
+/* ───────────── d · Fidèle (l'app, et le rétro de l'app) ─────────────
+   Base : la direction b (le téléphone de l'app, épinglé à droite, vraies captures). Ce que d change : tout objet de jeu de la page
+   vient de l'app V2, rien n'est dessiné pour la page.
+     - l'étagère du héros = l'étagère de l'app (complements.css : rayon + planche de bois 4 bandes, pose au ressort « os-pt-pose ») ;
+     - « Le jeu » = l'icône de l'app, Mobility Club Pocket (en prod depuis le 08/12) ;
+     - les cartouches = le sprite 44 × 56 de l'app (console/sprite.js), peint par assets/jeu/app/cartouche.js ; Habitude porte en jaquette
+       la gemme de l'écran « jours de série » (vraie capture) ; les cartouches pas sorties sont la coque seule, voyant éteint, grisées,
+       sous le cadenas de l'app (Verrou.jsx) ;
+     - le texte de jeu (états, repères) est en Pixelify Sans, sans ombre portée, comme dans l'app.
+   Images plutôt que script : l'étagère est la même sans WebGL et sans JavaScript.
+   `body` dans les sélecteurs : cette feuille est chargée avant refonte.css, il faut la devancer. */
+html[data-dir="d"]{ --b-txt:min(600px,56%); --b-tel-h:clamp(440px,80vh,640px); }
+html[data-dir="d"] .scene-voyage{ position:fixed; inset:0; width:100vw; height:100vh; z-index:1; pointer-events:none; opacity:0; transition:opacity .55s ease; }
+html[data-dir="d"].tel-pret .scene-voyage{ opacity:1; }
+html[data-dir="d"] .col > *{ position:relative; z-index:2; }
+html[data-dir="d"] .col > .halo{ position:absolute; z-index:0; }
+
+/* Repli sans 3D : la capture dans un cadre. Si la 3D démarre, il s'efface ; si elle n'arrive pas, il revient. */
+html[data-dir="d"] body .objet .repli{ display:block; width:auto; height:100%; aspect-ratio:1170/2391; margin:0 auto; border-radius:40px; }
+html[data-dir="d"] body .objet .repli img{ height:100%; width:auto; }
+html[data-dir="d"] body:has(> .scene-voyage) .objet .repli{ animation:b-repli 0s linear 6s both; }
+@keyframes b-repli{ from{ opacity:0; } to{ opacity:1; } }
+html[data-dir="d"].gl-tel body .objet .repli, html[data-dir="d"].gl-tel body .telephone[data-ecran]{ visibility:hidden; }
+html[data-dir="d"].gl-tel body .telephone-halo::before{ opacity:0; }
+
+/* Héros : l'objet prend la place, presque rien autour. La lumière vient du téléphone, pas du fond. */
+html[data-dir="d"] body .halo .v{ opacity:.09; }
+html[data-dir="d"] body .objet{ height:clamp(300px,52svh,440px); margin:14px -20px 0; }
+html[data-dir="d"] body .heros-jeu .h-quoi{ margin-top:14px; }
+
+/* Dernier appel : plus de carte, une scène. La citation reste la seule plaque. */
+html[data-dir="d"] body .dernier-appel{ background:none; border:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; border-radius:0; padding:0; }
+html[data-dir="d"] body .dernier-appel::before, html[data-dir="d"] body .dernier-appel::after{ display:none; }
+html[data-dir="d"] body .dernier-appel .citation{ margin-top:22px; padding:16px 18px; border-radius:22px; }
+html[data-dir="d"] body .dernier-appel .h-prix{ margin-top:26px; padding-top:22px; border-top:1px solid var(--os-filet); }
+html[data-dir="d"] body .dernier-appel .garantie{ text-align:left; }
+html[data-dir="d"] body .dernier-appel .signature{ margin-top:28px; font-size:17px; }
+
+@media (max-width:899px){
+  /* la séance prête, juste sous la phrase qui l'annonce */
+  html[data-dir="d"].gl-tel body .dernier-appel p.corps + p.corps{ margin-bottom:min(430px,108vw); }
+  html[data-dir="d"].gl-tel body .offre .telephone-halo{ margin-top:6px; }
+}
+
+@media (min-width:900px){
+  /* Héros : texte, étagère, prix et bouton à gauche ; à droite, la colonne du téléphone, vide de tout le reste */
+  html[data-dir="d"] body main.heros-jeu{
+    padding:16px 0 56px; column-gap:32px; min-height:calc(var(--b-tel-h) + 60px);
+    grid-template-columns:var(--b-txt) minmax(0,1fr);
+    grid-template-rows:auto auto auto auto 1fr;
+    grid-template-areas:"titre objet" "quoi objet" "carts objet" "prix objet" "cta objet";
+  }
+  html[data-dir="d"] body .objet{ height:auto; min-height:0; margin:0; align-self:stretch; }
+  html[data-dir="d"] body .objet .repli{ position:sticky; top:calc(50vh - var(--b-tel-h) / 2); height:var(--b-tel-h); }
+  html[data-dir="d"] body .heros-jeu .h-quoi{ font-size:17px; max-width:none; margin-top:14px; }
+  html[data-dir="d"] body .heros-jeu .h-carts{ margin-top:14px; padding-top:0; align-self:auto; }
+  html[data-dir="d"] body .heros-jeu .h-prix{ margin-top:14px; padding-top:14px; max-width:none; }
+  html[data-dir="d"] body .heros-jeu .h-cta{ margin-top:12px; max-width:520px; }
+  html[data-dir="d"] body .heros-jeu .prix{ font-size:64px; }
+
+  /* Problème : même colonne que le héros, le téléphone reste à droite et suit les trois phrases */
+  html[data-dir="d"].gl-tel body .probleme{ max-width:none !important; margin:190px 0 0; padding-right:calc(100% - var(--b-txt)); padding-bottom:280px; }
+  html[data-dir="d"].gl-tel body .probleme + .marches-bloc{ margin-top:70px; }
+  html[data-dir="d"].gl-tel body .probleme h2{ font-size:clamp(36px,3.9vw,52px); }
+  html[data-dir="d"].gl-tel body .probleme .supprime{ margin-top:34px; }
+  html[data-dir="d"].gl-tel body .probleme .puces li{ padding:19px 0 19px 28px; font-size:19px; font-weight:800; line-height:1.32; letter-spacing:-.01em; color:var(--os-texte); transition:color .35s ease; }
+  html[data-dir="d"].gl-tel body .probleme .puces li::before{ top:28px; transition:opacity .35s ease; }
+  html[data-dir="d"].gl-tel body .probleme .puces.b-on li{ color:var(--os-texte-3); }
+  html[data-dir="d"].gl-tel body .probleme .puces.b-on li::before{ opacity:.35; }
+  html[data-dir="d"].gl-tel body .probleme .puces.b-on li.b-actif{ color:var(--os-texte); }
+  html[data-dir="d"].gl-tel body .probleme .puces.b-on li.b-actif::before{ opacity:1; }
+  html[data-dir="d"].gl-tel body .probleme .chute{ margin-top:26px; }
+
+  /* Offre : les trois sections partagent la colonne du téléphone, qui ne quitte plus l'écran */
+  html[data-dir="d"].gl-tel body .offre, html[data-dir="d"].gl-tel body .offre.inverse{ grid-template-columns:var(--b-txt) minmax(0,1fr); gap:32px; padding:0; margin-top:0; min-height:82vh; }
+  html[data-dir="d"].gl-tel body .offre.inverse .texte{ order:0; }
+  html[data-dir="d"].gl-tel body .pourquoi + .offre{ margin-top:150px; }
+  html[data-dir="d"].gl-tel body .offre .telephone-halo{ align-self:stretch; justify-self:stretch; }
+  html[data-dir="d"].gl-tel body .offre p{ max-width:none; }
+  html[data-dir="d"].gl-tel body section.offre[aria-labelledby="t-habitude"]{ padding-bottom:24vh; }
+  html[data-dir="d"].gl-tel body section.offre[aria-labelledby="t-habitude"] + .bloc{ margin-top:70px; }
+
+  /* Entre deux scènes : le titre à gauche, la liste à droite, tout calé sur le même bord que le héros */
+  html[data-dir="d"] body .marches-bloc{ max-width:none !important; }
+  html[data-dir="d"] body section.bloc:not(.probleme):not(.marches-bloc){ max-width:none; display:grid; grid-template-columns:minmax(0,38%) minmax(0,1fr); column-gap:64px; align-items:start; }
+  html[data-dir="d"] body section.bloc:not(.probleme):not(.marches-bloc) > *{ grid-column:2; }
+  html[data-dir="d"] body section.bloc:not(.probleme):not(.marches-bloc) > h2{ grid-column:1; grid-row:1 / span 8; font-size:clamp(32px,3.3vw,44px); }
+  html[data-dir="d"] body section.bloc:not(.probleme):not(.marches-bloc) > .num{ grid-column:1; grid-row:1; }
+  html[data-dir="d"] body section.bloc:not(.probleme):not(.marches-bloc) > .num + h2{ grid-row:2 / span 8; }
+  html[data-dir="d"] body section.bloc:not(.probleme):not(.marches-bloc) > .num ~ :not(h2){ grid-row:2; margin-top:14px; }
+  html[data-dir="d"] body section.bloc:not(.probleme):not(.marches-bloc) > .puces,
+  html[data-dir="d"] body section.bloc:not(.probleme):not(.marches-bloc) > .faq,
+  html[data-dir="d"] body section.bloc:not(.probleme):not(.marches-bloc) > .chapeau{ margin-top:8px; }
+
+  /* Dernier appel : le prix et le bouton à gauche, la séance prête à droite */
+  html[data-dir="d"] body .dernier-appel{ margin-top:190px; }
+  html[data-dir="d"].gl-tel body .dernier-appel{ max-width:none; margin:190px 0 0; padding:0 calc(100% - var(--b-txt)) 0 0; min-height:calc(var(--b-tel-h) + 40px); }
+  html[data-dir="d"] body .dernier-appel h2{ font-size:clamp(34px,3.6vw,48px); }
+  html[data-dir="d"] body .dernier-appel .prix{ font-size:84px; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-dir="d"] .scene-voyage{ transition:none; }
+  html[data-dir="d"].gl-tel body .probleme .puces li, html[data-dir="d"].gl-tel body .probleme .puces li::before{ transition:none; }
+}
+
+/* ───────────── L'étagère de l'app ─────────────
+   Deux rayons sur téléphone (ce que tu achètes, en grand ; ce qui arrive, en petit et éteint), un seul sur ordinateur.
+   Les .cart sont « display:contents » : leurs images, noms et états se rangent dans la grille de l'étagère,
+   l'objet au-dessus de la planche, son nom dessous (comme « Ta réserve » dans l'app). */
+html[data-dir="d"]:root{
+  --d-bois:linear-gradient(#FFF1BD 0 2px, #DDBF75 2px 4px, #84612F 4px 6px, #3A2A14 6px 8px);
+  --d-pose:cubic-bezier(.3,1.6,.5,1);
+}
+html[data-dir="d"] body .heros-jeu .h-carts{ margin-top:22px; }
+html[data-dir="d"] body .heros-jeu .etagere{
+  display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); grid-template-rows:auto 8px auto auto auto 8px auto auto;
+  justify-items:center; align-items:end; gap:0; padding:0; overflow:visible;
+}
+html[data-dir="d"] body .heros-jeu .etagere::before,
+html[data-dir="d"] body .heros-jeu .etagere::after{ content:""; grid-column:1 / -1; justify-self:stretch; align-self:stretch; height:8px; background:var(--d-bois); }
+html[data-dir="d"] body .heros-jeu .etagere::before{ grid-row:2; }
+html[data-dir="d"] body .heros-jeu .etagere::after{ grid-row:6; }
+html[data-dir="d"] body .heros-jeu .cart{ display:contents; }
+html[data-dir="d"] body .heros-jeu .cart .sprite{ display:none; }   /* le dessin provisoire de la page : remplacé par le sprite de l'app */
+html[data-dir="d"] body .heros-jeu .cart::before{
+  content:""; display:block; grid-row:5; margin-top:26px; width:44px; height:56px;
+  background:url(app/cartouche-verrou-x6.png) 0 0 / 100% 100% no-repeat;
+  animation:d-pose .42s var(--d-pose) backwards; animation-delay:calc(.25s + var(--d-k, 0) * 70ms);
+  transition:transform .35s var(--d-pose);
+}
+/* Ce qui est sorti se soulève sous le doigt ; ce qui ne l'est pas ne répond pas. */
+html[data-dir="d"] body .heros-jeu .cart.jeu-base:hover::before, html[data-dir="d"] body .heros-jeu .cart.habitude:hover::before{ transform:translateY(-6px); }
+@keyframes d-pose{ 0%{ transform:translateY(-46px) scale(.7); opacity:0; } 70%{ transform:translateY(3px) scale(1.04); opacity:1; } 100%{ transform:none; } }
+html[data-dir="d"] body .heros-jeu .cart .nom{ grid-row:7; align-self:start; margin-top:8px; font-size:12px; line-height:1.2; }
+html[data-dir="d"] body .heros-jeu .cart .etat{ grid-row:8; align-self:start; margin-top:3px; font-family:'Pixelify Sans', ui-monospace, 'SF Mono', monospace; font-weight:600; font-size:10px; letter-spacing:0; line-height:1.2; white-space:nowrap; }
+/* 1er rayon : le jeu (l'icône de l'app) et Habitude, en grand */
+html[data-dir="d"] body .heros-jeu .cart.jeu-base > *, html[data-dir="d"] body .heros-jeu .cart.jeu-base::before{ grid-column:1 / 3; }
+html[data-dir="d"] body .heros-jeu .cart.habitude > *, html[data-dir="d"] body .heros-jeu .cart.habitude::before{ grid-column:3 / 5; }
+html[data-dir="d"] body .heros-jeu .cart.jeu-base::before, html[data-dir="d"] body .heros-jeu .cart.habitude::before{ grid-row:1; margin-top:0; }
+html[data-dir="d"] body .heros-jeu .cart.jeu-base .nom, html[data-dir="d"] body .heros-jeu .cart.habitude .nom{ grid-row:3; font-size:14px; }
+html[data-dir="d"] body .heros-jeu .cart.jeu-base .etat, html[data-dir="d"] body .heros-jeu .cart.habitude .etat{ grid-row:4; }
+html[data-dir="d"] body .heros-jeu .cart.jeu-base::before{
+  width:112px; height:112px;
+  background-image:url(app/pocket-fierte-336.png), url(app/pocket-victoire-336.png);   /* la 2e attend dessous, déjà chargée */
+  filter:drop-shadow(0 0 16px rgba(62,207,160,.30));
+}
+/* Sous le doigt, la Pocket sourit : la même icône, son humeur « victoire » (les humeurs sont celles de l'app). */
+html[data-dir="d"] body .heros-jeu .cart.jeu-base:hover::before{ background-image:url(app/pocket-victoire-336.png); }
+html[data-dir="d"] body .heros-jeu .cart.habitude::before{
+  width:88px; height:112px; background-image:url(app/cartouche-habitude.png);
+  filter:drop-shadow(0 0 16px rgba(232,160,32,.38)); --d-k:1;
+}
+html[data-dir="d"] body .heros-jeu .cart.jeu-base .etat{ color:#A8F2D6; }
+/* 2e rayon : pas encore sorties. Coque seule, voyant éteint, estompée (l'image porte son voile), cadenas de l'app ; « Bientôt » dessous.
+   Toutes les cartouches sont des images 6 fois plus fines que leur grille : réduites d'un facteur entier, elles restent nettes
+   à toutes les densités d'écran, sans dépendre de « image-rendering ». */
+html[data-dir="d"] body .heros-jeu .cart.salle > *, html[data-dir="d"] body .heros-jeu .cart.salle::before{ grid-column:1; --d-k:2; }
+html[data-dir="d"] body .heros-jeu .cart.nutri > *, html[data-dir="d"] body .heros-jeu .cart.nutri::before{ grid-column:2; --d-k:3; }
+html[data-dir="d"] body .heros-jeu .cart.endu > *, html[data-dir="d"] body .heros-jeu .cart.endu::before{ grid-column:3; --d-k:4; }
+html[data-dir="d"] body .heros-jeu .cart.skills > *, html[data-dir="d"] body .heros-jeu .cart.skills::before{ grid-column:4; --d-k:5; }
+html[data-dir="d"] body .heros-jeu .h-prix{ border-top:0; padding-top:0; margin-top:22px; }
+
+@media (min-width:1180px){
+  /* Un seul rayon : les six sur la même planche, à la même grille (1 pixel du sprite = 2 px) */
+  html[data-dir="d"] body .heros-jeu .h-carts{ margin-top:16px; }
+  html[data-dir="d"] body .heros-jeu .etagere{ grid-template-columns:112px repeat(5, 88px); grid-template-rows:auto 8px auto auto; justify-content:space-between; }
+  html[data-dir="d"] body .heros-jeu .etagere::after{ display:none; }
+  html[data-dir="d"] body .heros-jeu .cart::before{ grid-row:1; margin-top:0; width:88px; height:112px; }
+  html[data-dir="d"] body .heros-jeu .cart .nom, html[data-dir="d"] body .heros-jeu .cart.jeu-base .nom, html[data-dir="d"] body .heros-jeu .cart.habitude .nom{ grid-row:3; font-size:13px; }
+  html[data-dir="d"] body .heros-jeu .cart .etat, html[data-dir="d"] body .heros-jeu .cart.jeu-base .etat, html[data-dir="d"] body .heros-jeu .cart.habitude .etat{ grid-row:4; }
+  html[data-dir="d"] body .heros-jeu .cart.jeu-base > *, html[data-dir="d"] body .heros-jeu .cart.jeu-base::before{ grid-column:1; }
+  html[data-dir="d"] body .heros-jeu .cart.habitude > *, html[data-dir="d"] body .heros-jeu .cart.habitude::before{ grid-column:2; }
+  html[data-dir="d"] body .heros-jeu .cart.salle > *, html[data-dir="d"] body .heros-jeu .cart.salle::before{ grid-column:3; }
+  html[data-dir="d"] body .heros-jeu .cart.nutri > *, html[data-dir="d"] body .heros-jeu .cart.nutri::before{ grid-column:4; }
+  html[data-dir="d"] body .heros-jeu .cart.endu > *, html[data-dir="d"] body .heros-jeu .cart.endu::before{ grid-column:5; }
+  html[data-dir="d"] body .heros-jeu .cart.skills > *, html[data-dir="d"] body .heros-jeu .cart.skills::before{ grid-column:6; }
+  html[data-dir="d"] body .heros-jeu .h-prix{ margin-top:16px; }
+}
+
+/* Écran d'ordinateur bas (720 px) : le bouton de paiement reste entier sur le premier écran. */
+@media (min-width:1180px) and (max-height:760px){
+  html[data-dir="d"] body main.heros-jeu{ padding-top:8px; }
+  html[data-dir="d"] body .heros-jeu .h-quoi{ font-size:16px; margin-top:10px; }
+  html[data-dir="d"] body .heros-jeu .h-carts{ margin-top:10px; }
+  html[data-dir="d"] body .heros-jeu .h-prix{ margin-top:10px; }
+  html[data-dir="d"] body .heros-jeu .prix{ font-size:56px; }
+}
+
+/* ───────────── Les deux objets reviennent en tête de leur section, comme une ligne de la liste des programmes de l'app ───────────── */
+/* Pixelify Sans tombe juste sur sa grille à 10 et 20 px (1 pixel de la police = 1 ou 2 px) : jamais entre les deux. */
+html[data-dir="d"] body .offre .num, html[data-dir="d"] body section.bloc > .num{ text-shadow:none; font-size:20px; letter-spacing:1px; line-height:1.1; }
+html[data-dir="d"] body .etapes .n{ font-size:20px; text-shadow:none; }
+html[data-dir="d"] body .offre[aria-labelledby="t-jeu"] .num, html[data-dir="d"] body .offre[aria-labelledby="t-habitude"] .num{ display:flex; align-items:center; gap:14px; }
+html[data-dir="d"] body .offre[aria-labelledby="t-jeu"] .num::before{ content:""; flex:none; width:56px; height:56px; background:url(app/pocket-fierte-336.png) 0 0 / 100% 100%; }
+html[data-dir="d"] body .offre[aria-labelledby="t-habitude"] .num::before{ content:""; flex:none; width:44px; height:56px; background:url(app/cartouche-habitude.png) 0 0 / 100% 100%; }
+html[data-dir="d"] body .offre[aria-labelledby="t-jeu"] h2, html[data-dir="d"] body .offre[aria-labelledby="t-habitude"] h2{ margin-top:16px; }
+
+/* Les deux plaques : le verre de l'app (jetons.css), la marche où l'on est cerclée de vert comme une case choisie de l'app. */
+html[data-dir="d"] body .marche{ border-radius:28px; background:var(--os-verre-fond); border:var(--os-verre-bord); box-shadow:var(--os-verre-ombre); }
+html[data-dir="d"] body .marche.ici{ border-color:var(--os-vert); box-shadow:var(--os-verre-ombre), 0 0 18px rgba(62,207,160,.28), inset 0 0 14px rgba(62,207,160,.10); }
+html[data-dir="d"] body .marche.or{ background:linear-gradient(160deg, rgba(232,160,32,.14), rgba(232,160,32,.03) 45%, rgba(232,160,32,.06)); border-color:rgba(232,160,32,.40); }
+
+/* ───────────── Deux façons de jouer : ce que chaque marche pose sur ton étagère ─────────────
+   Le jeu : l'icône et Habitude. L'Illimité : la même étagère, avec la place des cartouches à venir (coques éteintes, sous cadenas). */
+html[data-dir="d"] body .marche::before{
+  content:""; display:block; height:64px; margin-bottom:12px;
+  background:url(app/pocket-fierte-336.png) 0 0 / 56px 56px no-repeat, url(app/cartouche-habitude.png) 60px 0 / 44px 56px no-repeat, var(--d-bois) 0 56px / 100% 8px no-repeat;
+}
+html[data-dir="d"] body .marche.or::before{
+  background:url(app/pocket-fierte-336.png) 0 0 / 56px 56px no-repeat, url(app/cartouche-habitude.png) 60px 0 / 44px 56px no-repeat,
+    url(app/cartouche-verrou-x6.png) 108px 0 / 44px 56px no-repeat, url(app/cartouche-verrou-x6.png) 154px 0 / 44px 56px no-repeat,
+    url(app/cartouche-verrou-x6.png) 200px 0 / 44px 56px no-repeat, url(app/cartouche-verrou-x6.png) 246px 0 / 44px 56px no-repeat,
+    var(--d-bois) 0 56px / 100% 8px no-repeat;
+}
+/* Téléphone étroit : les quatre à venir passent au 3/4 (33 × 42, encore un rapport entier de la grille), sans se chevaucher. */
+@media (max-width:359px){
+  html[data-dir="d"] body .marche.or::before{
+    background-size:56px 56px, 44px 56px, 33px 42px, 33px 42px, 33px 42px, 33px 42px, 100% 8px;
+    background-position:0 0, 58px 0, 104px 14px, 137px 14px, 170px 14px, 203px 14px, 0 56px;
+  }
+}
+
+/* ───────────── Dernier appel : ce que tu achètes, posé sur la planche, au-dessus de son prix ───────────── */
+html[data-dir="d"] body .dernier-appel .h-prix{ flex-direction:column; align-items:stretch; border-top:0; padding-top:0; }
+html[data-dir="d"] body .dernier-appel .h-prix::before{
+  content:""; display:block; height:120px; margin-bottom:14px;
+  background:url(app/pocket-victoire-336.png) 0 0 / 112px 112px no-repeat, url(app/cartouche-habitude.png) 124px 0 / 88px 112px no-repeat, var(--d-bois) 0 112px / 100% 8px no-repeat;
+}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-dir="d"] body .heros-jeu .cart::before{ animation:none; transition:none; }
+}
+
+/* ═════════════ Seconde passe de rendu (15/12, après-midi) ═════════════
+   Cinq écarts avec l'app relevés sur captures (1366 Chromium, 390 WebKit tactile), corrigés ici sans toucher un mot :
+     1. téléphone : l'étagère était sous le pli → elle monte juste sous le téléphone, le premier écran montre le jeu ;
+     2. les blocs « texte brut » (pour qui, pourquoi, comment, construite avec toi) ressemblaient à un document :
+        filets partout, corps 16 px gris → des affirmations en 800, le pixel 3 tons de l'app en repère, la ligne lue allumée ;
+     3. le rythme : des vides de 104 px entre de petits blocs sur téléphone → 76 px, une lueur par bloc pour les relier ;
+     4. les avis : photo petite et orpheline, six filets identiques → la photo en objet (verre, lueur, épinglée sur ordinateur),
+        chaque retour écrit comme un bloc de la carte de séance de l'app (aujourdhui.css, .os-bloc--mobilite : nom en vert, texte dessous) ;
+     5. FAQ : question et réponse se confondaient → la question en 18 px serrée, la réponse aérée, plus de filet orphelin en tête.
+   Sélecteurs en « html[data-dir="d"]:root body » : ils passent devant refonte.css et devant la première passe. */
+
+/* ── 1. Premier écran sur téléphone : titre, téléphone, puis le jeu et Habitude posés sur leur planche ── */
+@media (max-width:899px){
+  html[data-dir="d"]:root body main.heros-jeu{ grid-template-areas:"titre" "objet" "carts" "quoi" "prix" "cta"; }
+  html[data-dir="d"]:root body .objet{ height:clamp(236px,46svh,400px); margin-top:8px; }
+  html[data-dir="d"]:root body .heros-jeu .h-carts{ margin-top:12px; }
+  html[data-dir="d"]:root body .heros-jeu .h-quoi{ margin-top:30px; }
+  html[data-dir="d"]:root body .heros-jeu .h-prix{ margin-top:26px; }
+}
+
+/* Petit téléphone (iPhone SE, 568 px de haut) : le téléphone cède de la place pour que les deux objets restent au premier écran. */
+@media (max-width:899px) and (max-height:600px){
+  html[data-dir="d"]:root body .objet{ height:clamp(200px,38svh,400px); }
+}
+
+/* ── 3. Rythme sur téléphone ── */
+@media (max-width:899px){
+  html[data-dir="d"]:root body section.bloc{ margin-top:76px; }
+  html[data-dir="d"]:root body section.bloc.probleme{ margin-top:88px; }
+  html[data-dir="d"]:root body .offre{ margin-top:92px; }
+  html[data-dir="d"]:root body .dernier-appel{ margin-top:96px; }
+}
+
+/* Une lueur par bloc de texte, comme les halos derrière le verre de l'app (primitives.css, .os-halo) : très basse, jamais un aplat. */
+html[data-dir="d"]:root body section.bloc:not(.probleme):not(.marches-bloc)::before{
+  content:""; position:absolute; z-index:-1; pointer-events:none; left:50%; width:100vw; margin-left:-50vw; top:-90px; bottom:-90px;
+  background:radial-gradient(520px 320px at var(--d-lx, 78%) 46%, var(--d-lueur, rgba(62,207,160,.075)), transparent 72%);
+}
+html[data-dir="d"]:root body section.bloc.pourquoi{ --d-lueur:rgba(232,160,32,.07); --d-lx:22%; }
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-avec-toi"]{ --d-lueur:rgba(232,160,32,.06); }
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-comment"]{ --d-lx:24%; }
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-faq"]{ --d-lueur:rgba(185,144,224,.06); --d-lx:20%; }
+html[data-dir="d"]:root body section.bloc.avis{ --d-lueur:rgba(62,207,160,.06); --d-lx:30%; }
+
+/* ── 2. Les listes deviennent des affirmations ──
+   Le repère : un pixel 3 tons sur la grille de 3 px (éclat, teinte, ombre), le même ombrage que les gemmes de l'app. */
+html[data-dir="d"]:root body section.bloc .puces li::before,
+html[data-dir="d"]:root body .offre .puces li::before{
+  width:9px; height:9px; left:1px; box-shadow:none;
+  background:linear-gradient(#A8F2D6 0 3px, #3ECFA0 3px 6px, #1D5C49 6px 9px);
+}
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-pour-qui"] .puces{ margin-top:16px; }
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-pour-qui"] .puces li{
+  border-top:0; padding:11px 0 11px 28px; font-size:18px; font-weight:800; line-height:1.3; letter-spacing:-.015em; color:var(--os-texte); text-wrap:pretty;
+}
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-pour-qui"] .puces li::before{ top:18px; }
+html[data-dir="d"]:root body section.bloc .etapes{ margin-top:16px; }
+html[data-dir="d"]:root body section.bloc .etapes li{ border-top:0; grid-template-columns:44px minmax(0,1fr); gap:4px 8px; padding:13px 0; }
+html[data-dir="d"]:root body section.bloc .etapes .n{ line-height:24px; transition:opacity .35s ease; }
+html[data-dir="d"]:root body section.bloc .etapes .quand{ font-size:19px; line-height:1.26; letter-spacing:-.02em; text-wrap:balance; transition:color .35s ease; }
+html[data-dir="d"]:root body section.bloc .etapes .quoi{ font-size:15px; line-height:1.5; transition:color .35s ease; }
+html[data-dir="d"]:root body section.bloc.pourquoi .chapeau{ margin-top:12px; font-size:17px; color:var(--os-texte-doux); }
+html[data-dir="d"]:root body section.bloc[aria-labelledby="t-avec-toi"] > p.corps{ margin-top:14px; font-size:17px; line-height:1.55; }
+@media (max-width:899px){
+  /* le problème, sur téléphone : mêmes affirmations que sur ordinateur */
+  html[data-dir="d"]:root body .probleme .puces li{ border-top:0; padding:10px 0 10px 28px; font-size:17px; font-weight:800; line-height:1.32; letter-spacing:-.01em; color:var(--os-texte); transition:color .35s ease; }
+  html[data-dir="d"]:root body .probleme .puces li::before{ top:17px; transition:opacity .35s ease; }
+  html[data-dir="d"]:root body .probleme .supprime{ margin-top:26px; font-size:13px; color:var(--os-texte-3); }
+  html[data-dir="d"]:root body .probleme .chute{ margin-top:14px; }
+}
+/* La ligne qu'on lit s'allume, les autres attendent (classes posées par dir-d.js sur les suites : les 3 décisions du problème,
+   les étapes numérotées ; sans script ou en mouvement réduit, tout est allumé). « C'est pour toi si… » reste entièrement allumé :
+   ce n'est pas une suite, chaque ligne vaut pour elle-même. */
+html[data-dir="d"]:root body section.bloc .puces.d-lu li{ color:var(--os-texte-3); }
+html[data-dir="d"]:root body section.bloc .puces.d-lu li::before{ opacity:.35; }
+html[data-dir="d"]:root body section.bloc .puces.d-lu li.d-ici{ color:var(--os-texte); }
+html[data-dir="d"]:root body section.bloc .puces.d-lu li.d-ici::before{ opacity:1; }
+html[data-dir="d"]:root body section.bloc .etapes.d-lu li .n{ opacity:.35; }
+html[data-dir="d"]:root body section.bloc .etapes.d-lu li .quand{ color:var(--os-texte-3); }
+html[data-dir="d"]:root body section.bloc .etapes.d-lu li .quoi{ color:var(--os-texte-4); }
+html[data-dir="d"]:root body section.bloc .etapes.d-lu li.d-ici .n{ opacity:1; }
+html[data-dir="d"]:root body section.bloc .etapes.d-lu li.d-ici .quand{ color:var(--os-texte); }
+html[data-dir="d"]:root body section.bloc .etapes.d-lu li.d-ici .quoi{ color:var(--os-texte-doux); }
+
+/* ── 4. Les avis ── */
+html[data-dir="d"]:root body .avis-grille{ gap:34px; margin-top:24px; }
+html[data-dir="d"]:root body .avis-photo{ position:relative; max-width:420px; }
+html[data-dir="d"]:root body .avis-photo::before{ content:""; position:absolute; z-index:-1; inset:10% -8% 26%; border-radius:50%; background:var(--os-vert); opacity:.16; filter:blur(50px); pointer-events:none; }
+html[data-dir="d"]:root body .avis-photo img{ max-width:none; border-radius:26px; border:1px solid rgba(255,255,255,.14); box-shadow:0 20px 50px rgba(0,0,0,.45); }
+html[data-dir="d"]:root body .avis-photo figcaption{ margin-top:14px; max-width:none; font-size:15px; line-height:1.5; }
+html[data-dir="d"]:root body .avis-photo figcaption a{ text-underline-offset:3px; }
+/* Chaque retour = un bloc de la carte de séance : filet vert, le prénom en vert au-dessus, le texte dessous. */
+html[data-dir="d"]:root body .avis-liste{ gap:24px; }
+html[data-dir="d"]:root body .avis-liste li{ display:flex; flex-direction:column-reverse; gap:5px; border-left:2px solid var(--os-vert); padding:1px 0 2px 12px; }
+html[data-dir="d"]:root body .avis-liste .qui{ margin:0; font-size:13px; font-weight:800; color:var(--os-vert); }
+html[data-dir="d"]:root body .avis-liste blockquote{ font-size:16px; font-weight:500; line-height:1.5; color:var(--os-texte); text-wrap:pretty; }
+
+/* ── 5. FAQ ── */
+html[data-dir="d"]:root body .faq{ margin-top:18px; }
+html[data-dir="d"]:root body .faq li{ padding:20px 0; line-height:1.55; }
+html[data-dir="d"]:root body .faq b{ margin-bottom:6px; font-size:18px; line-height:1.28; letter-spacing:-.02em; text-wrap:balance; }
+html[data-dir="d"]:root body .faq li:first-child{ border-top:0; padding-top:6px; }
+
+@media (min-width:900px){
+  html[data-dir="d"]:root body section.bloc{ margin-top:150px; }
+  html[data-dir="d"]:root body section.bloc[aria-labelledby="t-pour-qui"] .puces li{ padding:13px 0 13px 30px; font-size:23px; line-height:1.24; letter-spacing:-.02em; }
+  html[data-dir="d"]:root body section.bloc[aria-labelledby="t-pour-qui"] .puces li::before{ top:21px; width:12px; height:12px; background:linear-gradient(#A8F2D6 0 4px, #3ECFA0 4px 8px, #1D5C49 8px 12px); }
+  html[data-dir="d"]:root body section.bloc .etapes li{ grid-template-columns:52px minmax(0,1fr); padding:15px 0; }
+  html[data-dir="d"]:root body section.bloc .etapes .n{ line-height:30px; }
+  html[data-dir="d"]:root body section.bloc .etapes .quand{ font-size:23px; line-height:1.24; }
+  html[data-dir="d"]:root body section.bloc .etapes .quoi{ font-size:17px; max-width:560px; }
+  html[data-dir="d"]:root body section.bloc.pourquoi .chapeau{ font-size:19px; max-width:600px; }
+  html[data-dir="d"]:root body section.bloc[aria-labelledby="t-avec-toi"] > p.corps{ font-size:21px; line-height:1.5; max-width:640px; color:var(--os-texte-doux); }
+  html[data-dir="d"]:root body .faq b{ font-size:19px; }
+  html[data-dir="d"]:root body .faq li{ font-size:16px; }
+
+  /* Avis : le titre puis la photo, épinglée à gauche ; les six retours défilent à droite, en grand. */
+  html[data-dir="d"]:root body section.bloc.avis{ grid-template-rows:auto 1fr; }
+  html[data-dir="d"]:root body section.bloc.avis > .avis-grille{ display:contents; }
+  html[data-dir="d"]:root body section.bloc.avis > h2{ grid-column:1; grid-row:1; }
+  html[data-dir="d"]:root body section.bloc.avis .avis-photo{ grid-column:1; grid-row:2; align-self:start; position:sticky; top:28px; margin-top:26px; max-width:400px; }
+  html[data-dir="d"]:root body section.bloc.avis .avis-liste{ grid-column:2; grid-row:1 / span 2; grid-template-columns:minmax(0,1fr); gap:34px; margin-top:8px; align-content:start; }
+  html[data-dir="d"]:root body .avis-liste li{ gap:7px; padding-left:16px; }
+  html[data-dir="d"]:root body .avis-liste blockquote{ font-size:20px; line-height:1.42; letter-spacing:-.012em; max-width:640px; }
+  html[data-dir="d"]:root body .avis-liste .qui{ font-size:14px; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-dir="d"]:root body .puces li, html[data-dir="d"]:root body .puces li::before,
+  html[data-dir="d"]:root body .etapes .n, html[data-dir="d"]:root body .etapes .quand, html[data-dir="d"]:root body .etapes .quoi{ transition:none !important; }
+}
