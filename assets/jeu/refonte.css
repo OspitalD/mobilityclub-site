@@ -127,3 +127,20 @@ html[data-dir] footer{ margin-top:72px; }
 @media (prefers-reduced-motion:reduce){
   html[data-dir] .os-bouton{ transition:none; }
 }
+
+/* ─── Les avis (15/12) : photo de Jonathan + 6 citations de membres. À plat, sans carte : un filet vert comme les blocs de l'app. ─── */
+html[data-dir] .avis-grille{ display:grid; grid-template-columns:1fr; gap:28px; margin-top:22px; }
+html[data-dir] .avis-photo{ margin:0; }
+html[data-dir] .avis-photo img{ display:block; width:100%; max-width:420px; height:auto; border-radius:22px; border:1px solid rgba(255,255,255,.08); }
+html[data-dir] .avis-photo figcaption{ margin-top:12px; max-width:420px; font-size:14px; font-weight:500; line-height:1.5; color:var(--os-texte-doux, #C9CBC8); }
+html[data-dir] .avis-photo figcaption b{ color:var(--os-texte, #F5F5F3); font-weight:800; }
+html[data-dir] .avis-photo figcaption a{ color:#3ECFA0; font-weight:700; }
+html[data-dir] .avis-liste{ list-style:none; margin:0; padding:0; display:grid; gap:22px; }
+html[data-dir] .avis-liste li{ border-left:2px solid #3ECFA0; padding:2px 0 2px 16px; }
+html[data-dir] .avis-liste blockquote{ margin:0; font-size:16px; font-weight:500; line-height:1.5; color:var(--os-texte, #F5F5F3); }
+html[data-dir] .avis-liste .qui{ display:block; margin-top:6px; font-size:12px; font-weight:800; color:#8E918E; }
+@media (min-width:900px){
+  /* le bloc a déjà son titre en colonne gauche : photo en haut, citations sur 2 colonnes dessous */
+  html[data-dir] .avis-grille{ gap:40px; }
+  html[data-dir] .avis-liste{ grid-template-columns:1fr 1fr; gap:28px 32px; }
+}
