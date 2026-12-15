@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
 const ROOT = process.env.ROOT || '/Users/damienospital/Projects/mc-worktrees/site-jeu-refonte';
 const OUT = process.env.OUT || 'out';
-const DIRS = (process.env.DIRS ?? ',a,b,c').split(',');
+const DIRS = (process.env.DIRS ?? '').split(',');
 await import(ROOT + '/tests/_kit-blobs-mock.mjs');
 process.env.PAYPAL_CLIENT_ID = 'id'; process.env.PAYPAL_CLIENT_SECRET = 'secret'; process.env.RESEND_API_KEY = 're_test';
 const { handler } = await import(ROOT + '/netlify/functions/jeu-cle.js');
@@ -94,7 +94,7 @@ for (const dir of DIRS) test(`${dir || 'pr62'} : page ouverte le 16/12 à 23 h 5
   assert.equal(b, 'Payer 119 € avec PayPal'); assert.doesNotMatch(t, /\d/);
   await ctx.close();
 });
-for (const dir of DIRS.filter(Boolean)) for (const [tn, w, h] of TAILLES) test(`?dir=${dir} mouvement réduit ${tn}px : lisible, prix et boutons visibles, aucune erreur`, async () => {
+for (const dir of DIRS) for (const [tn, w, h] of TAILLES) test(`/jeu${dir ? '?dir=' + dir : ''} mouvement réduit ${tn}px : lisible, prix et boutons visibles, aucune erreur`, async () => {
   const T = Date.parse('2026-12-15T10:30:00+01:00');
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
   const page = await ctx.newPage(); await page.clock.install({ time: T });
@@ -104,7 +104,7 @@ for (const dir of DIRS.filter(Boolean)) for (const [tn, w, h] of TAILLES) test(`
     await route.fulfill({ status: r.statusCode, contentType: 'application/json', body: r.body });
   });
   const erreurs = []; page.on('pageerror', (e) => erreurs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
-  await page.goto(BASE + '/jeu?dir=' + dir); await page.waitForTimeout(1200);
+  await page.goto(BASE + '/jeu' + (dir ? '?dir=' + dir : '')); await page.waitForTimeout(1200);
   const e = await page.evaluate(() => {
     const vis = (s) => [...document.querySelectorAll(s)].filter((x) => x.offsetParent || x.getClientRects().length);
     const op = (el) => { let o = 1; for (let x = el; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o; };
