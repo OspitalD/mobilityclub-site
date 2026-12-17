@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<!-- Page générée par scripts/ressources/generer.mjs depuis scripts/ressources/fiches/epaules.json : modifier la fiche, pas cette page. -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>4 semaines pour tes épaules — Mobility Club</title>
@@ -164,7 +165,7 @@ footer a{ text-decoration:none; }
 </style>
 
 <style>
-/* Ajouts propres à la ressource épaule */
+/* Ajouts propres aux ressources « 4 semaines » */
 .video{ margin-top:12px; border-radius:16px; overflow:hidden; border:1px solid rgba(255,255,255,.12); background:#17191A; }
 .video video{ display:block; width:100%; height:auto; }
 .lien-demo{ display:inline-block; margin-top:10px; font-size:13px; font-weight:800; color:#A8F2D6; text-decoration:none; }
@@ -181,18 +182,6 @@ footer a{ text-decoration:none; }
 .sem .entete{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
 .sem .s{ font-size:18px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
 .sem .but{ font-size:13px; font-weight:800; color:var(--t2); text-align:right; }
-.test{ margin-top:18px; padding:18px 16px 16px; }
-.q{ margin-top:14px; }
-.q:first-child{ margin-top:0; }
-.q p{ font-size:15px; font-weight:800; letter-spacing:-.2px; }
-.choix{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
-.choix button{ font:inherit; font-size:13px; font-weight:800; color:var(--t1); background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:18px; padding:8px 12px; cursor:pointer; }
-.choix button[aria-pressed="true"]{ background:var(--vert); color:var(--fond); border-color:var(--vert); }
-.score{ margin-top:16px; padding-top:14px; border-top:1px solid var(--filet); }
-.score .val{ font-size:44px; font-weight:800; font-style:italic; letter-spacing:-1.4px; line-height:1; }
-.score .val small{ font-size:16px; color:var(--t3); font-style:normal; }
-.score p{ margin-top:8px; font-size:15px; font-weight:500; line-height:1.5; color:var(--doux); }
-.score p b{ color:var(--t1); font-weight:800; }
 </style>
 </head>
 <body>
@@ -225,7 +214,7 @@ footer a{ text-decoration:none; }
     </ol>
   </section>
 
-  <!-- ── Les 3 exercices ── -->
+  <!-- ── Les exercices ── -->
   <section class="monte">
     <p class="num jeu">Étape 1 · Les exercices</p>
     <h2>Comment faire chacun des 3.</h2>
@@ -245,7 +234,7 @@ footer a{ text-decoration:none; }
 
     <div class="verre exo-carte">
       <div class="entete"><span class="titre">2. Rotations de la capsule</span><span class="duree">3 × 20 s</span></div>
-      <div class="video"><video src="/ressources/videos/epaule-racs-capsulaires.mp4" controls muted playsinline preload="metadata" aria-label="Démonstration : rotations de la capsule de l'épaule"></video></div>
+      <div class="video"><video src="https://pub-2a01acef46d04ae3a3c017f77709ef6c.r2.dev/media/library/yt-1fMtzYdfI0w.mp4" controls muted playsinline preload="metadata" aria-label="Démonstration : rotations de la capsule de l'épaule"></video></div>
       <ul class="consignes">
         <li><b>Départ :</b> assis au sol, jambes devant, buste droit. Bras décollé du corps, coude plié.</li>
         <li>Isole l'épaule : rien d'autre ne bouge.</li>
@@ -256,7 +245,7 @@ footer a{ text-decoration:none; }
 
     <div class="verre exo-carte">
       <div class="entete"><span class="titre">3. Grands cercles d'épaule (fin)</span><span class="duree">2 × 2 tours / sens</span></div>
-      <div class="video"><video src="/ressources/videos/epaule-racs-niveau-1.mp4" controls muted playsinline preload="metadata" aria-label="Démonstration : grands cercles d'épaule"></video></div>
+      <div class="video"><video src="https://pub-2a01acef46d04ae3a3c017f77709ef6c.r2.dev/media/library/yt-x-bycrG0zCA.mp4#t=56,72" controls muted playsinline preload="metadata" aria-label="Démonstration : grands cercles d'épaule"></video></div>
       <ul class="consignes">
         <li><b>Départ :</b> debout, pieds écartés, gainé. Le bras part le long du corps.</li>
         <li>Fais le plus grand cercle possible : devant, en haut, derrière, retour.</li>
@@ -266,12 +255,33 @@ footer a{ text-decoration:none; }
     </div>
   </section>
 
-  <!-- ── Les 4 semaines ── -->
+  <!-- ── Les 4 semaines (doses de l'algo : lib/algo/session-builder.js buildSession, P1 (déficit modéré, sans douleur)) ── -->
   <section class="monte">
     <p class="num jeu">Étape 2 · La progression</p>
     <h2>Semaine après semaine.</h2>
     <p class="corps">30 secondes de repos entre chaque série. Si une semaine te paraît trop dure, refais-la avant de passer à la suivante.</p>
-    <div class="semaines" id="semaines"></div>
+    <div class="semaines">
+      <div class="verre sem"><div class="entete"><span class="s jeu">S1</span><span class="but">Apprendre la position</span></div><ol class="exos">
+        <li><span class="quoi">Rotation interne, étirement actif</span><span class="dos"><b>2 séries</b> : 2 min d'étirement, pousser 30 s, tirer 30 s, à 40 %</span></li>
+        <li><span class="quoi">Rotations de la capsule</span><span class="dos"><b>3 répétitions</b> de 20 s</span></li>
+        <li><span class="quoi">Grands cercles d'épaule</span><span class="dos"><b>2 séries</b>, 2 tours par sens, 15 s par tour, à 50 %</span></li>
+      </ol></div>
+      <div class="verre sem"><div class="entete"><span class="s jeu">S2</span><span class="but">Pousser plus fort</span></div><ol class="exos">
+        <li><span class="quoi">Rotation interne, étirement actif</span><span class="dos"><b>2 séries</b> : 2 min d'étirement, pousser 15 s, tirer 15 s, à 80 %</span></li>
+        <li><span class="quoi">Rotations de la capsule</span><span class="dos"><b>4 répétitions</b> de 20 s</span></li>
+        <li><span class="quoi">Grands cercles d'épaule</span><span class="dos"><b>2 séries</b>, 2 tours par sens, 20 s par tour, à 50 %</span></li>
+      </ol></div>
+      <div class="verre sem"><div class="entete"><span class="s jeu">S3</span><span class="but">À fond, plus court</span></div><ol class="exos">
+        <li><span class="quoi">Rotation interne, étirement actif</span><span class="dos"><b>2 séries</b> : 2 min d'étirement, pousser 7 s, tirer 7 s, à 100 %</span></li>
+        <li><span class="quoi">Rotations de la capsule</span><span class="dos"><b>4 répétitions</b> de 20 s</span></li>
+        <li><span class="quoi">Grands cercles d'épaule</span><span class="dos"><b>2 séries</b>, 2 tours par sens, 25 s par tour, à 60 %</span></li>
+      </ol></div>
+      <div class="verre sem"><div class="entete"><span class="s jeu">S4</span><span class="but">Rendre la position forte</span></div><ol class="exos">
+        <li><span class="quoi">Rotation interne, étirement actif</span><span class="dos"><b>2 séries</b> : 2 min d'étirement, pousser 10 s, tirer 10 s, à 100 %</span></li>
+        <li><span class="quoi">Rotations de la capsule</span><span class="dos"><b>5 répétitions</b> de 20 s</span></li>
+        <li><span class="quoi">Grands cercles d'épaule</span><span class="dos"><b>1 série</b>, 2 tours par sens, 30 s par tour, à 70 %</span></li>
+      </ol></div>
+    </div>
     <p class="corps">Les semaines 1 et 2 t'apprennent la position. Les semaines 3 et 4 la rendent <b>forte</b> : moins long, mais à fond. Au développé, ce n'est pas qu'une question de souplesse, il faut aussi être fort dans la position.</p>
   </section>
 
@@ -316,31 +326,6 @@ footer a{ text-decoration:none; }
 
 <script>
 (function(){
-  /* Doses des 4 semaines : buildSession, zone épaule, profil P1 (recette du Reel, 17/12/2026). */
-  var semaines = [
-    { s:'S1', but:'Apprendre la position', exos:[
-      ['Rotation interne, étirement actif', '<b>2 séries</b> : 2 min d\'étirement, pousser 30 s, tirer 30 s, à 40 %'],
-      ['Rotations de la capsule', '<b>3 répétitions</b> de 20 s'],
-      ['Grands cercles d\'épaule', '<b>2 séries</b>, 2 tours par sens, 15 s par tour, à 50 %'] ]},
-    { s:'S2', but:'Pousser plus fort', exos:[
-      ['Rotation interne, étirement actif', '<b>2 séries</b> : 2 min d\'étirement, pousser 15 s, tirer 15 s, à 80 %'],
-      ['Rotations de la capsule', '<b>4 répétitions</b> de 20 s'],
-      ['Grands cercles d\'épaule', '<b>2 séries</b>, 2 tours par sens, 20 s par tour, à 50 %'] ]},
-    { s:'S3', but:'À fond, plus court', exos:[
-      ['Rotation interne, étirement actif', '<b>2 séries</b> : 2 min d\'étirement, pousser 7 s, tirer 7 s, à 100 %'],
-      ['Rotations de la capsule', '<b>4 répétitions</b> de 20 s'],
-      ['Grands cercles d\'épaule', '<b>2 séries</b>, 2 tours par sens, 25 s par tour, à 60 %'] ]},
-    { s:'S4', but:'Rendre la position forte', exos:[
-      ['Rotation interne, étirement actif', '<b>2 séries</b> : 2 min d\'étirement, pousser 10 s, tirer 10 s, à 100 %'],
-      ['Rotations de la capsule', '<b>5 répétitions</b> de 20 s'],
-      ['Grands cercles d\'épaule', '<b>1 série</b>, 2 tours par sens, 30 s par tour, à 70 %'] ]}
-  ];
-  document.getElementById('semaines').innerHTML = semaines.map(function(w){
-    return '<div class="verre sem"><div class="entete"><span class="s jeu">' + w.s + '</span><span class="but">' + w.but + '</span></div><ol class="exos">' +
-      w.exos.map(function(e){ return '<li><span class="quoi">' + e[0] + '</span><span class="dos">' + e[1] + '</span></li>'; }).join('') +
-      '</ol></div>';
-  }).join('');
-
   /* Apparition au défilement */
   var cibles = document.querySelectorAll('.monte');
   if (!('IntersectionObserver' in window)) { cibles.forEach(function(e){ e.classList.add('vu'); }); return; }
