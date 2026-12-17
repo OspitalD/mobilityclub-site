@@ -294,30 +294,15 @@ footer a{ text-decoration:none; }
     <h2>Cette séance est générique. Ton blocage, lui, ne l'est pas.</h2>
     <p class="corps">Cette séance travaille <b>la rotation interne</b> de l'épaule. C'est souvent elle qui manque au développé. Mais l'épaule a d'autres fonctions : la rotation externe, lever le bras, l'amener derrière. Et parfois, ce qui coince vient du haut du dos.</p>
     <p class="corps">Si ton maillon faible est ailleurs, tu vas faire ces 4 semaines sérieusement… et progresser moins que prévu. C'est pour ça que dans le club, <b>personne ne commence sans bilan</b> : des tests articulation par articulation, puis une séance construite sur tes chiffres.</p>
-    <p class="corps">Pour te faire une idée tout de suite, réponds à ces 4 questions.</p>
-
-    <div class="verre test" id="test">
-      <div class="q" data-q="zone"><p>Où ça coince le plus ?</p><div class="choix">
-        <button type="button" data-v="40">Épaules</button><button type="button" data-v="20">Haut du dos</button><button type="button" data-v="0">Hanches ou chevilles</button></div></div>
-      <div class="q" data-q="geste"><p>Sur quel mouvement ?</p><div class="choix">
-        <button type="button" data-v="20">Développé, dips, pompes</button><button type="button" data-v="15">Au-dessus de la tête</button><button type="button" data-v="5">Squat ou soulevé de terre</button></div></div>
-      <div class="q" data-q="sensation"><p>Tu ressens plutôt…</p><div class="choix">
-        <button type="button" data-v="25">De la raideur</button><button type="button" data-v="15">De la faiblesse au bout du mouvement</button><button type="button" data-v="douleur">Une douleur vive</button></div></div>
-      <div class="q" data-q="freq"><p>Combien de séances du haut du corps par semaine ?</p><div class="choix">
-        <button type="button" data-v="15">2 ou plus</button><button type="button" data-v="5">1</button></div></div>
-      <div class="score" id="score" hidden>
-        <div class="val" id="score-val">0<small> / 100</small></div>
-        <p id="score-texte"></p>
-      </div>
-    </div>
+    <p class="corps">Réponds à 10 questions sur ton blocage, ton sport et ce que tu as déjà essayé. En échange, je t'envoie <b>ton bilan articulaire offert</b> et <b>ton accès gratuit à l'app</b>.</p>
   </section>
 
-  <!-- ── Appel ── -->
+  <!-- ── Appel : questionnaire Eden (réponses + e-mail récoltés, mail automatique) ── -->
   <div class="verre final monte" id="final">
     <p class="eyebrow jeu">Offert</p>
-    <h2>Ton bilan articulaire.</h2>
-    <p class="corps">15 minutes, depuis chez toi. Tu sais enfin <b>quelle articulation te freine</b>, et si cette séance est la bonne pour toi.</p>
-    <a class="os-bouton" href="https://diagnostic.mobilityclub.co/?source=lm-epaules" id="final-cta" data-cta="lm_epaules_bilan">Je fais mon bilan</a>
+    <h2>Ton bilan et l'app, gratuits.</h2>
+    <p class="corps">2 minutes de questions, puis 15 minutes de bilan depuis chez toi. Tu sais enfin <b>quelle articulation te freine</b>, et si cette séance est la bonne pour toi.</p>
+    <a class="os-bouton" href="https://damien.eden.so/form/epaules" id="final-cta" data-cta="lm_epaules_questionnaire">Je réponds et je reçois mon bilan</a>
     <p class="note">Gratuit, sans carte bancaire.</p>
   </div>
 
@@ -355,38 +340,6 @@ footer a{ text-decoration:none; }
       w.exos.map(function(e){ return '<li><span class="quoi">' + e[0] + '</span><span class="dos">' + e[1] + '</span></li>'; }).join('') +
       '</ol></div>';
   }).join('');
-
-  /* Mini-test de compatibilité : 4 questions, score sur 100. */
-  var rep = {};
-  var textes = {
-    haut: 'Cette séance est <b>faite pour toi</b>. Ton bilan te dira quoi ajuster pour aller plus vite.',
-    moyen: 'Elle t\'aidera <b>en partie</b>. Ton blocage est peut-être ailleurs : ton bilan te le dira.',
-    bas: 'Ce ne sont sans doute <b>pas tes épaules</b> qui te freinent. Fais ton bilan pour trouver ton vrai maillon faible.',
-    douleur: 'Avec une douleur vive, <b>va d\'abord voir un professionnel de santé</b>. Ne fais pas cette séance tant que la douleur est là.'
-  };
-  document.querySelectorAll('#test .q').forEach(function(q){
-    q.querySelectorAll('button').forEach(function(b){
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', function(){
-        q.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); });
-        b.setAttribute('aria-pressed', 'true');
-        rep[q.dataset.q] = b.dataset.v;
-        calcule();
-      });
-    });
-  });
-  function calcule(){
-    if (Object.keys(rep).length < 4) return;
-    var boite = document.getElementById('score'), val = document.getElementById('score-val'), txt = document.getElementById('score-texte');
-    boite.hidden = false;
-    if (rep.sensation === 'douleur') { val.hidden = true; txt.innerHTML = textes.douleur; return; }
-    val.hidden = false;
-    var s = 0; for (var k in rep) s += Number(rep[k]);
-    val.innerHTML = s + '<small> / 100</small>';
-    txt.innerHTML = s >= 70 ? textes.haut : s >= 40 ? textes.moyen : textes.bas;
-    var cta = document.getElementById('final-cta');
-    cta.href = 'https://diagnostic.mobilityclub.co/?source=lm-epaules&compat=' + s;
-  }
 
   /* Apparition au défilement */
   var cibles = document.querySelectorAll('.monte');
