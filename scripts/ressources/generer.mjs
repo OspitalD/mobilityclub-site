@@ -66,7 +66,7 @@ function page(f) {
 
   const cartes = f.semaines[0].exercices.map((e, i) => {
     const x = banque[e.id];
-    const src = x.video + (x.video_debut ? `#t=${x.video_debut}` : '');
+    const src = x.video + (x.video_debut || x.video_fin ? `#t=${x.video_debut || 0}${x.video_fin ? `,${x.video_fin}` : ''}` : '');
     return `
     <div class="verre exo-carte">
       <div class="entete"><span class="titre">${i + 1}. ${x.titre}${e.fin ? ' (fin)' : ''}</span><span class="duree">${doser(e).court}</span></div>
