@@ -1,0 +1,38 @@
+{
+  "_lisez_moi": "Une entrée par exercice de la banque (exercise_id de l'app). Réutilisée par toutes les fiches : on écrit les consignes une seule fois. video = URL sur le serveur (R2) ou sur le site, jamais YouTube. video_debut = seconde de départ (optionnel).",
+  "pails-rails-faible-epaule-rotation-interne": {
+    "titre": "Rotation interne, étirement actif",
+    "video": "https://pub-2a01acef46d04ae3a3c017f77709ef6c.r2.dev/media/library/epaule-1-rotation-interne-p-r.mp4",
+    "video_debut": 101,
+    "video_label": "rotation interne de l'épaule, étirement actif",
+    "consignes": [
+      "<b>Départ :</b> allongé sur le côté, sur l'épaule travaillée, tête posée. Bras à 90° devant toi, coude plié à 90°.",
+      "L'autre main pousse doucement l'avant-bras vers le sol, jusqu'à sentir l'étirement à l'arrière de l'épaule.",
+      "<b>Étirement :</b> reste 2 min, respire par le ventre.",
+      "<b>Pousser :</b> pousse l'avant-bras contre ta main, sans bouger, le temps indiqué.",
+      "<b>Tirer :</b> relâche, puis tire l'avant-bras vers le sol pour aller plus loin, le temps indiqué."
+    ]
+  },
+  "racs-capsulaires-epaule-rotation-globale": {
+    "titre": "Rotations de la capsule",
+    "video": "/ressources/videos/epaule-racs-capsulaires.mp4",
+    "video_label": "rotations de la capsule de l'épaule",
+    "consignes": [
+      "<b>Départ :</b> assis au sol, jambes devant, buste droit. Bras décollé du corps, coude plié.",
+      "Isole l'épaule : rien d'autre ne bouge.",
+      "Tourne lentement, au bout de ton amplitude.",
+      "Tiens chaque répétition 20 secondes."
+    ]
+  },
+  "racs-niveau-1-epaule-generic": {
+    "titre": "Grands cercles d'épaule",
+    "video": "/ressources/videos/epaule-racs-niveau-1.mp4",
+    "video_label": "grands cercles d'épaule",
+    "consignes": [
+      "<b>Départ :</b> debout, pieds écartés, gainé. Le bras part le long du corps.",
+      "Fais le plus grand cercle possible : devant, en haut, derrière, retour.",
+      "Bloque l'air : seule l'épaule bouge, le buste ne tourne pas.",
+      "Lent, toujours à ta limite. Agrandis le cercle à chaque tour."
+    ]
+  }
+}
