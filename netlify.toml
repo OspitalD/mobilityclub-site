@@ -254,3 +254,12 @@
   for = "/activer"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow, noarchive"
+
+# ── Ressources (lead magnets) : hors index ────────────────────────────────────
+# Pages envoyées en DM après un mot-clé (ex. /ressources/epaules). Aucune page du
+# site n'y renvoie ; la balise robots est dans le HTML, l'en-tête couvre aussi les
+# vidéos et les robots qui ne lisent pas le HTML.
+[[headers]]
+  for = "/ressources/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
