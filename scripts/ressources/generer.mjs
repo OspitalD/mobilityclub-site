@@ -199,3 +199,44 @@ for (const nom of fiches) {
   fs.writeFileSync(sortie, page(f));
   console.log(`✓ /ressources/${f.slug}  ←  fiches/${nom}`);
 }
+
+// Page de choix /ressources/ : un seul formulaire Eden pour tous les thèmes (le plan Eden
+// limite le nombre de formulaires), dont le bouton « Mes 4 semaines » mène ici.
+function choix(liste) {
+  const h = tete
+    .replace('<head>', '<head>\n<!-- Page générée par scripts/ressources/generer.mjs depuis scripts/ressources/fiches/*.json : modifier les fiches, pas cette page. -->')
+    .replace('{{titre_onglet}}', 'Tes 4 semaines')
+    .replace('{{description}}', 'Choisis ta séance : les consignes, les doses semaine par semaine, sur 4 semaines.')
+    .replace('{{og_titre}}', 'Tes 4 semaines')
+    .replace('{{og_description}}', 'Choisis ta séance et sa progression sur 4 semaines.');
+  const cartes = liste.map((f) => `    <a class="verre exo-carte choix" href="/ressources/${attr(f.slug)}" data-cta="lm_choix_${attr(f.slug)}">
+      <div class="entete"><span class="titre">${f.og_titre || f.titre_onglet}</span><span class="duree">→</span></div>
+      <p class="corps">${f.sous_titre}</p>
+    </a>`).join('\n');
+  return `${h}</head>
+<body>
+<div class="col">
+  <div class="halo" aria-hidden="true"><i class="v"></i><i class="o"></i></div>
+  <a class="tete" href="/"><img src="/assets/brand/logo-otb.png" width="28" height="28" alt="" />Mobility Club</a>
+  <header class="verre heros">
+    <h1>Tes 4 semaines.</h1>
+    <p class="chapeau">Choisis la séance de la vidéo que tu as vue.</p>
+  </header>
+  <section>
+${cartes}
+  </section>
+  <footer>
+    <span>© 2026 Mobility Club</span>
+    <span><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a></span>
+  </footer>
+</div>
+<style>.choix{display:block;color:inherit;text-decoration:none;margin-top:12px}</style>
+</body>
+</html>
+`;
+}
+if (!demande) {
+  const liste = fiches.map((nom) => JSON.parse(fs.readFileSync(path.join(dossier, nom), 'utf8')));
+  fs.writeFileSync(path.join(process.env.RESSOURCES_SORTIE || path.join(racine, 'ressources'), 'index.html'), choix(liste));
+  console.log('✓ /ressources/  ←  page de choix');
+}

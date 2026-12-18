@@ -1,0 +1,205 @@
+{
+ "_lisez_moi": "Fiche d'une séance « 4 semaines ». node scripts/ressources/generer.mjs la transforme en ressources/<slug>.html.",
+ "_a_relire": [
+  "contre_indications",
+  "consignes des 3 exercices dans exercices.json",
+  "note_progression"
+ ],
+ "slug": "hanches",
+ "mot_cle": "HANCHES",
+ "reel": "Mobilité hanches · avant ta séance squat, deadlift, fentes, jambes ou lower (7 Reels rendus le 17/12, pas encore publiés)",
+ "titre_onglet": "4 semaines pour tes hanches",
+ "description": "La séance hanche avant ta séance jambes, en 3 exercices, et sa progression sur 4 semaines.",
+ "og_titre": "4 semaines pour tes hanches",
+ "og_description": "La séance avant ta séance jambes, et sa progression semaine par semaine.",
+ "sous_titre": "La séance hanche avant ta séance jambes",
+ "h1": "4 semaines pour tes hanches.",
+ "chapeau": "Les 3 exercices de la vidéo remplacent ton échauffement. Ici, tu as <b>les consignes de chacun</b>, <b>la dose semaine par semaine</b>, et de quoi savoir si cette séance est faite pour toi.",
+ "duree_max": "15 min",
+ "quand": "Juste avant ta séance jambes (squat, soulevé de terre, fentes), à la place de ton échauffement.",
+ "frequence": "À chaque séance du bas du corps, 2 à 3 fois par semaine.",
+ "note_progression": "Les semaines 1 et 2 t'apprennent la position. Les semaines 3 et 4 la rendent <b>forte</b> : moins long, mais à fond. Au squat, ce n'est pas qu'une question de souplesse, il faut aussi être fort en bas.",
+ "contre_indications": [
+  "Tu as une prothèse de hanche, ou tu as été opéré de la hanche récemment.",
+  "Tu as une douleur dans l'aine qui revient à chaque séance.",
+  "Tu as une douleur vive pendant l'exercice : arrête, et va voir un professionnel de santé."
+ ],
+ "bilan_titre": "Cette séance est générique. Ton blocage, lui, ne l'est pas.",
+ "bilan": [
+  "Cette séance travaille <b>la rotation externe</b> de la hanche. Mais la hanche a d'autres fonctions : la rotation interne, la flexion, l'extension. Et parfois, ce qui coince vient de la cheville ou du bas du dos.",
+  "Si ton maillon faible est ailleurs, tu vas faire ces 4 semaines sérieusement… et progresser moins que prévu. C'est pour ça que dans le club, <b>personne ne commence sans bilan</b> : des tests articulation par articulation, puis une séance construite sur tes chiffres.",
+  "Réponds à 10 questions sur ton blocage, ton sport et ce que tu as déjà essayé. En échange, je t'envoie <b>ton bilan articulaire offert</b> et <b>ton accès gratuit à l'app</b>."
+ ],
+ "formulaire": "https://damien.eden.so/form/epaules",
+ "algo": {
+  "zone": "hanche",
+  "profil": "P1 (déficit modéré, sans douleur)",
+  "source": "lib/algo/session-builder.js buildSession"
+ },
+ "semaines": [
+  {
+   "but": "Apprendre la position",
+   "exercices": [
+    {
+     "id": "pails-rails-hanche-rotation-externe",
+     "outil": "PAILs_RAILs",
+     "fin": false,
+     "dose": {
+      "sets": 2,
+      "stretch_hold_s": 120,
+      "pails_duree_s": 30,
+      "rails_duree_s": 30,
+      "intensite_pct": 40,
+      "repos_entre_sets_s": 30
+     }
+    },
+    {
+     "id": "racs-capsulaires-hanche-rotation-globale",
+     "outil": "RACs_capsulaires",
+     "fin": false,
+     "dose": {
+      "sets": 1,
+      "reps": 3,
+      "duree_contraction_s": 20,
+      "repos_entre_sets_s": 30
+     }
+    },
+    {
+     "id": "racs-niveau-1-hanche-generic",
+     "outil": "RACs_niveau_1",
+     "fin": true,
+     "dose": {
+      "sets": 2,
+      "reps_par_sens": 2,
+      "duree_rep_s": 15,
+      "intensite_pct": 50,
+      "repos_entre_sets_s": 30
+     }
+    }
+   ]
+  },
+  {
+   "but": "Pousser plus fort",
+   "exercices": [
+    {
+     "id": "pails-rails-hanche-rotation-externe",
+     "outil": "PAILs_RAILs",
+     "fin": false,
+     "dose": {
+      "sets": 2,
+      "stretch_hold_s": 120,
+      "pails_duree_s": 15,
+      "rails_duree_s": 15,
+      "intensite_pct": 80,
+      "repos_entre_sets_s": 30
+     }
+    },
+    {
+     "id": "racs-capsulaires-hanche-rotation-globale",
+     "outil": "RACs_capsulaires",
+     "fin": false,
+     "dose": {
+      "sets": 1,
+      "reps": 4,
+      "duree_contraction_s": 20,
+      "repos_entre_sets_s": 30
+     }
+    },
+    {
+     "id": "racs-niveau-1-hanche-generic",
+     "outil": "RACs_niveau_1",
+     "fin": true,
+     "dose": {
+      "sets": 2,
+      "reps_par_sens": 2,
+      "duree_rep_s": 20,
+      "intensite_pct": 50,
+      "repos_entre_sets_s": 30
+     }
+    }
+   ]
+  },
+  {
+   "but": "À fond, plus court",
+   "exercices": [
+    {
+     "id": "pails-rails-hanche-rotation-externe",
+     "outil": "PAILs_RAILs",
+     "fin": false,
+     "dose": {
+      "sets": 2,
+      "stretch_hold_s": 120,
+      "pails_duree_s": 7,
+      "rails_duree_s": 7,
+      "intensite_pct": 100,
+      "repos_entre_sets_s": 30
+     }
+    },
+    {
+     "id": "racs-capsulaires-hanche-rotation-globale",
+     "outil": "RACs_capsulaires",
+     "fin": false,
+     "dose": {
+      "sets": 1,
+      "reps": 4,
+      "duree_contraction_s": 20,
+      "repos_entre_sets_s": 30
+     }
+    },
+    {
+     "id": "racs-niveau-1-hanche-generic",
+     "outil": "RACs_niveau_1",
+     "fin": true,
+     "dose": {
+      "sets": 2,
+      "reps_par_sens": 2,
+      "duree_rep_s": 25,
+      "intensite_pct": 60,
+      "repos_entre_sets_s": 30
+     }
+    }
+   ]
+  },
+  {
+   "but": "Rendre la position forte",
+   "exercices": [
+    {
+     "id": "pails-rails-hanche-rotation-externe",
+     "outil": "PAILs_RAILs",
+     "fin": false,
+     "dose": {
+      "sets": 2,
+      "stretch_hold_s": 120,
+      "pails_duree_s": 10,
+      "rails_duree_s": 10,
+      "intensite_pct": 100,
+      "repos_entre_sets_s": 30
+     }
+    },
+    {
+     "id": "racs-capsulaires-hanche-rotation-globale",
+     "outil": "RACs_capsulaires",
+     "fin": false,
+     "dose": {
+      "sets": 1,
+      "reps": 5,
+      "duree_contraction_s": 20,
+      "repos_entre_sets_s": 30
+     }
+    },
+    {
+     "id": "racs-niveau-1-hanche-generic",
+     "outil": "RACs_niveau_1",
+     "fin": true,
+     "dose": {
+      "sets": 1,
+      "reps_par_sens": 2,
+      "duree_rep_s": 30,
+      "intensite_pct": 70,
+      "repos_entre_sets_s": 30
+     }
+    }
+   ]
+  }
+ ]
+}

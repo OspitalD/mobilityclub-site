@@ -36,5 +36,40 @@
     ],
     "video_debut": 56,
     "video_fin": 72
+  },
+  "pails-rails-hanche-rotation-externe": {
+    "titre": "Rotation externe, étirement actif",
+    "video": "https://pub-2a01acef46d04ae3a3c017f77709ef6c.r2.dev/media/library/hanche-1-rotation-externe-p-r-assis.mp4",
+    "video_debut": 44,
+    "video_label": "rotation externe de la hanche, étirement actif",
+    "consignes": [
+      "<b>Départ :</b> assis, la cheville de la jambe travaillée posée sur l'autre genou (position en 4), buste droit.",
+      "Penche le buste vers l'avant, dos long, jusqu'à sentir l'étirement dans la fesse.",
+      "<b>Étirement :</b> reste 2 min, respire par le ventre.",
+      "<b>Pousser :</b> pousse le genou vers le bas contre ta résistance, sans bouger, le temps indiqué.",
+      "<b>Tirer :</b> relâche, puis tire le genou vers le haut, sans les mains, le temps indiqué."
+    ]
+  },
+  "racs-capsulaires-hanche-rotation-globale": {
+    "titre": "Rotations de la capsule",
+    "video": "https://pub-2a01acef46d04ae3a3c017f77709ef6c.r2.dev/media/library/yt-O0Rqbm-L9sc.mp4",
+    "video_label": "rotations de la capsule de la hanche",
+    "consignes": [
+      "<b>Départ :</b> allongé sur le dos, la jambe travaillée pliée à 90°.",
+      "Isole la hanche : le bassin et le dos ne bougent pas.",
+      "Tourne lentement, au bout de ton amplitude.",
+      "Tiens chaque répétition 20 secondes."
+    ]
+  },
+  "racs-niveau-1-hanche-generic": {
+    "titre": "Grands cercles de hanche",
+    "video": "https://pub-2a01acef46d04ae3a3c017f77709ef6c.r2.dev/media/library/yt-ZPGzAUyrrN4.mp4",
+    "video_label": "grands cercles de hanche",
+    "consignes": [
+      "<b>Départ :</b> debout, une main sur une barre ou un mur, gainé.",
+      "Monte le genou devant, ouvre-le sur le côté, passe-le derrière, puis reviens.",
+      "Bloque l'air : seule la hanche bouge, le bassin reste face à toi.",
+      "Lent, toujours à ta limite. Agrandis le cercle à chaque tour."
+    ]
   }
 }

@@ -31,6 +31,9 @@ const seances = {
   push: { avant: 'ta séance push', quand: 'Juste avant ta séance push (pecs, épaules, triceps), à la place de ton échauffement.' },
   pull: { avant: 'ta séance pull', quand: 'Juste avant ta séance pull (dos, biceps), à la place de ton échauffement.' },
   upper: { avant: 'ta séance haut du corps', quand: 'Juste avant ta séance haut du corps, à la place de ton échauffement.' },
+  // Bas du corps : une seule page par mot-clé (un formulaire Eden par mot-clé), qui couvre
+  // les Reels squat, deadlift, fentes, jambes et lower : la séance de l'algo est la même.
+  jambes: { avant: 'ta séance jambes', quand: 'Juste avant ta séance jambes (squat, soulevé de terre, fentes), à la place de ton échauffement.' },
 };
 const zones = {
   epaule: {
@@ -41,6 +44,14 @@ const zones = {
       'Tu as une déchirure de la coiffe des rotateurs non soignée.',
     ],
     autres: "l'épaule a d'autres fonctions : la rotation externe, lever le bras, l'amener derrière. Et parfois, ce qui coince vient du haut du dos",
+  },
+  hanche: {
+    nom: 'hanche', titre: 'tes hanches', frequence: 'À chaque séance du bas du corps, 2 à 3 fois par semaine.',
+    contre: [
+      'Tu as une prothèse de hanche, ou tu as été opéré de la hanche récemment.',
+      "Tu as une douleur dans l'aine qui revient à chaque séance.",
+    ],
+    autres: "la hanche a d'autres fonctions : la rotation interne, la flexion, l'extension. Et parfois, ce qui coince vient de la cheville ou du bas du dos",
   },
 };
 const s = seances[seance] || seances.pecs;
