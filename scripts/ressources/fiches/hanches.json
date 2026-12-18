@@ -1,7 +1,6 @@
 {
  "_lisez_moi": "Fiche d'une séance « 4 semaines ». node scripts/ressources/generer.mjs la transforme en ressources/<slug>.html.",
  "_a_relire": [
-  "formulaire (le formulaire Eden « hanches » doit exister avant la mise en ligne)",
   "contre_indications",
   "consignes des 3 exercices dans exercices.json",
   "note_progression"
@@ -31,7 +30,7 @@
   "Si ton maillon faible est ailleurs, tu vas faire ces 4 semaines sérieusement… et progresser moins que prévu. C'est pour ça que dans le club, <b>personne ne commence sans bilan</b> : des tests articulation par articulation, puis une séance construite sur tes chiffres.",
   "Réponds à 10 questions sur ton blocage, ton sport et ce que tu as déjà essayé. En échange, je t'envoie <b>ton bilan articulaire offert</b> et <b>ton accès gratuit à l'app</b>."
  ],
- "formulaire": "https://damien.eden.so/form/hanches",
+ "formulaire": "https://damien.eden.so/form/epaules",
  "algo": {
   "zone": "hanche",
   "profil": "P1 (déficit modéré, sans douleur)",

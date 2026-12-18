@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<!-- Page générée par scripts/ressources/generer.mjs depuis scripts/ressources/fiches/*.json : modifier les fiches, pas cette page. -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Tes 4 semaines — Mobility Club</title>
+<meta name="description" content="Choisis ta séance : les consignes, les doses semaine par semaine, sur 4 semaines." />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#0D0F0E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230D0F0E'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%233ECFA0'/%3E%3C/svg%3E" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Tes 4 semaines" />
+<meta property="og:description" content="Choisis ta séance et sa progression sur 4 semaines." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,500;0,800;1,800&family=Pixelify+Sans:wght@600&display=swap" rel="stylesheet" />
+<style>
+/* /ressources/epaules — lead magnet du Reel « 3 exercices avant ta séance pecs » (mot-clé ÉPAULES, DM PlugKit).
+   Gabarit et DA repris de /squat. Données : buildSession (lib/algo/session-builder.js), zone épaule,
+   profil P1, semaines 1 à 4 (recette usine/lead-magnet/epaule-progression-4-semaines.json). Page hors index. */
+:root{
+  --fond:#0D0F0E; --filet:rgba(255,255,255,.07);
+  --t1:#F5F5F3; --t2:#A9ACA9; --t3:#8E918E; --t4:#6F716E; --doux:#C9CBC8;
+  --vert:#3ECFA0; --or:#E8A020; --violet:#B990E0; --rouge:#E05A4A; --orange:#E8742A;
+  --verre-fond:linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03) 45%, rgba(255,255,255,.05));
+  --verre-ombre:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.06), 0 20px 50px rgba(0,0,0,.45);
+  --courbe:cubic-bezier(.2,.8,.2,1);
+}
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ -webkit-text-size-adjust:100%; background:var(--fond); overflow-x:clip; }
+body{ min-height:100svh; background:var(--fond); color:var(--t1); font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-feature-settings:'tnum' 1; -webkit-font-smoothing:antialiased; overflow-x:clip; }
+a{ color:inherit; }
+img{ display:block; max-width:100%; }
+.col{ position:relative; max-width:600px; margin:0 auto; padding:0 16px 40px; }
+.jeu{ font-family:'Pixelify Sans', monospace; font-weight:600; letter-spacing:1.2px; text-transform:uppercase; }
+
+.tete{ display:flex; align-items:center; gap:10px; padding:14px 0 4px; text-decoration:none; font-weight:800; font-size:15px; width:max-content; }
+.tete img{ width:28px; height:28px; border-radius:8px; }
+
+.halo{ position:absolute; top:0; left:50%; width:100vw; margin-left:-50vw; height:760px; pointer-events:none; overflow:hidden; }
+.halo i{ position:absolute; border-radius:50%; }
+.halo .v{ left:calc(50% - 80px); top:120px; width:260px; height:260px; background:var(--vert); opacity:.26; filter:blur(64px); }
+.halo .o{ right:-70px; top:420px; width:200px; height:200px; background:var(--or); opacity:.16; filter:blur(58px); }
+.verre{ position:relative; z-index:2; border-radius:28px; background:var(--verre-fond); border:1px solid rgba(255,255,255,.14); -webkit-backdrop-filter:blur(26px) saturate(170%); backdrop-filter:blur(26px) saturate(170%); box-shadow:var(--verre-ombre); }
+
+/* ── Héros ── */
+.heros{ margin-top:14px; padding:20px 18px 18px; }
+.sous-titre{ font-size:12px; font-weight:800; color:var(--t3); }
+h1{ margin-top:6px; font-size:clamp(32px,9vw,50px); font-weight:800; font-style:italic; letter-spacing:-1.4px; line-height:1; text-wrap:balance; }
+.chapeau{ margin-top:12px; font-size:15px; font-weight:500; line-height:1.5; color:var(--doux); text-wrap:pretty; }
+.chapeau b{ color:var(--t1); font-weight:800; }
+.photo{ margin-top:16px; border-radius:20px; overflow:hidden; border:1px solid rgba(255,255,255,.12); background:#17191A; }
+.photo img{ width:100%; height:auto; }
+.chiffres{ display:grid; grid-template-columns:repeat(3,1fr); margin-top:16px; border-top:1px solid var(--filet); }
+.chiffres div{ padding:12px 4px 0; text-align:center; }
+.chiffres b{ display:block; font-size:24px; font-weight:800; font-style:italic; letter-spacing:-.8px; }
+.chiffres span{ display:block; margin-top:2px; font-size:11px; font-weight:800; color:var(--t3); }
+
+/* ── Sections ── */
+section{ margin-top:64px; }
+.num{ font-size:16px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
+.num.or{ color:#FFE08A; text-shadow:0 2px 0 #3A2A14; }
+h2{ margin-top:8px; font-size:28px; font-weight:800; font-style:italic; letter-spacing:-1.1px; line-height:1.05; text-wrap:balance; }
+p.corps{ margin-top:12px; font-size:15px; font-weight:500; line-height:1.55; color:var(--doux); text-wrap:pretty; }
+p.corps b{ color:var(--t1); font-weight:800; }
+.citation{ margin-top:16px; padding:2px 0 2px 16px; border-left:3px solid var(--vert); font-size:17px; font-weight:800; font-style:italic; letter-spacing:-.3px; line-height:1.35; }
+.citation small{ display:block; margin-top:6px; font-size:12px; font-style:normal; font-weight:800; color:var(--t3); letter-spacing:0; }
+
+/* Bilan : jauges par zone (cases pixel) */
+.bilan{ margin-top:18px; padding:16px 16px 14px; }
+.zone{ display:grid; grid-template-columns:120px 1fr 40px; align-items:center; gap:10px; padding:8px 0; }
+.zone + .zone{ border-top:1px solid var(--filet); }
+.zone .nom{ font-size:14px; font-weight:800; }
+.zone .val{ text-align:right; font-size:14px; font-weight:800; color:var(--t2); }
+.barre{ display:flex; gap:2px; }
+.barre i{ flex:1; height:12px; background:linear-gradient(#3A3F40 0 4px, #262A2B 4px 8px, #1B1E1F 8px); }
+.barre i.r{ background:linear-gradient(#FFB0A6 0 4px, #E05A4A 4px 8px, #7B3129 8px); }
+.barre i.v{ background:linear-gradient(#A8F2D6 0 4px, #3ECFA0 4px 8px, #1D5C49 8px); }
+.zone.prio .nom{ color:#FFB0A6; }
+.legende{ margin-top:10px; font-size:12px; font-weight:500; line-height:1.45; color:var(--t3); }
+
+/* Semaine */
+.semaine{ margin-top:18px; padding:14px 12px; display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+.jour{ display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; }
+.jour .j{ font-size:12px; font-weight:800; color:var(--t3); }
+.jour .pile{ display:flex; flex-direction:column-reverse; gap:3px; height:96px; justify-content:flex-start; }
+.jour .pile i{ width:22px; height:14px; }
+.c-cheville{ background:linear-gradient(#A8F2D6 0 5px, #3ECFA0 5px 10px, #1D5C49 10px); }
+.c-hanche{ background:linear-gradient(#FFE08A 0 5px, #E8A020 5px 10px, #84612F 10px); }
+.c-epaule{ background:linear-gradient(#E6D2F7 0 5px, #B990E0 5px 10px, #5A4470 10px); }
+.c-autre{ background:linear-gradient(#5A5F60 0 5px, #3A3F40 5px 10px, #262A2B 10px); }
+.jour .min{ font-size:12px; font-weight:800; }
+.jour.off .min{ color:var(--t4); }
+.cles{ display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:12px; font-size:12px; font-weight:800; color:var(--t2); }
+.cles span{ display:inline-flex; align-items:center; gap:6px; }
+.cles i{ width:12px; height:10px; display:inline-block; }
+
+/* Dose */
+.dose{ list-style:none; margin-top:16px; }
+.dose li{ display:grid; grid-template-columns:64px 1fr; gap:4px 12px; padding:13px 0; border-top:1px solid var(--filet); }
+.dose .s{ grid-row:span 2; font-size:15px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; padding-top:1px; }
+.dose .quoi{ font-size:15px; font-weight:800; letter-spacing:-.2px; }
+.dose .det{ font-size:13px; font-weight:500; line-height:1.45; color:var(--t3); }
+.dose .det b{ color:var(--t2); font-weight:800; }
+
+/* Douleur : barres pixel, une par séance */
+.douleur{ margin-top:18px; padding:16px 14px 12px; }
+.graphe{ display:flex; align-items:flex-end; gap:3px; height:130px; padding-bottom:2px; border-bottom:1px solid rgba(255,255,255,.12); }
+.graphe .b{ flex:1; display:flex; flex-direction:column-reverse; gap:2px; min-width:0; }
+.graphe .b i{ height:10px; }
+.n1{ background:linear-gradient(#A8F2D6 0 3px, #3ECFA0 3px 7px, #1D5C49 7px); }
+.n2{ background:linear-gradient(#FFE08A 0 3px, #E8A020 3px 7px, #84612F 7px); }
+.n3{ background:linear-gradient(#FFC08A 0 3px, #E8742A 3px 7px, #7A3D16 7px); }
+.n4{ background:linear-gradient(#FFB0A6 0 3px, #E05A4A 3px 7px, #7B3129 7px); }
+.graphe .b.zero{ justify-content:flex-start; }
+.graphe .b.zero i{ height:3px; background:#3ECFA0; opacity:.6; }
+.axe{ display:flex; justify-content:space-between; margin-top:8px; font-size:11px; font-weight:800; color:var(--t3); }
+.verdict{ margin-top:14px; padding-top:12px; border-top:1px solid var(--filet); display:flex; justify-content:space-between; gap:12px; align-items:baseline; }
+.verdict .jeu{ font-size:14px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
+.verdict span:last-child{ font-size:13px; font-weight:800; color:var(--t2); text-align:right; }
+
+/* Séance exemple */
+.seance{ margin-top:18px; padding:18px 16px 8px; }
+.seance .entete{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+.seance .titre{ font-size:22px; font-weight:800; font-style:italic; letter-spacing:-.9px; }
+.seance .duree{ font-size:13px; font-weight:800; color:var(--t2); white-space:nowrap; }
+.exos{ list-style:none; margin-top:12px; counter-reset:e; }
+.exos li{ display:grid; grid-template-columns:28px 1fr; gap:2px 10px; padding:12px 0; border-top:1px solid var(--filet); counter-increment:e; }
+.exos li::before{ content:counter(e); grid-row:span 2; font-family:'Pixelify Sans', monospace; font-weight:600; font-size:16px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
+.exos .quoi{ font-size:15px; font-weight:800; letter-spacing:-.2px; line-height:1.3; }
+.exos .dos{ font-size:13px; font-weight:500; color:var(--t3); line-height:1.45; }
+.exos .dos b{ color:#FFE08A; font-weight:800; }
+
+/* Étapes du club */
+.trois{ list-style:none; margin-top:16px; }
+.trois li{ display:grid; grid-template-columns:40px 1fr; gap:3px 10px; padding:13px 0; border-top:1px solid var(--filet); }
+.trois .n{ grid-row:span 2; font-size:20px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
+.trois .quoi{ font-size:15px; font-weight:800; }
+.trois .det{ font-size:13px; font-weight:500; line-height:1.45; color:var(--t3); }
+
+/* Appel final */
+.final{ margin-top:64px; padding:24px 18px 18px; text-align:center; }
+.final .eyebrow{ font-size:15px; color:#FFE08A; text-shadow:0 2px 0 #3A2A14; }
+.final h2{ margin-top:10px; font-size:clamp(28px,7.6vw,38px); }
+.final p.corps{ text-align:center; }
+.prix{ margin-top:18px; font-size:48px; font-weight:800; font-style:italic; letter-spacing:-1.6px; line-height:1; }
+.prix small{ display:block; margin-top:6px; font-size:13px; font-style:normal; font-weight:800; letter-spacing:0; color:var(--t2); }
+.prix small b{ color:#FFE08A; }
+.os-bouton{ display:flex; align-items:center; justify-content:center; width:100%; height:54px; margin-top:18px; padding:0 20px; border-radius:27px; text-decoration:none; background:var(--vert); color:var(--fond); font-weight:800; font-size:16px; transition:transform .16s var(--courbe); }
+.os-bouton:active{ transform:scale(.96); }
+.os-bouton:focus-visible{ outline:2px solid var(--vert); outline-offset:3px; }
+.note{ margin-top:10px; font-size:12px; font-weight:500; line-height:1.45; color:var(--t3); }
+.signature{ margin-top:40px; font-size:15px; font-weight:500; line-height:1.55; color:var(--doux); }
+footer{ margin-top:48px; padding-top:16px; border-top:1px solid var(--filet); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:12px; font-weight:500; color:var(--t4); }
+footer a{ text-decoration:none; }
+
+@media (min-width:720px){ .col{ padding-top:16px; } section{ margin-top:80px; } }
+@media (prefers-reduced-motion:no-preference){
+  .monte{ opacity:0; transform:translateY(14px); transition:opacity .6s var(--courbe), transform .6s var(--courbe); }
+  .monte.vu{ opacity:1; transform:none; }
+  .graphe .b{ transform-origin:bottom; transform:scaleY(.001); transition:transform .5s cubic-bezier(.3,1.5,.5,1); }
+  .douleur.vu .graphe .b{ transform:none; }
+}
+</style>
+
+<style>
+/* Ajouts propres aux ressources « 4 semaines » */
+.video{ margin-top:12px; border-radius:16px; overflow:hidden; border:1px solid rgba(255,255,255,.12); background:#17191A; }
+.video video{ display:block; width:100%; height:auto; }
+.lien-demo{ display:inline-block; margin-top:10px; font-size:13px; font-weight:800; color:#A8F2D6; text-decoration:none; }
+.consignes{ list-style:none; margin-top:10px; }
+.consignes li{ position:relative; padding:6px 0 6px 18px; font-size:14px; font-weight:500; line-height:1.5; color:var(--doux); }
+.consignes li::before{ content:''; position:absolute; left:2px; top:13px; width:7px; height:7px; background:var(--vert); }
+.consignes b{ color:var(--t1); font-weight:800; }
+.exo-carte{ margin-top:18px; padding:18px 16px 14px; }
+.exo-carte .entete{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+.exo-carte .titre{ font-size:20px; font-weight:800; font-style:italic; letter-spacing:-.7px; line-height:1.15; }
+.exo-carte .duree{ font-size:13px; font-weight:800; color:#FFE08A; white-space:nowrap; }
+.semaines{ display:grid; gap:12px; margin-top:18px; }
+.sem{ padding:16px 16px 6px; }
+.sem .entete{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+.sem .s{ font-size:18px; color:#A8F2D6; text-shadow:0 2px 0 #1D5C49; }
+.sem .but{ font-size:13px; font-weight:800; color:var(--t2); text-align:right; }
+</style>
+</head>
+<body>
+<div class="col">
+  <div class="halo" aria-hidden="true"><i class="v"></i><i class="o"></i></div>
+  <a class="tete" href="/"><img src="/assets/brand/logo-otb.png" width="28" height="28" alt="" />Mobility Club</a>
+  <header class="verre heros">
+    <h1>Tes 4 semaines.</h1>
+    <p class="chapeau">Choisis la séance de la vidéo que tu as vue.</p>
+  </header>
+  <section>
+    <a class="verre exo-carte choix" href="/ressources/epaules" data-cta="lm_choix_epaules">
+      <div class="entete"><span class="titre">4 semaines pour tes épaules</span><span class="duree">→</span></div>
+      <p class="corps">La séance épaule avant tes pecs</p>
+    </a>
+    <a class="verre exo-carte choix" href="/ressources/hanches" data-cta="lm_choix_hanches">
+      <div class="entete"><span class="titre">4 semaines pour tes hanches</span><span class="duree">→</span></div>
+      <p class="corps">La séance hanche avant ta séance jambes</p>
+    </a>
+  </section>
+  <footer>
+    <span>© 2026 Mobility Club</span>
+    <span><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a></span>
+  </footer>
+</div>
+<style>.choix{display:block;color:inherit;text-decoration:none;margin-top:12px}</style>
+</body>
+</html>
