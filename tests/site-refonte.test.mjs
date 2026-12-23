@@ -28,3 +28,11 @@ test('paiement : prix affichés = prix du serveur, case de renonciation, garanti
   assert.match(achat, /id="accord"/); assert.match(achat, /renonce au délai légal/); assert.match(achat, /remboursé 14&nbsp;jours/); assert.match(achat, /href="\/cgv-jeu"/);
 });
 test('rien de la maquette ne reste', () => { for (const f of [...PAGES, 'demo/demo.js']) assert.doesNotMatch(lire(f), /claude|_blob|\.dc\.html|support\.js/i, f); });
+
+test('la librairie ouvre l’app, jamais l’ancien minuteur, et la page et le mail disent la même chose', async () => {
+  const lib = await import('../netlify/lib/liste-mail.js');
+  const page = lire('gratuit.html');
+  assert.equal(lib.LIBRAIRIE, 'https://app.mobilityclub.co/?vers=librairie');
+  assert.ok(page.includes(`href="${lib.LIBRAIRIE}"`));
+  for (const t of [page, lib.mailLibrairie('a@b.fr').html]) { assert.ok(!/mobilitytimer|\b130\b/.test(t)); assert.match(t, /plus de 200 exercices/i); }
+});
