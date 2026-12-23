@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon contenu exclusif, par mail · Mobility Club</title>
+<meta name="description" content="Mes essais, mes erreurs, ce qui marche bien pour mieux bouger. Du contenu que tu ne retrouveras nulle part ailleurs, par mail.">
+<meta name="theme-color" content="#0D0F0E">
+<link rel="canonical" href="https://www.mobilityclub.co/inscription">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://www.mobilityclub.co/inscription">
+<meta property="og:title" content="Mon contenu exclusif, par mail · Mobility Club">
+<meta property="og:description" content="Mes essais, mes erreurs, ce qui marche bien pour mieux bouger. Du contenu que tu ne retrouveras nulle part ailleurs, par mail.">
+<meta property="og:image" content="https://www.mobilityclub.co/assets/site/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap">
+<link rel="stylesheet" href="/assets/site/site.css">
+<script type="module" src="/assets/site/site.js"></script>
+</head>
+<body>
+<div class="halo haut" aria-hidden="true"></div>
+<header class="col tete"><a href="/">←&nbsp; Mobility Club</a><a href="https://app.mobilityclub.co">Me connecter</a></header>
+<main class="col seul">
+<div class="halo" aria-hidden="true" style="left:50%;top:110px;width:min(420px,90vw);aspect-ratio:1;margin-left:max(-210px,-45vw);background:#B990E0;opacity:.3;filter:blur(105px)"></div>
+<img class="photo" src="/assets/site/damien.webp" width="112" height="112" alt="Damien Ospital">
+<h1>Ce que je n’écris<br>nulle part ailleurs.</h1>
+<p>Mes essais, mes erreurs, ce qui marche bien pour mieux bouger. Uniquement du contenu que tu ne retrouveras nulle part ailleurs de ma part, directement dans ta boîte mail.</p>
+<form class="liste" data-liste="exclusif" data-merci="merci-exclusif">
+<label for="mail-exclusif">Ton e-mail</label>
+<input id="mail-exclusif" name="email" type="email" required autocomplete="email" inputmode="email" maxlength="254" placeholder="toi@exemple.fr">
+<div class="miel" aria-hidden="true"><label>Ne remplis pas ce champ <input name="site" tabindex="-1" autocomplete="off"></label></div>
+<button class="cta" type="submit">Je m’inscris</button>
+<p class="erreur" role="alert" hidden></p>
+<p class="note">Gratuit. Tu te désinscris en un clic.</p>
+</form>
+<div class="merci" id="merci-exclusif" role="status" hidden><h3 tabindex="-1">C’est bon, tu y es.</h3><p>Tu recevras mon prochain mail.</p><a class="lien" href="/demo/">Voir la démo de l’app</a></div>
+</main>
+<footer class="pied"><div class="col"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cgv-jeu">CGV</a></div></footer>
+</body>
+</html>

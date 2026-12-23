@@ -15,6 +15,7 @@ const EVENTS = new Set([
   'page_view',          // arrivée sur le site
   'hero_variant_viewed', // hero affiché + variante servie (A/B)
   'cta_clicked',        // clic sur un CTA (hero, sticky, header)
+  'email_saved',        // e-mail laissé sur le site (door = ressource demandée), jamais l'adresse
   'door_clicked',       // clic sur une des 3 portes (diagnostic / timer / club)
   'plan_clicked',       // clic sur un plan payant (PayPal)
   'ticket_selected',    // numéro Lifetime pré-sélectionné

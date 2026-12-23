@@ -1,3 +1,8 @@
+> **Site refait le 22/12/2026.** L'accueil est maintenant quatre portes : `index.html`, `gratuit.html`, `demo/` (démo 3D + page du jeu, `/demo/#jeu`),
+> `inscription.html`, plus `avis.html`. Style et scripts communs : `assets/site/`. Toujours du statique, sans build.
+> Champs mail : `POST /api/liste-mail` → Blobs `liste-mail` → versement dans Eden par `scripts/liste-mail.mjs`.
+> Paiement : la page du jeu appelle `jeu-cle`, comme `/jeu` et `/illimite`. La suite de ce fichier décrit l'ancien accueil.
+
 # Mobility Club — Site vitrine (`mobilityclub.co`)
 
 Site vitrine premium, **manifeste**, une seule page, scroll narratif vertical.
