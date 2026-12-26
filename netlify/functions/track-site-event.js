@@ -40,13 +40,16 @@ const MAX_VAL = 64;
 
 // N'accepte que des props scalaires courtes et connues. Pas d'objets imbriqués,
 // pas d'email, pas de texte libre : ce store ne doit jamais devenir un puits à PII.
-const ALLOWED_PROPS = new Set(['cta', 'door', 'plan', 'lang', 'path', 'ticket', 'tier', 'price', 'months']);
+const ALLOWED_PROPS = new Set(['cta', 'door', 'plan', 'lang', 'path', 'ticket', 'tier', 'price', 'months', 'source']);
+// Origine du visiteur : liste fermée, la même que dans assets/site/site.js.
+const SOURCES = new Set(['bio']);
 
 const sanitize = (props) => {
   if (!props || typeof props !== 'object' || Array.isArray(props)) return {};
   const out = {};
   for (const [k, v] of Object.entries(props)) {
     if (!ALLOWED_PROPS.has(k)) continue;
+    if (k === 'source' && !SOURCES.has(v)) continue;
     if (typeof v !== 'string' && typeof v !== 'number') continue;
     out[k] = String(v).slice(0, MAX_VAL);
   }

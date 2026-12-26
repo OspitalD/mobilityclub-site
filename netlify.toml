@@ -84,6 +84,20 @@
   status = 302
   force = true
 
+# ── Lien de la bio Instagram (26/12/2026) : compte à part les visites venues de la bio ──
+# 302 : la destination peut changer sans toucher à la bio.
+[[redirects]]
+  from = "/bio"
+  to = "/?de=bio"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/bio/"
+  to = "/?de=bio"
+  status = 302
+  force = true
+
 # ── Bootcamp : FERMÉ (décision 2026-10-25) ────────────────────────────────────
 # La page proposait l'abonnement P-17C… ; elle n'est plus publiée (dossier retiré).
 # 302 (pas 301) : /lancement est une page temporaire, un 301 resterait en cache navigateur. force = true : la règle s'applique même si un fichier
