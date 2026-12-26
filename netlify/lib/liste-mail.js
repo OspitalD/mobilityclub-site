@@ -19,7 +19,7 @@ export const SOURCES = Object.freeze({
   librairie: { tag: 'Site · Librairie', consentement: LISTE },
   exclusif: { tag: 'Site · Contenu exclusif', consentement: 'Gratuit. Tu te désinscris en un clic.' },
 });
-export const LIBRAIRIE = 'https://mobilitytimer.com/';
+export const LIBRAIRIE = 'https://app.mobilityclub.co/?vers=librairie';
 const REPIT_MAIL_MS = 10 * 60 * 1000;
 
 export const normaliser = (e) => (typeof e === 'string' ? e.trim().toLowerCase() : '');
@@ -39,9 +39,9 @@ export const mailLibrairie = (email) => ({
   subject: 'Ta librairie d’exercices',
   html: `<div style="font-family:'Helvetica Neue',Arial,sans-serif;max-width:520px;font-size:16px;line-height:1.55;color:#1b1e1d">
 <p>Hello,</p>
-<p>Voici ta librairie : 130 exercices pour tes articulations, rangés par zone.</p>
+<p>Voici ta librairie : plus de 200 exercices pour tes articulations, rangés par zone. Elle est gratuite, dans l’app.</p>
 <p><a href="${LIBRAIRIE}" style="color:#0b7d5b;font-weight:bold">Ouvrir la librairie</a></p>
-<p>Garde ce mail, tu la retrouveras quand tu veux.</p>
+<p>Connecte-toi avec cette même adresse, tu reçois un code. Garde ce mail, tu la retrouveras quand tu veux.</p>
 <p>Damien</p>
 <p style="font-size:13px;color:#6b706d">Tu n’as rien demandé ? Réponds à ce mail et je te retire de la liste.</p>
 </div>`,

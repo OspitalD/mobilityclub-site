@@ -68,3 +68,9 @@ test('le simulateur de la page de lancement est mesuré (durée choisie, rien d�
   assert.equal(response.statusCode, 200);
   assert.deepEqual(records[0].value.props, { path: '/lancement', months: '24' });
 });
+
+test('la source « bio » est stockée, une source inconnue est ignorée', async () => {
+  records.length = 0;
+  await envoyer('page_view', { path: '/', source: 'bio' }); await envoyer('page_view', { path: '/', source: 'jean@exemple.fr' });
+  assert.deepEqual(records.map((r) => r.value.props), [{ path: '/', source: 'bio' }, { path: '/' }]);
+});
