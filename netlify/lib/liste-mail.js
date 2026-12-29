@@ -15,10 +15,18 @@ export const store = () => getStore(STORE);
 // Ce que la personne avait sous les yeux en validant : c'est la preuve du consentement. Changer le texte d'une page = le changer ici.
 const LISTE = 'Tu rejoins aussi ma liste mail. Tu te désinscris en un clic.';
 export const SOURCES = Object.freeze({
-  bilan: { tag: 'Site · Bilan', consentement: LISTE },
-  librairie: { tag: 'Site · Librairie', consentement: LISTE },
+  bilan: { tag: 'Site · Bilan', groupe: 'Site · Bilan', consentement: LISTE },
+  librairie: { tag: 'Site · Librairie', groupe: 'Librairie', consentement: LISTE },
+  parcours: { tag: 'Parcours 2027', groupe: 'Parcours 2027', consentement: 'Le lien s’affiche juste après. Ensuite, de temps en temps, mes meilleurs contenus sur la mobilité. Désinscription en un clic.' },
   exclusif: { tag: 'Site · Contenu exclusif', consentement: 'Gratuit. Tu te désinscris en un clic.' },
 });
+// Réponses de /2027 : listes fermées, reprises des boutons de la page. Tout le reste est ignoré.
+export const ZONES = Object.freeze({ hanche: 'Hanche', epaule: 'Épaule', dos: 'Dos', genou: 'Genou', cheville: 'Cheville', progresser: 'Rien de précis, je veux progresser' });
+export const SPORTS = Object.freeze({ musculation: 'Musculation', crossfit: 'CrossFit', course: 'Course à pied', raquette: 'Padel / tennis', collectif: 'Foot / sport collectif', combat: 'Sports de combat', autre: 'Autre', aucun: 'Pas de sport en ce moment' });
+export const reponses = (d) => {
+  const prenom = typeof d.prenom === 'string' ? d.prenom.replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 60) : '';
+  return { ...(prenom && { prenom }), ...(Object.hasOwn(ZONES, d.zone) && { zone: ZONES[d.zone] }), ...(Object.hasOwn(SPORTS, d.sport) && { sport: SPORTS[d.sport] }) };
+};
 export const LIBRAIRIE = 'https://app.mobilityclub.co/?vers=librairie';
 const REPIT_MAIL_MS = 10 * 60 * 1000;
 
@@ -26,8 +34,8 @@ export const normaliser = (e) => (typeof e === 'string' ? e.trim().toLowerCase()
 export const plausible = (e) => e.length <= 254 && /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i.test(e);
 export const empreinte = (e) => createHash('sha256').update(e).digest('hex');
 
-export const inscrire = async (S, { email, source }, now = Date.now()) => {
-  const fiche = { email, source, at: new Date(now).toISOString(), consentement: SOURCES[source].consentement };
+export const inscrire = async (S, { email, source, ...plus }, now = Date.now()) => {
+  const fiche = { email, source, ...plus, at: new Date(now).toISOString(), consentement: SOURCES[source].consentement };
   const r = await S.set(`inscrits/${empreinte(email)}/${source}`, JSON.stringify(fiche), { onlyIfNew: true });
   return { nouvelle: r?.modified !== false };
 };
@@ -55,6 +63,23 @@ export const envoyerLibrairie = async (S, email, now = Date.now()) => {
   if (!r.sent) return false;
   await S.setJSON(cle, { at: new Date(now).toISOString() });
   return true;
+};
+
+// ── MailerLite ── Ajout direct, en plus de la réserve ci-dessus. Jamais de réabonnement : quelqu'un qui s'est désinscrit le reste.
+// Sans clé, ou en panne : l'inscription est déjà gardée ici, la personne reçoit quand même son lien.
+const ML = 'https://connect.mailerlite.com/api';
+let groupes = null; // nom → identifiant, gardé tant que la fonction reste chaude
+export const oublierGroupes = () => { groupes = null; };
+export const versMailerLite = async ({ email, source, prenom, zone, sport }) => {
+  const cle = process.env.MAILERLITE_NEW_API_KEY; if (!cle) return 'sans_cle';
+  const appel = async (chemin, o = {}) => {
+    const r = await fetch(ML + chemin, { ...o, signal: AbortSignal.timeout(4000), headers: { Authorization: `Bearer ${cle}`, Accept: 'application/json', 'Content-Type': 'application/json' } });
+    if (!r.ok) throw new Error(`mailerlite ${r.status}`); return r.json();
+  };
+  groupes ??= Object.fromEntries((await appel('/groups?limit=100')).data.map((g) => [g.name, g.id]));
+  const groupe = groupes[SOURCES[source].groupe];
+  await appel('/subscribers', { method: 'POST', body: JSON.stringify({ email, fields: { ...(prenom && { name: prenom }), ...(zone && { zone }), ...(sport && { sport }) }, ...(groupe && { groups: [groupe] }) }) });
+  return 'ok';
 };
 
 // ── Versement dans Eden ──

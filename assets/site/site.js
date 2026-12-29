@@ -35,7 +35,7 @@ document.querySelectorAll('form[data-liste]').forEach((f) => {
     e.preventDefault(); if (occupe) return;
     occupe = true; bouton.disabled = true; bouton.textContent = 'Une seconde…'; erreur.hidden = true;
     try {
-      const r = await fetch('/api/liste-mail', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: f.elements.email.value, source: f.dataset.liste, site: f.elements.site.value }) });
+      const r = await fetch('/api/liste-mail', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), source: f.dataset.liste }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || r.status);
       mesurer('email_saved', { door: f.dataset.liste });
