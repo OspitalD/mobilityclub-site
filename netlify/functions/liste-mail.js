@@ -1,4 +1,4 @@
-// POST /api/liste-mail { email, source: 'bilan' | 'librairie' | 'exclusif' | 'parcours', prenom?, zone?, sport? } → { ok:true, mail }
+// POST /api/liste-mail { email, source: 'bilan' | 'librairie' | 'exclusif' | 'parcours' | 'salle', prenom?, zone?, sport?, penible? } → { ok:true, mail }
 // mail = true si le lien de la librairie est parti. La réponse ne dit jamais si l'e-mail était déjà connu.
 import { SOURCES, envoyerLibrairie, inscrire, normaliser, plausible, reponses, store, versMailerLite } from '../lib/liste-mail.js';
 
@@ -14,7 +14,7 @@ export default async (req) => {
   if (!Object.hasOwn(SOURCES, d.source)) return json(400, { error: 'source' });
   const email = normaliser(d.email);
   if (!plausible(email)) return json(400, { error: 'email_invalide' });
-  const S = store(), fiche = { email, source: d.source, ...(d.source === 'parcours' && reponses(d)) };
+  const S = store(), fiche = { email, source: d.source, ...(['parcours', 'salle'].includes(d.source) && reponses(d)) };
   try { await inscrire(S, fiche); }
   catch (e) { console.error('[liste-mail] inscription', e.message); return json(502, { error: 'stockage' }); }
   await versMailerLite(fiche).catch((e) => console.error('[liste-mail] mailerlite', e.message));
