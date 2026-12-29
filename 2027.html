@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’app que j’ai créée sur mes propres méthodes · Mobility Club</title>
+<meta name="description" content="Un bilan articulaire, puis un programme de mobilité adapté à tes séances.">
+<meta name="theme-color" content="#0D0F0E">
+<link rel="canonical" href="https://www.mobilityclub.co/2027">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://www.mobilityclub.co/2027">
+<meta property="og:title" content="L’app que j’ai créée sur mes propres méthodes">
+<meta property="og:description" content="Un bilan articulaire, puis un programme de mobilité adapté à tes séances.">
+<meta property="og:image" content="https://www.mobilityclub.co/assets/site/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap">
+<link rel="stylesheet" href="/assets/site/site.css">
+<script type="module" src="/assets/site/site.js"></script>
+<script type="module" src="/assets/site/2027.js"></script>
+</head>
+<body>
+<div class="halo haut" aria-hidden="true"></div>
+<header class="col tete"><a href="/">←&nbsp; Mobility Club</a><a href="https://app.mobilityclub.co">Me connecter</a></header>
+<main class="col seul">
+<div class="halo" aria-hidden="true" style="left:50%;top:110px;width:min(420px,90vw);aspect-ratio:1;margin-left:max(-210px,-45vw);opacity:.22;filter:blur(105px)"></div>
+<section class="etape" data-etape="accueil">
+<img class="photo" src="/assets/site/damien.webp" width="112" height="112" alt="Damien Ospital">
+<h1 tabindex="-1">L’app que j’ai créée sur mes propres méthodes</h1>
+<p>Un bilan articulaire, puis un programme de mobilité adapté à tes séances. Deux questions, ton email, et je t’envoie l’accès.</p>
+<button class="cta" type="button" data-suite>Je la veux</button>
+</section>
+<section class="etape" data-etape="zone" hidden>
+<div class="avance" aria-hidden="true"><i class="ok"></i><i></i><i></i></div>
+<h2 tabindex="-1">Quelle zone te gêne le plus en ce moment&nbsp;?</h2>
+<p>Pour t’envoyer ce qui te concerne en premier.</p>
+<div class="choix" data-champ="zone"><button type="button" value="hanche">Hanche</button><button type="button" value="epaule">Épaule</button><button type="button" value="dos">Dos</button><button type="button" value="genou">Genou</button><button type="button" value="cheville">Cheville</button><button type="button" value="progresser">Rien de précis, je veux progresser</button></div>
+</section>
+<section class="etape" data-etape="sport" hidden>
+<div class="avance" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i></i></div>
+<h2 tabindex="-1">Ton sport principal&nbsp;?</h2>
+<div class="choix" data-champ="sport"><button type="button" value="musculation">Musculation</button><button type="button" value="crossfit">CrossFit</button><button type="button" value="course">Course à pied</button><button type="button" value="raquette">Padel / tennis</button><button type="button" value="collectif">Foot / sport collectif</button><button type="button" value="combat">Sports de combat</button><button type="button" value="autre">Autre</button><button type="button" value="aucun">Pas de sport en ce moment</button></div>
+</section>
+<section class="etape" data-etape="mail" hidden>
+<form class="liste" data-liste="parcours" data-merci="merci-parcours">
+<div class="avance" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i></div>
+<h2 tabindex="-1">Où je t’envoie l’accès à l’app&nbsp;?</h2>
+<input type="hidden" name="zone"><input type="hidden" name="sport">
+<label for="prenom">Ton prénom</label>
+<input id="prenom" name="prenom" type="text" autocomplete="given-name" maxlength="60" placeholder="Camille">
+<label for="mail-parcours">Ton e-mail</label>
+<input id="mail-parcours" name="email" type="email" required autocomplete="email" inputmode="email" maxlength="254" placeholder="toi@exemple.fr">
+<div class="miel" aria-hidden="true"><label>Ne remplis pas ce champ <input name="site" tabindex="-1" autocomplete="off"></label></div>
+<button class="cta" type="submit">Recevoir l’app</button>
+<p class="erreur" role="alert" hidden></p>
+<p class="note">Le lien s’affiche juste après. Ensuite, de temps en temps, mes meilleurs contenus sur la mobilité. Désinscription en un clic.</p>
+</form>
+<div class="merci" id="merci-parcours" role="status" hidden><h3 tabindex="-1">C’est noté ✌🏼</h3><p>Ton app 2027 est prête&nbsp;: construis-la en 3 minutes.</p><a class="cta" href="https://app.mobilityclub.co/?source=ig-2027">Ouvrir mon app</a></div>
+</section>
+</main>
+<footer class="pied"><div class="col"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cgv-jeu">CGV</a></div></footer>
+</body>
+</html>

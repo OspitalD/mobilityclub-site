@@ -88,6 +88,13 @@ p{color:var(--d);text-wrap:pretty}
 .seul .photo{box-shadow:0 0 60px rgba(185,144,224,.45)}
 .seul>p{max-width:540px}.seul .liste{max-width:480px}.seul .note{text-align:center}.seul .merci{align-items:center}
 
+/* 2027 : une question par écran */
+.etape{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%;max-width:480px}
+.etape>.cta,.etape .choix,.etape .avance{width:100%}.etape h1:focus,.etape h2:focus{outline:0}
+.etape .liste h2{text-align:center;margin-bottom:6px}
+.choix button[aria-pressed=true]{border-color:var(--v)}
+@media(max-height:760px){.seul:has(.etape){padding-top:6px;padding-bottom:16px}.etape{gap:14px}.etape .choix{gap:8px}.etape .choix button{min-height:50px;padding:8px 18px}}
+
 /* Avis */
 .avis-tete{display:grid;gap:36px;padding-top:18px}
 .avis-tete .texte{display:grid;gap:20px;justify-items:start}
