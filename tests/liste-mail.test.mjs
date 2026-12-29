@@ -9,7 +9,7 @@ const lib = await import('../netlify/lib/liste-mail.js');
 const { default: handler, config } = await import('../netlify/functions/liste-mail.js');
 const mails = []; let panne = false;
 const ml = []; let mlPanne = false;
-globalThis.fetch = async (u, o) => { if (String(u).startsWith('https://connect.mailerlite.com/api')) { if (mlPanne) throw new Error('panne'); if (String(u).includes('/groups')) return new Response('{"data":[{"id":"7","name":"Parcours 2027"}]}'); ml.push(JSON.parse(o.body)); return new Response('{"data":{}}'); } assert.match(String(u), /^https:\/\/api\.resend\.com\//); if (panne) return new Response('{}', { status: 500 }); mails.push(JSON.parse(o.body)); return new Response('{"id":"m"}'); };
+globalThis.fetch = async (u, o) => { if (String(u).startsWith('https://connect.mailerlite.com/api')) { if (mlPanne) throw new Error('panne'); if (String(u).includes('/groups')) return new Response('{"data":[{"id":"7","name":"Parcours 2027"},{"id":"8","name":"Salle · liste d\'attente"}]}'); ml.push(JSON.parse(o.body)); return new Response('{"data":{}}'); } assert.match(String(u), /^https:\/\/api\.resend\.com\//); if (panne) return new Response('{}', { status: 500 }); mails.push(JSON.parse(o.body)); return new Response('{"id":"m"}'); };
 beforeEach(() => { stores.clear(); mails.length = 0; panne = false; ml.length = 0; mlPanne = false; lib.oublierGroupes(); delete process.env.MAILERLITE_NEW_API_KEY; });
 const poster = async (b, method = 'POST') => { const r = await handler(new Request('https://x.test/api/liste-mail', { method, ...(method === 'POST' ? { body: typeof b === 'string' ? b : JSON.stringify(b) } : {}) })); return { s: r.status, d: await r.json() }; };
 const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -17,11 +17,11 @@ const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 test('chaque ressource inscrit la personne, avec la preuve du consentement', async () => {
   for (const source of Object.keys(lib.SOURCES)) assert.deepEqual((await poster({ email: ' Lea@Exemple.FR ', source })).s, 200);
   const { lot } = await lib.aVerser(lib.store());
-  assert.deepEqual(lot.map((x) => x.email), Array(4).fill('lea@exemple.fr'));
+  assert.deepEqual(lot.map((x) => x.email), Array(5).fill('lea@exemple.fr'));
   assert.deepEqual(new Set(lot.map((x) => x.tag)), new Set(Object.values(lib.SOURCES).map((x) => x.tag)));
 });
 test('le consentement gardé est le texte exact affiché sous chaque champ', () => {
-  const pages = lire('gratuit.html') + lire('inscription.html') + lire('2027.html');
+  const pages = lire('gratuit.html') + lire('inscription.html') + lire('2027.html') + lire('salle.html');
   for (const [k, v] of Object.entries(lib.SOURCES)) { const f = pages.split(`data-liste="${k}"`)[1].split('</form>')[0]; assert.ok(f.includes(`<p class="note">${v.consentement}</p>`), k); }
 });
 test('seule la librairie envoie un mail, une fois par tranche de 10 min', async () => {
@@ -65,6 +65,14 @@ test('MailerLite en panne ou sans clé : inscription gardée, la page répond ou
   process.env.MAILERLITE_NEW_API_KEY = 'x'; mlPanne = true;
   assert.equal((await poster({ email: 'e@f.fr', source: 'parcours' })).s, 200);
   assert.equal((await lib.aVerser(lib.store())).lot.length, 2);
+});
+test('/salle : prénom et réponse arrivent dans MailerLite, dans le groupe Salle', async () => {
+  process.env.MAILERLITE_NEW_API_KEY = 'x';
+  assert.equal((await poster({ email: 'a@b.fr', source: 'salle', prenom: 'Léa', penible: 'programme' })).s, 200);
+  await poster({ email: 'c@d.fr', source: 'salle', penible: 'constructor' });
+  assert.deepEqual(ml, [{ email: 'a@b.fr', fields: { name: 'Léa', salle_penible: 'Trouver un bon programme' }, groups: ['8'] }, { email: 'c@d.fr', fields: {}, groups: ['8'] }]);
+  const bloc = lire('salle.html').split('data-champ="penible"')[1].split('</div>')[0];
+  assert.deepEqual(Object.fromEntries([...bloc.matchAll(/value="([a-z]+)">([^<]+)</g)].map((m) => [m[1], m[2]])), { ...lib.PENIBLES });
 });
 test('les boutons de /2027 sont exactement les réponses acceptées', () => {
   for (const [champ, L] of [['zone', lib.ZONES], ['sport', lib.SPORTS]]) {

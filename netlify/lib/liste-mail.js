@@ -18,14 +18,17 @@ export const SOURCES = Object.freeze({
   bilan: { tag: 'Site · Bilan', groupe: 'Site · Bilan', consentement: LISTE },
   librairie: { tag: 'Site · Librairie', groupe: 'Librairie', consentement: LISTE },
   parcours: { tag: 'Parcours 2027', groupe: 'Parcours 2027', consentement: 'Le lien s’affiche juste après. Ensuite, de temps en temps, mes meilleurs contenus sur la mobilité. Désinscription en un clic.' },
+  salle: { tag: 'Salle', groupe: 'Salle · liste d\'attente', consentement: 'Tu recevras le mail d’ouverture, et mes autres mails sur l’entraînement et la mobilité. Tu te désinscris en un clic.' },
   exclusif: { tag: 'Site · Contenu exclusif', consentement: 'Gratuit. Tu te désinscris en un clic.' },
 });
 // Réponses de /2027 : listes fermées, reprises des boutons de la page. Tout le reste est ignoré.
 export const ZONES = Object.freeze({ hanche: 'Hanche', epaule: 'Épaule', dos: 'Dos', genou: 'Genou', cheville: 'Cheville', progresser: 'Rien de précis, je veux progresser' });
 export const SPORTS = Object.freeze({ musculation: 'Musculation', crossfit: 'CrossFit', course: 'Course à pied', raquette: 'Padel / tennis', collectif: 'Foot / sport collectif', combat: 'Sports de combat', autre: 'Autre', aucun: 'Pas de sport en ce moment' });
+// Réponse de /salle, même règle.
+export const PENIBLES = Object.freeze({ douleur: 'Progresser sans avoir mal', programme: 'Trouver un bon programme', assidu: 'Être assidu', temps: 'Le caser dans mon emploi du temps', autre: 'Autre chose' });
 export const reponses = (d) => {
   const prenom = typeof d.prenom === 'string' ? d.prenom.replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 60) : '';
-  return { ...(prenom && { prenom }), ...(Object.hasOwn(ZONES, d.zone) && { zone: ZONES[d.zone] }), ...(Object.hasOwn(SPORTS, d.sport) && { sport: SPORTS[d.sport] }) };
+  return { ...(prenom && { prenom }), ...(Object.hasOwn(ZONES, d.zone) && { zone: ZONES[d.zone] }), ...(Object.hasOwn(SPORTS, d.sport) && { sport: SPORTS[d.sport] }), ...(Object.hasOwn(PENIBLES, d.penible) && { penible: PENIBLES[d.penible] }) };
 };
 export const LIBRAIRIE = 'https://app.mobilityclub.co/?vers=librairie';
 const REPIT_MAIL_MS = 10 * 60 * 1000;
@@ -70,7 +73,7 @@ export const envoyerLibrairie = async (S, email, now = Date.now()) => {
 const ML = 'https://connect.mailerlite.com/api';
 let groupes = null; // nom → identifiant, gardé tant que la fonction reste chaude
 export const oublierGroupes = () => { groupes = null; };
-export const versMailerLite = async ({ email, source, prenom, zone, sport }) => {
+export const versMailerLite = async ({ email, source, prenom, zone, sport, penible }) => {
   const cle = process.env.MAILERLITE_NEW_API_KEY; if (!cle) return 'sans_cle';
   const appel = async (chemin, o = {}) => {
     const r = await fetch(ML + chemin, { ...o, signal: AbortSignal.timeout(4000), headers: { Authorization: `Bearer ${cle}`, Accept: 'application/json', 'Content-Type': 'application/json' } });
@@ -78,7 +81,7 @@ export const versMailerLite = async ({ email, source, prenom, zone, sport }) => 
   };
   groupes ??= Object.fromEntries((await appel('/groups?limit=100')).data.map((g) => [g.name, g.id]));
   const groupe = groupes[SOURCES[source].groupe];
-  await appel('/subscribers', { method: 'POST', body: JSON.stringify({ email, fields: { ...(prenom && { name: prenom }), ...(zone && { zone }), ...(sport && { sport }) }, ...(groupe && { groups: [groupe] }) }) });
+  await appel('/subscribers', { method: 'POST', body: JSON.stringify({ email, fields: { ...(prenom && { name: prenom }), ...(zone && { zone }), ...(sport && { sport }), ...(penible && { salle_penible: penible }) }, ...(groupe && { groups: [groupe] }) }) });
   return 'ok';
 };
 

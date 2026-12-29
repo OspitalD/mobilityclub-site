@@ -209,6 +209,20 @@
   to = "/liste-attente"
   status = 302
 
+# ── Liste d'attente : l'ancienne page (calendrier de l'avent 2026) mène à /salle ──
+# 302 et jamais 301 : /salle change à l'ouverture. Couvre aussi /avent et /calendrier, qui passent par /liste-attente.
+[[redirects]]
+  from = "/liste-attente"
+  to = "/salle"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/liste-attente.html"
+  to = "/salle"
+  status = 302
+  force = true
+
 # ── Adresses courtes des descriptions YouTube (décision Damien 20/11) ───────────
 # Liens lisibles dans les descriptions : mobilityclub.co/avent et mobilityclub.co/bilan.
 # Le suivi UTM est porté par la redirection (source youtube) ; pour Instagram, créer d'autres adresses.

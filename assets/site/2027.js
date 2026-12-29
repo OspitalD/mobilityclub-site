@@ -1,5 +1,5 @@
-// /2027 : deux questions puis l'e-mail, une étape à la fois. Le bouton retour du téléphone revient à l'étape d'avant.
-const etapes = [...document.querySelectorAll('.etape')], form = document.querySelector('form[data-liste="parcours"]');
+// /2027 et /salle : les questions puis l'e-mail, une étape à la fois. Le bouton retour du téléphone revient à l'étape d'avant.
+const etapes = [...document.querySelectorAll('.etape')], form = document.querySelector('.etape form[data-liste]');
 const montrer = (n) => {
   etapes.forEach((e, i) => { e.hidden = i !== n; });
   scrollTo(0, 0); etapes[n].querySelector('h1,h2')?.focus({ preventScroll: true });

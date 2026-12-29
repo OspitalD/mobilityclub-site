@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un programme de salle qui te connaît · Mobility Club</title>
+<meta name="description" content="Il part de ton bilan articulaire, au lieu de donner la même séance à tout le monde. Ça ouvre début janvier, dans l’app du Mobility Club.">
+<meta name="theme-color" content="#0D0F0E">
+<link rel="canonical" href="https://www.mobilityclub.co/salle">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://www.mobilityclub.co/salle">
+<meta property="og:title" content="Un programme de salle qui te connaît">
+<meta property="og:description" content="Il part de ton bilan articulaire, au lieu de donner la même séance à tout le monde. Ça ouvre début janvier, dans l’app du Mobility Club.">
+<meta property="og:image" content="https://www.mobilityclub.co/assets/site/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap">
+<link rel="stylesheet" href="/assets/site/site.css">
+<script type="module" src="/assets/site/site.js"></script>
+<script type="module" src="/assets/site/2027.js"></script>
+</head>
+<body>
+<div class="halo haut" aria-hidden="true"></div>
+<header class="col tete"><a href="/">←&nbsp; Mobility Club</a><a href="https://app.mobilityclub.co">Me connecter</a></header>
+<main class="col seul">
+<div class="halo" aria-hidden="true" style="left:50%;top:110px;width:min(420px,90vw);aspect-ratio:1;margin-left:max(-210px,-45vw);opacity:.22;filter:blur(105px)"></div>
+<section class="etape" data-etape="accueil">
+<img class="photo" src="/assets/site/damien.webp" width="112" height="112" alt="Damien Ospital">
+<h1 tabindex="-1">Un programme de salle qui te connaît</h1>
+<p>Je construis en ce moment un programme de salle qui part de ton bilan articulaire, au lieu de donner la même séance à tout le monde.</p>
+<p>Ça ouvre début janvier, dans l’app du Mobility Club. Laisse-moi ton mail et je te préviens à l’ouverture.</p>
+<button class="cta" type="button" data-suite>Je veux être prévenu</button>
+</section>
+<section class="etape" data-etape="salle" hidden>
+<div class="avance" aria-hidden="true"><i class="ok"></i><i></i></div>
+<h2 tabindex="-1">C’est quoi le plus pénible pour toi à la salle&nbsp;?</h2>
+<p>Je m’en sers pour construire le programme.</p>
+<div class="choix" data-champ="penible"><button type="button" value="douleur">Progresser sans avoir mal</button><button type="button" value="programme">Trouver un bon programme</button><button type="button" value="assidu">Être assidu</button><button type="button" value="temps">Le caser dans mon emploi du temps</button><button type="button" value="autre">Autre chose</button></div>
+</section>
+<section class="etape" data-etape="mail" hidden>
+<form class="liste" data-liste="salle" data-merci="merci-salle">
+<div class="avance" aria-hidden="true"><i class="ok"></i><i class="ok"></i></div>
+<h2 tabindex="-1">Je te préviens où&nbsp;?</h2>
+<input type="hidden" name="penible">
+<label for="prenom">Ton prénom</label>
+<input id="prenom" name="prenom" type="text" autocomplete="given-name" maxlength="60" placeholder="Camille">
+<label for="mail-salle">Ton e-mail</label>
+<input id="mail-salle" name="email" type="email" required autocomplete="email" inputmode="email" maxlength="254" placeholder="toi@exemple.fr">
+<div class="miel" aria-hidden="true"><label>Ne remplis pas ce champ <input name="site" tabindex="-1" autocomplete="off"></label></div>
+<button class="cta" type="submit">Préviens-moi</button>
+<p class="erreur" role="alert" hidden></p>
+<p class="note">Tu recevras le mail d’ouverture, et mes autres mails sur l’entraînement et la mobilité. Tu te désinscris en un clic.</p>
+</form>
+<div class="merci" id="merci-salle" role="status" hidden><h3 tabindex="-1">C’est noté ✌🏼</h3><p>Je t’écris dès que ça ouvre. D’ici là, je te montre dans mes mails comment je le construis.</p><p>Si tu ne vois rien arriver, regarde dans tes spams ou tes promotions.</p></div>
+</section>
+</main>
+<footer class="pied"><div class="col"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cgv-jeu">CGV</a></div></footer>
+</body>
+</html>
