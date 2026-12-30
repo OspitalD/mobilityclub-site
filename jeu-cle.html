@@ -712,6 +712,7 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
     fetch(API,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'capture', order_id:orderId }) })
       .then(function(r){ return r.json().catch(function(){return{};}).then(function(d){ return {s:r.status,d:d}; }); })
       .then(function(res){
+        if(res.s===409&&res.d.error==='complet'){ $('conf-titre').textContent='Les places de testeur sont prises.'; $('conf-corps').innerHTML='Tu n’as rien payé. Laisse-moi ton mail et je te préviens à l’ouverture : <a class="lien" href="/salle">mobilityclub.co/salle</a>.'; $('conf-titre').focus(); return; }
         if(res.s!==200||!res.d.ok) throw new Error('capture');
         history.replaceState(null,'',location.pathname);
         if(res.d.illimite===true){
@@ -721,6 +722,7 @@ footer a{ text-decoration:none; color:var(--os-texte-3); }
           $('conf-corps').innerHTML='Le jeu, Habitude et toutes les cartouches à venir sont à toi. Ton accès arrive par e-mail dans quelques minutes : <a class="lien" href="https://app.mobilityclub.co">app.mobilityclub.co</a>.';
         } else {
           bienvenueJeu();
+          if(res.d.testeur===true){ $('conf-titre').textContent='Tu es testeur de Salle.'; $('conf-corps').insertAdjacentHTML('beforeend','<br><br>Commence par ton bilan articulaire. Salle, je te l’ajoute dès que j’ouvre aux testeurs.'); }
           if(typeof res.d.illimite==='string') ouvreIllim(res.d.illimite);
         }
         $('conf-titre').focus();
