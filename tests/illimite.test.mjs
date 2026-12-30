@@ -60,7 +60,7 @@ test('prix de l\'Illimité : 350 € jusqu\'au 16/12 23 h 59 (+ minute de grâce
   assert.equal(lib.prixIllimite(MER_16_2359), 350);
   assert.equal(lib.prixIllimite(JEU_17_0000 + 30_000, lib.GRACE_MS), 350);
   assert.equal(lib.prixIllimite(JEU_17_0000), 500);
-  assert.deepEqual([...lib.PRIX_ILLIM_POSSIBLES].sort((x, y) => x - y), [231, 271, 350, 381, 421, 500]);
+  assert.deepEqual([...lib.PRIX_ILLIM_POSSIBLES].sort((x, y) => x - y), [201, 231, 271, 350, 351, 381, 421, 500]);
 });
 
 test('GET ?etat=1 donne aussi le prix de l\'Illimité', async () => {
@@ -151,19 +151,19 @@ test('offre de 10 min : même total que l\'Illimité au moment où elle s\'ouvre
   assert.equal((await poster({ action: 'illimite', u: c.d.illimite })).d.reste, 271);
   a(JEU_17_0000 + 3 * 60_000);
   assert.equal((await poster({ action: 'create_illimite', u: c.d.illimite, renonciation: true })).d.prix, 271);
-  // Jeu à 119 € le 17/12 : offre ouverte après minuit → 500 − 119 = 381 €, total 500 € comme en direct.
+  // Jeu à 149 € après le 17/12 : offre ouverte après minuit → 500 − 149 = 351 €, total 500 € comme en direct.
   a(JEU_17_0000 + 60 * 60_000);
   await poster({ action: 'acheter', renonciation: true });
-  captureCustom = unite().custom_id; captureMontant = '119.00'; captureId = 'CAP-J119';
+  captureCustom = unite().custom_id; captureMontant = '149.00'; captureId = 'CAP-J149';
   const c2 = await poster({ action: 'capture', order_id: 'ORDERDIRECT1' });
   const o = (await poster({ action: 'illimite', u: c2.d.illimite })).d;
   assert.equal(o.illimite, 500);
-  assert.equal(o.reste, 381);
+  assert.equal(o.reste, 351);
   assert.equal(o.deja_paye + o.reste, lib.prixIllimite(Date.now()));
 });
 
 test('webhook : un Illimité direct à 350 € et à 500 € ouvre l\'accès à vie (montants reconnus)', () => {
-  for (const p of [350, 500, 421, 381]) {
+  for (const p of [350, 500, 421, 381, 351]) {
     assert.equal(lib.prixIllimDuCustomId(`MC-JEU-ILLIM-${p}-x`), p);
     assert.ok(lib.montantIllimValide(`${p}.00`, p));
   }
@@ -209,7 +209,7 @@ test('CGV : l\'Illimité acheté d\'un coup (350 € puis 500 €), l\'offre apr
   const c = lire('cgv-jeu.html');
   assert.match(c, /350 € jusqu'au mercredi 16 décembre 2026 à 23 h 59, puis 500 € à partir du jeudi 17 décembre 2026 à 0 h 00/);
   assert.doesNotMatch(c, /21 décembre|22 décembre|18 décembre/);
-  assert.match(c, /\(soit 421 € ou 381 €\)/);
+  assert.match(c, /\(soit 421 € après un jeu à 79 €, 381 € après un jeu à 119 €, 351 € après un jeu à 149 €\)/);
   // Décision Damien 12/12 : aucune promesse de remboursement du jeu à qui achète ensuite l'Illimité, ni en CGV ni sur une page.
   for (const f of ['cgv-jeu.html', 'illimite.html', 'jeu.html', 'jeu-cle.html']) assert.doesNotMatch(lire(f), /payé pour le jeu|rembourse ce que tu as payé/, f);
   assert.match(c, /href="\/illimite"/);

@@ -1,8 +1,8 @@
 // Lancement du jeu (+ cartouche Habitude) — clé à 79 € liée à l'e-mail (décision Damien 07/12/2026).
 // Parcours : 2 questions sur /jeu → la PREMIÈRE réponse d'un e-mail pose une horloge de 72 h →
 // lien personnel /jeu-cle?t=<jeton> envoyé par mail → commande PayPal créée au prix décidé PAR LE SERVEUR :
-// 79 € avant la fin de l'horloge, 119 € après. Répondre de nouveau ne rallonge jamais l'horloge.
-// Jamais de prix barré ni de « −40 € » (L112-1-1) : 119 € n'a jamais été pratiqué.
+// 79 € avant la fin de l'horloge, prix plein après. Répondre de nouveau ne rallonge jamais l'horloge.
+// Jamais de prix barré ni de « −40 € » (L112-1-1) : aucun ancien prix n'est affiché à côté du nouveau.
 import { createHash, randomBytes } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { envoyerEmail } from './methode-ikea.js';
@@ -15,14 +15,18 @@ export const PREFIX_VENTE = 'ventes/';
 export const CUSTOM_PREFIX = 'MC-JEU-';
 
 export const PRIX_CLE = 79;
-export const PRIX_PLEIN = 119;
+export const PRIX_PLEIN = 149;
+// 119 € du 17 au 30/12/2026 : plus jamais proposé, mais toujours RECONNU (commande PayPal ouverte avant le changement,
+// paiement en attente, Illimité pris après un jeu à 119 €). Le retirer ferait payer quelqu'un sans ouvrir son accès.
+export const PRIX_DECEMBRE = 119;
+export const PRIX_JEU_RECONNUS = [PRIX_CLE, PRIX_DECEMBRE, PRIX_PLEIN];
 export const DUREE_CLE_MS = 72 * 60 * 60 * 1000;
 // Le temps de passer chez PayPal après un clic à la dernière seconde : la COMMANDE doit tomber dans la fenêtre.
 export const GRACE_MS = 60 * 1000;
 // Un e-mail ne reçoit pas plus d'un lien toutes les 2 min (anti-spam de la connexion rapide).
 export const PAUSE_ENVOI_MS = 2 * 60 * 1000;
 export const LIBELLE = 'Mobility Club — Le jeu + Habitude, à vie';
-export const MONTANTS_JEU = [PRIX_CLE, PRIX_PLEIN].map((p) => p.toFixed(2));
+export const MONTANTS_JEU = PRIX_JEU_RECONNUS.map((p) => p.toFixed(2));
 
 export const store = () => getStore(STORE);
 
@@ -36,7 +40,7 @@ export const nouveauJeton = () => randomBytes(24).toString('base64url');
 // Le jeu (décision Damien 14/12/2026 : « on se cale sur le skill lancement avec fin le 16/12 »), heure de Paris :
 //   avant le lun. 14/12 00 h 00       → « cle »    : 79 € seulement avec une clé de 72 h (questionnaire)
 //   du 14/12 00 h 00 au mer. 16/12 23 h 59 → « ouvert » : 79 € pour tout le monde, sans clé ni questionnaire
-//   à partir du jeu. 17/12 00 h 00    → « ferme »  : 119 €, paiement unique
+//   à partir du jeu. 17/12 00 h 00    → « ferme »  : 119 €, puis 149 € depuis le 30/12/2026 (décision Damien), paiement unique
 // L'Illimité (décision Damien 14/12 : « Illimité s'arrête aussi le 16/12 à ce prix là ») suit le même calendrier :
 // achat direct dès le 14/12, 350 € jusqu'au mer. 16/12 23 h 59, puis 500 €. Constantes gardées séparées.
 // Le serveur décide seul du prix avec ces dates ; les pages ne font que les afficher.
@@ -61,7 +65,7 @@ export const prixPublic = (now = Date.now(), grace = 0) => (periode(now, grace) 
 const texte = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // Pur : le prix au moment `now` pour une clé. Pendant l'ouverture, 79 € pour tous, clé expirée ou non.
-// À partir de la fermeture (jeu. 17/12 00 h 00), 119 € pour TOUS, même une clé encore dans ses 72 h
+// À partir de la fermeture (jeu. 17/12 00 h 00), prix plein pour TOUS, même une clé encore dans ses 72 h
 // (décision Damien 11/12, option A : la règle publique « puis 119 € » vaut pour tout le monde).
 const cleVivante = (cle, now, grace) => Boolean(cle) && Number.isFinite(Date.parse(cle.fin)) && Number(now) < Date.parse(cle.fin) + grace;
 export const prixCle = (cle, now = Date.now(), grace = 0) => {
@@ -70,7 +74,7 @@ export const prixCle = (cle, now = Date.now(), grace = 0) => {
   return p === 'ouvert' || cleVivante(cle, now, grace) ? PRIX_CLE : PRIX_PLEIN;
 };
 
-// Pur : jusqu'à quand cette personne paie 79 € (pour le décompte et le mail). null si c'est déjà 119 €.
+// Pur : jusqu'à quand cette personne paie 79 € (pour le décompte et le mail). null si c'est déjà le prix plein.
 // Jamais au-delà de la fermeture : une clé posée le 15/12 affiche mercredi 16/12 23 h 59, pas sa fin de 72 h.
 export const finPrixCle = (cle, now = Date.now()) => {
   if (prixCle(cle, now) !== PRIX_CLE) return null;
@@ -81,7 +85,7 @@ export const finPrixCle = (cle, now = Date.now()) => {
 
 // MC-JEU-79-<uuid>
 export const prixDuCustomId = (customId) => {
-  const m = /^MC-JEU-(79|119)-/.exec(String(customId || ''));
+  const m = /^MC-JEU-(79|119|149)-/.exec(String(customId || ''));
   return m ? Number(m[1]) : null;
 };
 export const estVenteJeu = (customId) => typeof customId === 'string' && customId.startsWith(CUSTOM_PREFIX);
@@ -93,7 +97,7 @@ const memeMontant = (a, b) => {
   };
   return n(a) !== null && n(a) === n(b);
 };
-export const montantJeuValide = (montant, prix) => [PRIX_CLE, PRIX_PLEIN].includes(prix) && memeMontant(montant, prix);
+export const montantJeuValide = (montant, prix) => PRIX_JEU_RECONNUS.includes(prix) && memeMontant(montant, prix);
 
 export const lireCle = async (S, email) => S.get(`${PREFIX_CLE}${empreinte(email)}`, { type: 'json' }).catch(() => null);
 
@@ -164,7 +168,7 @@ export const mailLien = ({ cle, origine }) => {
   ${p(`Salut ${esc(cle.prenom || '')},`.replace(' ,', ','))}
   ${p('Merci pour tes réponses, je lis tout moi-même.')}
   ${ouverte
-    ? p(`Voici ton lien personnel : le jeu + Habitude, à vie, à <b>79 €</b> jusqu'au <b>${esc(parisFr(fin))}</b>. Passé cette date : 119 €, toujours en paiement unique.`)
+    ? p(`Voici ton lien personnel : le jeu + Habitude, à vie, à <b>79 €</b> jusqu'au <b>${esc(parisFr(fin))}</b>. Passé cette date : 149 €, toujours en paiement unique.`)
     : p('Voici ton lien vers le jeu + Habitude, à vie.')}
   <p style="margin:22px 0"><a href="${lien}" style="display:inline-block;background:#3ECFA0;color:#0D0F0E;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:27px">Ouvrir mon lien</a></p>
   ${p('Une fois, ou en 4 fois avec PayPal. Pas d\'abonnement.')}
@@ -198,7 +202,7 @@ export const enregistrerVenteJeu = async ({ captureId, orderId, prix, montant, e
 
 // ── Illimité juste après la clé (décision Damien 07/12/2026) ─────────────────────────────────────
 // Écran de bienvenue après la capture de la clé : l'Illimité à vie (le jeu + Habitude + toutes les cartouches
-// à venir) à 350 € MOINS ce qui vient d'être payé (271 € après 79, 231 € après 119). Calque du 2e panier /panier :
+// à venir) à 350 € MOINS ce qui vient d'être payé (271 € après 79, 231 € après 119, 201 € après 149). Calque du 2e panier /panier :
 // horloge serveur de 10 min posée une seule fois à la 1re ouverture, prix et crédit lus dans la vente
 // enregistrée (jamais envoyés par le navigateur), un seul Illimité par vente jeu.
 // 12/12 (décision Damien) : l'Illimité a aussi sa page /illimite. Prix public : 350 € jusqu'au mer. 16/12 23 h 59 (décision 14/12),
@@ -212,9 +216,9 @@ export const DUREE_ILLIM_MS = 10 * 60 * 1000;
 export const PREFIX_ILLIM = 'illimite/';
 export const CUSTOM_ILLIM = 'MC-JEU-ILLIM-';
 const TOTAUX_ILLIM = [PRIX_ILLIMITE, PRIX_ILLIMITE_PLEIN];
-// Montants possibles : le reste après le jeu (271, 231, 421, 381) ou l'Illimité acheté d'un coup (350, 500).
+// Montants possibles : le reste après le jeu (271, 231, 201, 421, 381, 351) ou l'Illimité acheté d'un coup (350, 500).
 export const PRIX_ILLIM_POSSIBLES = [
-  ...TOTAUX_ILLIM.flatMap((t) => [t - PRIX_CLE, t - PRIX_PLEIN]),
+  ...TOTAUX_ILLIM.flatMap((t) => PRIX_JEU_RECONNUS.map((p) => t - p)),
   ...TOTAUX_ILLIM,
 ];
 export const MONTANTS_ILLIM = PRIX_ILLIM_POSSIBLES.map((p) => p.toFixed(2));
@@ -229,7 +233,7 @@ export const prixIllimDuCustomId = (customId) => {
 export const montantIllimValide = (montant, prix) => PRIX_ILLIM_POSSIBLES.includes(prix) && memeMontant(montant, prix);
 export const totalIllimOffre = (offre) => (TOTAUX_ILLIM.includes(offre?.total) ? offre.total : PRIX_ILLIMITE);
 export const resteIllimite = (prixPaye, total = PRIX_ILLIMITE) =>
-  (prixPaye === PRIX_CLE || prixPaye === PRIX_PLEIN) && TOTAUX_ILLIM.includes(total) ? total - prixPaye : null;
+  PRIX_JEU_RECONNUS.includes(prixPaye) && TOTAUX_ILLIM.includes(total) ? total - prixPaye : null;
 
 // Un jeton d'offre par vente jeu (créé à la capture, rendu tel quel ensuite).
 export const jetonIllimite = async (S, captureId) => {

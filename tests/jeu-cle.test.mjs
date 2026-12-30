@@ -1,5 +1,5 @@
 // Clé à 79 € du lancement du jeu (07/12/2026) : horloge de 72 h posée par la 1re réponse d'un e-mail,
-// prix décidé par le serveur (79 € avant la fin, 119 € après), jamais rallongée.
+// prix décidé par le serveur (79 € avant la fin, 149 € après), jamais rallongée.
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { stores, magasin } from './_kit-blobs-mock.mjs';
@@ -65,7 +65,7 @@ test('répondre de nouveau ne rallonge jamais l\'horloge ni ne change le jeton',
   assert.equal(apres.reponses.length, 2);
 });
 
-test('GET : 79 € avant la fin, 119 € après (heure du serveur)', async () => {
+test('GET : 79 € avant la fin, 149 € après (heure du serveur)', async () => {
   reset(); a(T0);
   await poster({ action: 'inscrire', ...REP });
   const t = jetonDe('lea@example.com');
@@ -76,11 +76,11 @@ test('GET : 79 € avant la fin, 119 € après (heure du serveur)', async () =>
   assert.equal((await lire(t)).d.prix, 79);
   mock.timers.setTime(T0 + 72 * H + 1000);
   g = await lire(t);
-  assert.equal(g.d.prix, 119);
+  assert.equal(g.d.prix, 149);
   assert.equal((await lire('x'.repeat(32))).status, 404);
 });
 
-test('create : commande à 79 € pendant l\'horloge, 119 € après, custom_id MC-JEU-<prix>', async () => {
+test('create : commande à 79 € pendant l\'horloge, 149 € après, custom_id MC-JEU-<prix>', async () => {
   reset(); a(T0);
   await poster({ action: 'inscrire', ...REP });
   const t = jetonDe('lea@example.com');
@@ -91,8 +91,8 @@ test('create : commande à 79 € pendant l\'horloge, 119 € après, custom_id 
   assert.equal(commandes.at(-1).items[0].name, 'Mobility Club — Le jeu + Habitude, à vie');
   mock.timers.setTime(T0 + 72 * H + 2 * 60 * 1000);
   await poster({ action: 'create', t, renonciation: true });
-  assert.equal(commandes.at(-1).amount.value, '119.00');
-  assert.match(commandes.at(-1).custom_id, /^MC-JEU-119-/);
+  assert.equal(commandes.at(-1).amount.value, '149.00');
+  assert.match(commandes.at(-1).custom_id, /^MC-JEU-149-/);
 });
 
 test('create refuse un jeton inconnu et l\'absence de renonciation, sans rien créer chez PayPal', async () => {
@@ -173,14 +173,14 @@ test('Illimité après 79 € : 271 €, custom_id MC-JEU-ILLIM-271, horloge de 
   assert.match(commandes.at(-1).custom_id, /^MC-JEU-ILLIM-271-/);
 });
 
-test('Illimité après 119 € : 231 €', async () => {
+test('Illimité après 149 € : 201 €', async () => {
   reset(); a(T0);
   const u = await payerCle(73 * H);
-  assert.equal(captureMontant, '119.00');
+  assert.equal(captureMontant, '149.00');
   const o = await poster({ action: 'illimite', u });
-  assert.equal(o.d.reste, 231);
+  assert.equal(o.d.reste, 201);
   await payerIllim(u);
-  assert.equal(commandes.at(-1).amount.value, '231.00');
+  assert.equal(commandes.at(-1).amount.value, '201.00');
 });
 
 test('Illimité refusé après 10 min (+ 60 s de grâce), et sans ouverture préalable', async () => {

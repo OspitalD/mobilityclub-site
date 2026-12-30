@@ -839,6 +839,9 @@ test('jeu : 119 € avec MC-JEU-119 ouvre l\'accès ; montant ≠ custom_id → 
   brancherFetch();
   assert.equal(JSON.parse((await appeler(capture('119.00', 'EUR', 'CAP-J2', 'MC-JEU-119-def'))).body).acces, 'jeu');
   brancherFetch();
+  assert.equal(JSON.parse((await appeler(capture('149.00', 'EUR', 'CAP-J149', 'MC-JEU-149-def'))).body).acces, 'jeu');
+  appelsProvision.length = 0;
+  brancherFetch();
   const rep = await appeler(capture('79.00', 'EUR', 'CAP-J3', 'MC-JEU-119-ghi'));
   assert.equal(JSON.parse(rep.body).ignore, 'jeu_montant');
   assert.equal(appelsProvision.length, 0);

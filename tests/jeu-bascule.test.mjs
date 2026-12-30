@@ -1,6 +1,6 @@
 // Bascule de prix du lancement du jeu (décision Damien 14/12/2026 : fin le 16/12), horloge simulée, heure de Paris :
 //   jusqu'au mer. 16/12 23 h 59      → 79 € pour tout le monde, achat direct sans clé ni questionnaire
-//   à partir du jeu. 17/12 00 h 00   → 119 €, paiement unique (même avec une clé encore dans ses 72 h)
+//   à partir du jeu. 17/12 00 h 00   → 149 €, paiement unique (même avec une clé encore dans ses 72 h)
 // L'Illimité garde son calendrier (tests/illimite.test.mjs).
 // Le prix vérifié côté serveur suit ces dates : c'est ce qu'on teste ici, pas l'affichage.
 import { test, mock } from 'node:test';
@@ -59,17 +59,17 @@ test('période : bornes exactes à l\'heure de Paris', () => {
     assert.equal(lib.prixPublic(t), 79);
   }
   assert.equal(lib.periode(JEU_17_0000), 'ferme');
-  assert.equal(lib.prixPublic(JEU_17_0000), 119);
-  assert.equal(lib.prixPublic(JEU_17_0001), 119);
+  assert.equal(lib.prixPublic(JEU_17_0000), 149);
+  assert.equal(lib.prixPublic(JEU_17_0001), 149);
   // 60 s de grâce pour un clic à 23 h 59 : la commande reste à 79 €, jamais au-delà.
   assert.equal(lib.prixPublic(JEU_17_0000 + 30 * 1000, lib.GRACE_MS), 79);
-  assert.equal(lib.prixPublic(JEU_17_0000 + 61 * 1000, lib.GRACE_MS), 119);
+  assert.equal(lib.prixPublic(JEU_17_0000 + 61 * 1000, lib.GRACE_MS), 149);
 });
 
 test('GET ?etat=1 : la page /jeu lit la période et le prix à l\'heure du serveur ; l\'Illimité suit les mêmes dates (14/12 → 16/12 23 h 59)', async () => {
   reset();
-  for (const [t, periode, prix, pi] of [[DIM_13_2359, 'cle', 119, 'cle'], [MAR_15_1200, 'ouvert', 79, 'ouvert'], [MER_16_2358, 'ouvert', 79, 'ouvert'], [JEU_17_0001, 'ferme', 119, 'ferme'],
-    [P('2026-12-19T10:00:00+01:00'), 'ferme', 119, 'ferme']]) {
+  for (const [t, periode, prix, pi] of [[DIM_13_2359, 'cle', 149, 'cle'], [MAR_15_1200, 'ouvert', 79, 'ouvert'], [MER_16_2358, 'ouvert', 79, 'ouvert'], [JEU_17_0001, 'ferme', 149, 'ferme'],
+    [P('2026-12-19T10:00:00+01:00'), 'ferme', 149, 'ferme']]) {
     a(t);
     const r = await lireGet({ etat: '1' });
     assert.equal(r.status, 200);
@@ -142,14 +142,14 @@ test('1 quinquies. capture d\'un achat direct : vente enregistrée à 79 €, of
   assert.equal(o.d.reste, 271);
 });
 
-test('2. à partir du 17/12 00 h 00 : 119 €, paiement unique (montant PayPal = 119.00)', async () => {
+test('2. à partir du 17/12 00 h 00 : 149 €, paiement unique (montant PayPal = 149.00)', async () => {
   for (const t of [JEU_17_0001, P('2026-12-20T10:00:00+01:00'), P('2026-12-28T10:00:00+01:00')]) {
     reset(); a(t);
     const r = await poster({ action: 'acheter', renonciation: true });
     assert.equal(r.status, 201);
-    assert.equal(r.d.prix, 119);
-    assert.equal(unite().amount.value, '119.00');
-    assert.match(unite().custom_id, /^MC-JEU-119-/);
+    assert.equal(r.d.prix, 149);
+    assert.equal(unite().amount.value, '149.00');
+    assert.match(unite().custom_id, /^MC-JEU-149-/);
   }
 });
 
@@ -158,14 +158,14 @@ test('2 bis. clic à 23 h 59 du 16/12 : la commande créée dans la minute de gr
   assert.equal((await poster({ action: 'acheter', renonciation: true })).d.prix, 79);
 });
 
-test('2 ter. une capture de 79 € sur une commande à 119 € est refusée', async () => {
+test('2 ter. une capture de 79 € sur une commande à 149 € est refusée', async () => {
   reset(); a(JEU_17_0001);
   await poster({ action: 'acheter', renonciation: true });
   captureCustom = unite().custom_id; captureMontant = '79.00';
   assert.equal((await poster({ action: 'capture', order_id: 'ORDERDIRECT1' })).status, 409);
 });
 
-test('2 quater. option A : une clé encore dans ses 72 h passe à 119 € le 17/12 00 h 00', async () => {
+test('2 quater. option A : une clé encore dans ses 72 h passe à 149 € le 17/12 00 h 00', async () => {
   reset(); a(MAR_15_1200);
   await poster({ action: 'inscrire', ...REP });
   // Le mail et la page annoncent la fermeture, pas la fin des 72 h (vendredi 18/12).
@@ -178,9 +178,9 @@ test('2 quater. option A : une clé encore dans ses 72 h passe à 119 € le 17/
   assert.equal((await poster({ action: 'create', t: jeton, renonciation: true })).d.prix, 79);
   a(JEU_17_0000 + 2 * 60 * 1000);
   const apres = (await lireGet({ t: jeton })).d;
-  assert.equal(apres.prix, 119);
+  assert.equal(apres.prix, 149);
   assert.ok(Date.parse(apres.fin) <= JEU_17_0000, 'la clé ne se dit jamais fermée après le 16/12');
-  assert.equal((await poster({ action: 'create', t: jeton, renonciation: true })).d.prix, 119);
+  assert.equal((await poster({ action: 'create', t: jeton, renonciation: true })).d.prix, 149);
 });
 
 test('textes : plus aucun « 21/12 » sur /jeu ni /illimite ; jeu et Illimité finissent le mercredi 16/12', () => {
@@ -190,7 +190,7 @@ test('textes : plus aucun « 21/12 » sur /jeu ni /illimite ; jeu et Illimité f
   for (const [f, s] of [['jeu', jeu], ['illimite', illim]]) assert.doesNotMatch(s, /21\/12|lundi 21|22\/12|18\/12/, f);
   assert.match(jeu, /data-pi="cle ouvert">350&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59, puis 500&nbsp;€/);
   assert.equal((illim.match(/350&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59/g) || []).length, 3);
-  assert.match(illim, /data-pj="ouvert">79&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59, puis 119&nbsp;€/);
+  assert.match(illim, /data-pj="ouvert">79&nbsp;€ jusqu'au mercredi 16\/12 à 23&nbsp;h&nbsp;59, puis 149&nbsp;€/);
   assert.doesNotMatch(illim, /jeu#questions/);
 });
 
@@ -236,6 +236,7 @@ test('CGV du jeu : garantie 14 jours, calendrier des prix (option A), renonciati
   assert.match(cgv, /Satisfait ou remboursé 14 jours : si le jeu ne te convient pas, écris-moi dans les 14 jours après l'achat, je te rembourse intégralement\./);
   assert.match(cgv, /jusqu'au mercredi 16 décembre 2026 à 23 h 59 : 79 € pour tout le monde/);
   assert.match(cgv, /à partir du jeudi 17 décembre 2026 à 0 h 00 : 119 € pour tout le monde, y compris avec un lien personnel/);
+  assert.match(cgv, /depuis le mercredi 30 décembre 2026 : 149 € pour tout le monde/);
   assert.doesNotMatch(cgv, /lundi 21 décembre 2026 à 23 h 59 : 79 €/);
   assert.match(cgv, /L221-28/);
   assert.match(cgv, /si l'Illimité ne te convient pas, écris-moi dans les 14 jours après son achat, je te rembourse intégralement/);
@@ -261,7 +262,7 @@ test('retouches 15/12 : bloc problème, FAQ en tête, dernier appel avec le mêm
   assert.match(a, /data-p="ouvert">Mercredi 16\/12 à 23&nbsp;h&nbsp;59, le prix de lancement s'arrête\./);
   assert.match(a, /data-p="ferme">[^<]*<\/span><\/h2>/);
   assert.doesNotMatch(a.match(/data-p="ferme">([^<]*)<\/span><\/h2>/)[1], /\d/, 'titre sans date après le 16/12');
-  assert.match(a, /4&nbsp;×&nbsp;19,75&nbsp;€/); assert.match(a, /4&nbsp;×&nbsp;29,75&nbsp;€/);
+  assert.match(a, /4&nbsp;×&nbsp;19,75&nbsp;€/); assert.match(a, /4&nbsp;×&nbsp;37,25&nbsp;€/);
   assert.match(a, /id="renonce-achat-2"/); assert.match(a, /id="acheter-2" type="button" disabled/);
   assert.match(jeu, /\['acheter-2','renonce-achat-2','erreur-acheter-2'\]/);
   // Correction Damien 15/12 : la citation « 1000 € » est seulement dans le dernier appel, juste avant le prix.
@@ -270,4 +271,17 @@ test('retouches 15/12 : bloc problème, FAQ en tête, dernier appel avec le mêm
   const b = jeu.slice(jeu.indexOf('id="t-probleme"'), jeu.indexOf('id="t-marches"'));
   assert.match(b, /<\/h2>\s*<p class="corps">Ce qui fait vraiment lâcher la mobilité, ce n'est pas la motivation\.<\/p>/);
   assert.doesNotMatch(b, /citation|surprise|C'est 79/);
+});
+
+test('30/12 : le jeu passe à 149 €, et une commande ouverte à 119 € avant le changement est encore encaissée et reconnue', async () => {
+  reset(); a(P('2026-12-31T10:00:00+01:00'));
+  await poster({ action: 'acheter', renonciation: true });
+  assert.equal(unite().amount.value, '149.00');
+  // La commande d'avant : créée à 119 €, payée après la mise en ligne.
+  captureCustom = 'MC-JEU-119-avant'; captureMontant = '119.00';
+  const c = await poster({ action: 'capture', order_id: 'ORDERDIRECT1' });
+  assert.equal(c.status, 200); assert.equal(c.d.prix, 119);
+  assert.equal((await poster({ action: 'illimite', u: c.d.illimite })).d.reste, 381);
+  assert.deepEqual(lib.MONTANTS_JEU, ['79.00', '119.00', '149.00']);
+  assert.equal(lib.montantJeuValide('119.00', 149), false); // 119 € payés sur une commande à 149 € : refusé
 });
