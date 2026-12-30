@@ -100,15 +100,23 @@ const memeMontant = (a, b) => {
 export const montantJeuValide = (montant, prix) => PRIX_JEU_RECONNUS.includes(prix) && memeMontant(montant, prix);
 
 // ── Testeurs de Salle (/testeur, décision Damien 30/12/2026) : ils achètent le jeu au prix public, Salle leur est
-// offerte à vie contre 1 à 2 séances et leur retour. 6 testeurs en tout (Damien, 30/12), dont 1 déjà payé par /jeu : 5 places ici.
-export const PLACES_TESTEURS = 5;
+// offerte à vie contre 1 à 2 séances et leur retour. Premier groupe de 3, dont 1 déjà payé par /jeu :
+// 2 places ici. Un deuxième groupe de 3 s'ouvre si la demande suit, sans republier : réglage {groupe:2, places:5} dans
+// la clé REGLAGE_TESTEURS (places = total vendu par la page, tous groupes compris).
+export const TESTEURS_DEFAUT = { groupe: 1, places: 2 };
+export const REGLAGE_TESTEURS = 'reglages/testeurs';
 export const PREFIX_TESTEUR = 'testeurs/';
 export const LIBELLE_TESTEUR = 'Mobility Club — Le jeu, à vie + Salle offerte (testeur)';
 // Lecture en échec → null : on n'annonce pas un nombre qu'on ne connaît pas.
-export const placesTesteurs = async (S) => {
-  const r = await S.list({ prefix: PREFIX_TESTEUR }).catch(() => null);
-  return r ? Math.max(0, PLACES_TESTEURS - (r.blobs || []).length) : null;
+export const etatTesteurs = async (S) => {
+  const [r, lu] = await Promise.all([
+    S.list({ prefix: PREFIX_TESTEUR }).catch(() => null),
+    S.get(REGLAGE_TESTEURS, { type: 'json' }).catch(() => null),
+  ]);
+  const g = Number.isInteger(lu?.places) && [1, 2].includes(lu?.groupe) ? lu : TESTEURS_DEFAUT;
+  return { groupe: g.groupe, places: r ? Math.max(0, g.places - (r.blobs || []).length) : null };
 };
+export const placesTesteurs = async (S) => (await etatTesteurs(S)).places;
 export const noterTesteur = (S, orderId, { captureId, email }) =>
   S.setJSON(`${PREFIX_TESTEUR}${encodeURIComponent(orderId)}`, { capture_id: captureId, email, at: new Date().toISOString() });
 
