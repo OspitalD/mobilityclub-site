@@ -1,4 +1,4 @@
-// Page /testeur (30/12/2026) : le jeu au prix public, Salle offerte, 2 places comptées par le serveur.
+// Page /testeur (30/12/2026) : le jeu au prix public, Salle offerte, places comptées par le serveur.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,8 +19,10 @@ const poster = (b) => handler({ httpMethod: 'POST', body: JSON.stringify(b) }).t
 const places = () => handler({ httpMethod: 'GET', queryStringParameters: { etat: 'testeurs' } }).then((r) => JSON.parse(r.body));
 const acheter = async () => { const r = await poster({ action: 'acheter', testeur: true, renonciation: true }); return { ...r, id: `ORDERTEST${n}` }; };
 
-test('2 places, puis complet : la commande de trop est arrêtée avant l’encaissement', async () => {
+test('5 places, puis complet : la commande de trop est arrêtée avant l’encaissement', async () => {
   stores.clear();
+  assert.deepEqual(await places(), { places: 5, prix: lib.prixPublic() });
+  for (const i of [1, 2, 3]) await lib.noterTesteur(lib.store(), `DEJA${i}`, { captureId: `C${i}`, email: null });
   assert.deepEqual(await places(), { places: 2, prix: lib.prixPublic() });
   const [a, b, c] = [await acheter(), await acheter(), await acheter()];
   assert.equal(a.s, 201); assert.equal(a.d.prix, lib.prixPublic());
@@ -38,13 +40,13 @@ test('2 places, puis complet : la commande de trop est arrêtée avant l’encai
   assert.equal(captures, avant);
   assert.equal((await poster({ action: 'capture', order_id: b.id })).s, 200); // un testeur déjà pris n'est pas refusé
   assert.deepEqual((await acheter()).d, { error: 'complet' });
-  assert.equal([...magasin(lib.STORE).keys()].filter((k) => k.startsWith(lib.PREFIX_TESTEUR)).length, 2);
+  assert.equal([...magasin(lib.STORE).keys()].filter((k) => k.startsWith(lib.PREFIX_TESTEUR)).length, 5);
 });
 test('un achat normal ne prend pas de place de testeur', async () => {
   stores.clear();
   await poster({ action: 'acheter', renonciation: true });
   const r = await poster({ action: 'capture', order_id: `ORDERTEST${n}` });
-  assert.equal(r.d.testeur, undefined); assert.ok(r.d.illimite); assert.equal((await places()).places, 2);
+  assert.equal(r.d.testeur, undefined); assert.ok(r.d.illimite); assert.equal((await places()).places, 5);
 });
 test('la page affiche le prix du serveur', () => {
   const s = readFileSync(new URL('../testeur.html', import.meta.url), 'utf8'); const p = lib.prixPublic();
