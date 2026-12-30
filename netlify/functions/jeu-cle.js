@@ -5,6 +5,8 @@
 //   GET  ?etat=1                                      → { periode, prix, ouverture, fermeture, maintenant } (page /jeu)
 //   POST {action:'create', t, renonciation:true}      → commande PayPal au prix décidé ici (79 avant la fin, prix plein après)
 //   POST {action:'acheter', renonciation:true}        → achat direct sans clé : 79 € jusqu'au 16/12 23 h 59, puis prix plein (149 € depuis le 30/12)
+//   GET  ?etat=testeurs                               → { places, prix } (page /testeur ; places null si illisible)
+//   POST {action:'acheter', testeur:true, …}          → même achat, compté dans les places testeurs ; 409 « complet » sinon
 //   POST {action:'capture', order_id}                 → capture au retour de PayPal + vente enregistrée (+ jeton d'offre Illimité)
 //   POST {action:'illimite', u}                       → ouvre l'offre Illimité (horloge de 10 min posée une seule fois)
 //   POST {action:'create_illimite', u, renonciation}  → commande au total de l'Illimité (figé à l'ouverture) moins le prix payé
@@ -29,6 +31,10 @@ import {
   prixIllimDuCustomId,
   resteIllimite,
   LIBELLE,
+  LIBELLE_TESTEUR,
+  PREFIX_TESTEUR,
+  noterTesteur,
+  placesTesteurs,
   PREFIX_COMMANDE,
   FERMETURE,
   OUVERTURE,
@@ -157,16 +163,20 @@ const acheter = async (body, S) => {
   const now = Date.now();
   if (periode(now, GRACE_MS) === 'cle') return json(409, { error: 'pas_encore_ouvert', ouverture: OUVERTURE });
   const prix = prixPublic(now, GRACE_MS);
+  const testeur = body.testeur === true;
+  if (testeur && (await placesTesteurs(S)) === 0) return json(409, { error: 'complet' });
   return commander(S, {
     prix,
     email: null,
     returnUrl: `${siteOrigin()}/jeu-cle?paypal=return`,
-    cancelUrl: `${siteOrigin()}/jeu?paypal=cancel`,
+    cancelUrl: `${siteOrigin()}/${testeur ? 'testeur' : 'jeu'}?paypal=cancel`,
     direct: true,
+    testeur,
   });
 };
 
-const commander = async (S, { prix, email, returnUrl, cancelUrl, direct = false }) => {
+const commander = async (S, { prix, email, returnUrl, cancelUrl, direct = false, testeur = false }) => {
+  const libelle = testeur ? LIBELLE_TESTEUR : LIBELLE;
   const token = randomUUID();
   const customId = `${CUSTOM_PREFIX}${prix}-${token}`;
   const value = prix.toFixed(2);
@@ -178,9 +188,9 @@ const commander = async (S, { prix, email, returnUrl, cancelUrl, direct = false 
         {
           reference_id: `jeu-${prix}`,
           custom_id: customId,
-          description: LIBELLE,
+          description: libelle,
           amount: { currency_code: 'EUR', value, breakdown: { item_total: { currency_code: 'EUR', value } } },
-          items: [{ name: LIBELLE, quantity: '1', category: 'DIGITAL_GOODS', unit_amount: { currency_code: 'EUR', value } }],
+          items: [{ name: libelle, quantity: '1', category: 'DIGITAL_GOODS', unit_amount: { currency_code: 'EUR', value } }],
         },
       ],
       payment_source: {
@@ -210,6 +220,7 @@ const commander = async (S, { prix, email, returnUrl, cancelUrl, direct = false 
     prix: value,
     email,
     ...(direct ? { direct: true } : {}),
+    ...(testeur ? { testeur: true } : {}),
     renonciation_at: new Date().toISOString(),
   });
   return json(201, { ok: true, prix, approve_url: approveUrl });
@@ -220,6 +231,12 @@ const capturer = async (body, S) => {
   if (!/^[A-Z0-9]{8,40}$/.test(orderId)) return json(400, { error: 'invalid_order' });
   const commande = await S.get(`${PREFIX_COMMANDE}${encodeURIComponent(orderId)}`, { type: 'json' }).catch(() => null);
   if (!commande) return json(404, { error: 'commande_inconnue' });
+
+  // Deux commandes testeur ouvertes pour la dernière place : la seconde s'arrête ici, AVANT d'encaisser.
+  if (commande.testeur && (await placesTesteurs(S)) === 0) {
+    const dejaPrise = await S.get(`${PREFIX_TESTEUR}${encodeURIComponent(orderId)}`, { type: 'json' }).catch(() => null);
+    if (!dejaPrise) return json(409, { error: 'complet' });
+  }
 
   let result = await paypalRequest(`/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`, {
     requestId: `jeu-capture-${orderId}`,
@@ -261,6 +278,11 @@ const capturer = async (body, S) => {
     },
     S
   );
+  // Testeur : la place est prise, et pas d'offre Illimité derrière (Salle lui est déjà offerte).
+  if (commande.testeur) {
+    await noterTesteur(S, orderId, { captureId: capture.id, email: result.data.payer?.email_address || null });
+    return json(200, { ok: true, prix, testeur: true });
+  }
   const u = await jetonIllimite(S, capture.id);
   return json(200, { ok: true, prix, ...(u ? { illimite: u } : {}) });
 };
@@ -366,6 +388,7 @@ export const handler = async (req) => {
   const S = store();
   try {
     if (req.httpMethod === 'GET') {
+      if (req.queryStringParameters?.etat === 'testeurs') return json(200, { places: await placesTesteurs(S), prix: prixPublic() });
       if (req.queryStringParameters?.etat) return json(200, etatOffre());
       const cle = await cleDuJeton(S, req.queryStringParameters?.t);
       if (!cle) return json(404, { error: 'cle_inconnue' });
