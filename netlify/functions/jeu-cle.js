@@ -3,8 +3,8 @@
 //   POST {action:'connexion', email}                  → renvoie le lien si l'e-mail est inscrit (réponse identique sinon)
 //   GET  ?t=<jeton>                                   → { prenom, fin, maintenant, prix } (heure du serveur)
 //   GET  ?etat=1                                      → { periode, prix, ouverture, fermeture, maintenant } (page /jeu)
-//   POST {action:'create', t, renonciation:true}      → commande PayPal au prix décidé ici (79 avant la fin, 119 après)
-//   POST {action:'acheter', renonciation:true}        → achat direct sans clé : 79 € jusqu'au 16/12 23 h 59, puis 119 €
+//   POST {action:'create', t, renonciation:true}      → commande PayPal au prix décidé ici (79 avant la fin, prix plein après)
+//   POST {action:'acheter', renonciation:true}        → achat direct sans clé : 79 € jusqu'au 16/12 23 h 59, puis prix plein (149 € depuis le 30/12)
 //   POST {action:'capture', order_id}                 → capture au retour de PayPal + vente enregistrée (+ jeton d'offre Illimité)
 //   POST {action:'illimite', u}                       → ouvre l'offre Illimité (horloge de 10 min posée une seule fois)
 //   POST {action:'create_illimite', u, renonciation}  → commande au total de l'Illimité (figé à l'ouverture) moins le prix payé
