@@ -100,8 +100,8 @@ const memeMontant = (a, b) => {
 export const montantJeuValide = (montant, prix) => PRIX_JEU_RECONNUS.includes(prix) && memeMontant(montant, prix);
 
 // ── Testeurs de Salle (/testeur, décision Damien 30/12/2026) : ils achètent le jeu au prix public, Salle leur est
-// offerte à vie contre 2 séances et leur retour. 3 testeurs en tout, dont 1 invité en DM (il achète par /jeu) : 2 places ici.
-export const PLACES_TESTEURS = 2;
+// offerte à vie contre 1 à 2 séances et leur retour. 6 testeurs en tout (Damien, 30/12), dont 1 déjà payé par /jeu : 5 places ici.
+export const PLACES_TESTEURS = 5;
 export const PREFIX_TESTEUR = 'testeurs/';
 export const LIBELLE_TESTEUR = 'Mobility Club — Le jeu, à vie + Salle offerte (testeur)';
 // Lecture en échec → null : on n'annonce pas un nombre qu'on ne connaît pas.
