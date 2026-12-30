@@ -19,11 +19,9 @@ const poster = (b) => handler({ httpMethod: 'POST', body: JSON.stringify(b) }).t
 const places = () => handler({ httpMethod: 'GET', queryStringParameters: { etat: 'testeurs' } }).then((r) => JSON.parse(r.body));
 const acheter = async () => { const r = await poster({ action: 'acheter', testeur: true, renonciation: true }); return { ...r, id: `ORDERTEST${n}` }; };
 
-test('5 places, puis complet : la commande de trop est arrêtée avant l’encaissement', async () => {
+test('2 places dans le premier groupe, puis complet : la commande de trop est arrêtée avant l’encaissement', async () => {
   stores.clear();
-  assert.deepEqual(await places(), { places: 5, prix: lib.prixPublic() });
-  for (const i of [1, 2, 3]) await lib.noterTesteur(lib.store(), `DEJA${i}`, { captureId: `C${i}`, email: null });
-  assert.deepEqual(await places(), { places: 2, prix: lib.prixPublic() });
+  assert.deepEqual(await places(), { groupe: 1, places: 2, prix: lib.prixPublic() });
   const [a, b, c] = [await acheter(), await acheter(), await acheter()];
   assert.equal(a.s, 201); assert.equal(a.d.prix, lib.prixPublic());
   assert.match(derniere.purchase_units[0].custom_id, new RegExp(`^MC-JEU-${lib.prixPublic()}-`)); // l'accès au jeu s'ouvre comme d'habitude
@@ -40,13 +38,17 @@ test('5 places, puis complet : la commande de trop est arrêtée avant l’encai
   assert.equal(captures, avant);
   assert.equal((await poster({ action: 'capture', order_id: b.id })).s, 200); // un testeur déjà pris n'est pas refusé
   assert.deepEqual((await acheter()).d, { error: 'complet' });
-  assert.equal([...magasin(lib.STORE).keys()].filter((k) => k.startsWith(lib.PREFIX_TESTEUR)).length, 5);
+  assert.equal([...magasin(lib.STORE).keys()].filter((k) => k.startsWith(lib.PREFIX_TESTEUR)).length, 2);
+  // Deuxième groupe ouvert par le réglage, sans republier : 3 places de plus.
+  await lib.store().setJSON(lib.REGLAGE_TESTEURS, { groupe: 2, places: 5 });
+  assert.deepEqual(await places(), { groupe: 2, places: 3, prix: lib.prixPublic() });
+  assert.equal((await acheter()).s, 201);
 });
 test('un achat normal ne prend pas de place de testeur', async () => {
   stores.clear();
   await poster({ action: 'acheter', renonciation: true });
   const r = await poster({ action: 'capture', order_id: `ORDERTEST${n}` });
-  assert.equal(r.d.testeur, undefined); assert.ok(r.d.illimite); assert.equal((await places()).places, 5);
+  assert.equal(r.d.testeur, undefined); assert.ok(r.d.illimite); assert.equal((await places()).places, 2);
 });
 test('la page affiche le prix du serveur', () => {
   const s = readFileSync(new URL('../testeur.html', import.meta.url), 'utf8'); const p = lib.prixPublic();

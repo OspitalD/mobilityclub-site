@@ -5,7 +5,7 @@
 //   GET  ?etat=1                                      → { periode, prix, ouverture, fermeture, maintenant } (page /jeu)
 //   POST {action:'create', t, renonciation:true}      → commande PayPal au prix décidé ici (79 avant la fin, prix plein après)
 //   POST {action:'acheter', renonciation:true}        → achat direct sans clé : 79 € jusqu'au 16/12 23 h 59, puis prix plein (149 € depuis le 30/12)
-//   GET  ?etat=testeurs                               → { places, prix } (page /testeur ; places null si illisible)
+//   GET  ?etat=testeurs                               → { groupe, places, prix } (page /testeur ; places null si illisible)
 //   POST {action:'acheter', testeur:true, …}          → même achat, compté dans les places testeurs ; 409 « complet » sinon
 //   POST {action:'capture', order_id}                 → capture au retour de PayPal + vente enregistrée (+ jeton d'offre Illimité)
 //   POST {action:'illimite', u}                       → ouvre l'offre Illimité (horloge de 10 min posée une seule fois)
@@ -34,6 +34,7 @@ import {
   LIBELLE_TESTEUR,
   PREFIX_TESTEUR,
   noterTesteur,
+  etatTesteurs,
   placesTesteurs,
   PREFIX_COMMANDE,
   FERMETURE,
@@ -388,7 +389,7 @@ export const handler = async (req) => {
   const S = store();
   try {
     if (req.httpMethod === 'GET') {
-      if (req.queryStringParameters?.etat === 'testeurs') return json(200, { places: await placesTesteurs(S), prix: prixPublic() });
+      if (req.queryStringParameters?.etat === 'testeurs') return json(200, { ...(await etatTesteurs(S)), prix: prixPublic() });
       if (req.queryStringParameters?.etat) return json(200, etatOffre());
       const cle = await cleDuJeton(S, req.queryStringParameters?.t);
       if (!cle) return json(404, { error: 'cle_inconnue' });

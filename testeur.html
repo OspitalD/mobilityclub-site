@@ -45,7 +45,7 @@
 <img class="cartouche" src="/assets/salle/salle.webp" width="576" height="556" alt="La cartouche Salle">
 <h1>Teste Salle avant tout le monde</h1>
 <p>Salle, c’est mon programme de salle. Il part de ton bilan articulaire, au lieu de donner la même séance à tout le monde.</p>
-<p>Avant de l’ouvrir, je le fais tester à un petit groupe.</p>
+<p id="groupe">Avant de l’ouvrir, je le fais tester à un premier groupe de 3&nbsp;personnes. S’il y a du monde, j’en ouvrirai un deuxième.</p>
 <p class="places" id="places" role="status" hidden></p>
 <a class="cta" href="#prendre" data-libre>Voir comment ça se passe</a>
 <a class="cta" href="/salle" data-complet hidden>Me prévenir à l’ouverture</a>
@@ -75,14 +75,16 @@
 /* Places et prix viennent du serveur ; il refuse aussi l'achat (409) quand c'est complet. */
 (function(){
   var API='/.netlify/functions/jeu-cle', $=function(i){ return document.getElementById(i); }, b=$('payer'), err=$('erreur'), texte='Payer 149\u00a0€ avec PayPal', occupe=false;
+  var G=['premier','deuxième'], n=1;
   function complet(){
     document.querySelectorAll('[data-libre]').forEach(function(e){ e.hidden=true; });
     document.querySelectorAll('[data-complet]').forEach(function(e){ e.hidden=false; });
-    $('places').textContent='Les places de testeur sont prises. Laisse-moi ton mail et je te préviens à l’ouverture.'; $('places').hidden=false;
+    $('places').textContent='Le '+G[n-1]+' groupe est complet. Laisse-moi ton mail et je te préviens à l’ouverture.'; $('places').hidden=false;
   }
   fetch(API+'?etat=testeurs',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+    if(d.groupe===2){ n=2; $('groupe').textContent='Le premier groupe de 3 est complet. J’en ouvre un deuxième avant la sortie.'; }
     if(d.places===0) return complet();
-    if(d.places>0){ $('places').textContent=d.places===1?'Il reste 1 place.':'Il reste '+d.places+' places.'; $('places').hidden=false; }
+    if(d.places>0){ $('places').textContent='Il reste '+d.places+(d.places===1?' place':' places')+' dans le '+G[n-1]+' groupe.'; $('places').hidden=false; }
   }).catch(function(){});
   $('accord').addEventListener('change',function(){ if(!occupe) b.disabled=!this.checked; });
   b.addEventListener('click',function(){
