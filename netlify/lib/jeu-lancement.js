@@ -103,6 +103,8 @@ export const montantJeuValide = (montant, prix) => PRIX_JEU_RECONNUS.includes(pr
 // offerte à vie contre 1 à 2 séances et leur retour. Premier groupe de 3, dont 1 déjà payé par /jeu :
 // 2 places ici. Un deuxième groupe de 3 s'ouvre si la demande suit, sans republier : réglage {groupe:2, places:5} dans
 // la clé REGLAGE_TESTEURS (places = total vendu par la page, tous groupes compris).
+// Décision Damien 31/12/2026 : {groupe:2, continu:true} = une place reste ouverte après chaque achat, jusqu'à ce qu'il
+// ferme (réglage {groupe:2, places:0}). La page dit alors « une place est ouverte », jamais « dernière place ».
 export const TESTEURS_DEFAUT = { groupe: 1, places: 2 };
 export const REGLAGE_TESTEURS = 'reglages/testeurs';
 export const PREFIX_TESTEUR = 'testeurs/';
@@ -113,6 +115,7 @@ export const etatTesteurs = async (S) => {
     S.list({ prefix: PREFIX_TESTEUR }).catch(() => null),
     S.get(REGLAGE_TESTEURS, { type: 'json' }).catch(() => null),
   ]);
+  if (lu?.continu === true) return { groupe: lu.groupe === 1 ? 1 : 2, places: 1, continu: true };
   const g = Number.isInteger(lu?.places) && [1, 2].includes(lu?.groupe) ? lu : TESTEURS_DEFAUT;
   return { groupe: g.groupe, places: r ? Math.max(0, g.places - (r.blobs || []).length) : null };
 };
