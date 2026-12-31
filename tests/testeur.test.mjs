@@ -44,6 +44,18 @@ test('2 places dans le premier groupe, puis complet : la commande de trop est ar
   assert.deepEqual(await places(), { groupe: 2, places: 3, prix: lib.prixPublic() });
   assert.equal((await acheter()).s, 201);
 });
+test('place continue : elle reste ouverte après chaque achat, et se ferme par le réglage', async () => {
+  stores.clear();
+  await lib.store().setJSON(lib.REGLAGE_TESTEURS, { groupe: 2, continu: true });
+  for (let i = 0; i < 4; i++) {
+    assert.deepEqual(await places(), { groupe: 2, places: 1, continu: true, prix: lib.prixPublic() });
+    const a = await acheter(); assert.equal(a.s, 201);
+    assert.equal((await poster({ action: 'capture', order_id: a.id })).s, 200);
+  }
+  assert.equal([...magasin(lib.STORE).keys()].filter((k) => k.startsWith(lib.PREFIX_TESTEUR)).length, 4);
+  await lib.store().setJSON(lib.REGLAGE_TESTEURS, { groupe: 2, places: 0 });
+  assert.equal((await places()).places, 0); assert.deepEqual((await acheter()).d, { error: 'complet' });
+});
 test('un achat normal ne prend pas de place de testeur', async () => {
   stores.clear();
   await poster({ action: 'acheter', renonciation: true });
